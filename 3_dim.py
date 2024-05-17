@@ -12,10 +12,6 @@ import pathlib
 import os
 import scipy.io
 import matplotlib.pyplot as plt
-from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
-from mpl_toolkits.axes_grid1 import make_axes_locatable
-import matplotlib
-from sklearn import linear_model
 from scipy import stats
 from tqdm import tqdm
 import random
@@ -232,7 +228,7 @@ file_names = [
  ]
 
 # Size of pre-error window
-d = 20
+d = 10
 threshold = 0.8
 
 # Loop over recordings ########################################################
@@ -290,6 +286,7 @@ for file_name in tqdm(file_names):
             types[i] = 1
         elif i in idx_correct:            
             types[i] = 2
+
             
     # Keep Reach phase ########################################################
 
@@ -389,4 +386,4 @@ axs[1].bar([0,1,2],[np.mean(res_correct_pr),np.mean(res_pre_error_pr),np.mean(re
 axs[1].set_xticks([0,1,2], ["Correct","Pre-error","Error"], rotation=25)
 axs[1].set_ylabel("Participation ratio [-]")
 axs[1].grid()
-res_stats = stats.ttest_rel(res_correct_pr, res_pre_error_pr)
+res_stats = stats.ttest_rel(res_correct_pca, res_error_pca)
