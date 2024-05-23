@@ -15,6 +15,10 @@ import matplotlib.pyplot as plt
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.model_selection import KFold
 from sklearn.decomposition import FactorAnalysis
+import pomegranate as pg
+from pomegranate.bayes_classifier import BayesClassifier
+from pomegranate.distributions import *
+from sklearn.naive_bayes import GaussianNB
 # %matplotlib qt
 
 # Parameters ##################################################################
@@ -234,7 +238,7 @@ alpha = 0.5
 
 # Data reading ################################################################
 
-file_name = file_names[24]
+file_name = file_names[168]
 print(file_name)
 dir_path = pathlib.Path(os.getcwd(),"data",file_name)
 mat = scipy.io.loadmat(dir_path.__str__())
@@ -302,9 +306,56 @@ for i in range(round(len(types)/D)):
 y = np.array(y)
 idx_plot = np.array(idx_plot)
 
-# CV ##########################################################################
+# # CV LDA ######################################################################
 
-threshold = -1
+# threshold = -2
+# phase_change_idx = np.where(np.diff(phase) != 0)[0]
+
+# kf = KFold(n_splits=K)
+# for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
+#     X = []
+
+#     # Dim reduction ###########################################################
+    
+#     idx_test_lda = np.arange(idx_plot[idx_test][0],idx_plot[idx_test][-1]+D)
+#     idx_train_lda = [i for i in range(frm.shape[0]) if i not in idx_test_lda]
+  
+#     transformer = FactorAnalysis(n_components=20)
+#     transformer.fit(frm[idx_train_lda,:])
+#     frm_ = transformer.transform(frm)
+        
+#     for i in range(round(len(types)/D)):
+#         if np.all(types[(i*D):((i+1)*D)] == -1):
+#             X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
+#         elif np.all(types[(i*D):((i+1)*D)] == 1):
+#             X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
+#         elif np.all(types[(i*D):((i+1)*D)] == 2):
+#             X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
+        
+#     X = np.array(X)
+    
+#     lda = LinearDiscriminantAnalysis()
+#     lda.fit(X[idx_train], y[idx_train])
+    
+#     X_r = lda.transform(X[idx_test])
+    
+#     fig,axs=plt.subplots()
+#     axs.plot(abs_distance)
+#     idx_thr = np.where(X_r < threshold)[0]
+    
+#     axs.scatter(idx_plot[idx_test[idx_thr]],abs_distance[idx_plot[idx_test[idx_thr]]],c='r',label='Error detected')
+#     for i in phase_change_idx:
+#         if phase_name[phase[i+1]-1][0] == 'FailSafe1':
+#             axs.axvline(x=i,c='r',linestyle='--')
+#         elif phase_name[phase[i+1]-1][0] == 'Reach':
+#             axs.axvline(x=i,c='k',linestyle='--')
+
+#     fig.tight_layout()
+
+
+
+# CV Bayes ####################################################################
+
 phase_change_idx = np.where(np.diff(phase) != 0)[0]
 
 kf = KFold(n_splits=K)
@@ -330,21 +381,34 @@ for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
         
     X = np.array(X)
     
-    lda = LinearDiscriminantAnalysis()
-    lda.fit(X[idx_train], y[idx_train])
+    gnb = GaussianNB()
     
-    X_r = lda.transform(X[idx_test])
+    X_train = X[idx_train]
+    y_train = y[idx_train]
+    y_train[y_train==-1]=0
+    y_train[y_train==2]=1
+    
+    gnb.fit(X_train, y_train)
+    X_r = gnb.predict(X[idx_test])
+    c = gnb.predict_joint_log_proba(X[idx_test])
     
     fig,axs=plt.subplots()
     axs.plot(abs_distance)
-    idx_thr = np.where(X_r < threshold)[0]
+    idx_thr = np.where(X_r ==0)[0]
     
-    axs.scatter(idx_plot[idx_test[idx_thr]],abs_distance[idx_plot[idx_test[idx_thr]]],c='r',label='Error detected')
+    axs.scatter(idx_plot[idx_test[idx_thr]],abs_distance[idx_plot[idx_test[idx_thr]]],c=c[idx_thr][:,0],label='Error detected')
     for i in phase_change_idx:
         if phase_name[phase[i+1]-1][0] == 'FailSafe1':
             axs.axvline(x=i,c='r',linestyle='--')
         elif phase_name[phase[i+1]-1][0] == 'Reach':
             axs.axvline(x=i,c='k',linestyle='--')
+    
+    idx_reach_start = []
+    for i__,i in enumerate(phase_change_idx):
+        if phase_name[phase[i+1]-1][0] == 'Reach':
+            idx_reach_start.append(i__)
+    for i in idx_reach_start:
+        plt.axvspan(phase_change_idx[i], phase_change_idx[i+1], facecolor='0.2', alpha=0.5)
 
     fig.tight_layout()
     
