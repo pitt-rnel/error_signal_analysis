@@ -234,7 +234,7 @@ alpha = 0.5
 
 # Data reading ################################################################
 
-file_name = file_names[99]
+file_name = file_names[24]
 print(file_name)
 dir_path = pathlib.Path(os.getcwd(),"data",file_name)
 mat = scipy.io.loadmat(dir_path.__str__())
@@ -258,11 +258,6 @@ abs_distance = np.sqrt(distance[:,0]**2 + distance[:,1]**2)
 # P = np.matmul(np.linalg.inv(np.matmul(vel.T,vel)),np.matmul(vel.T,frm[:-1,:])) 
 # record_tilde = np.matmul(vel,P)
 # frm[:-1,:] = frm[:-1,:] - record_tilde
-
-# Dim reduction ###############################################################
-
-transformer = FactorAnalysis(n_components=20)
-frm = transformer.fit_transform(frm)
 
 # Epochs definition ###########################################################
 
@@ -291,34 +286,50 @@ print(len(np.where(types == -1)[0])/len(np.where(types == 2)[0]))
         
 # Batching ####################################################################
 
-X = []
 y = []
 idx_plot = []
 for i in range(round(len(types)/D)):
     if np.all(types[(i*D):((i+1)*D)] == -1):
         y.append(-1)
-        X.append((frm[(i*D-d):((i+1)*D-d),:]).reshape(D*frm.shape[1]))
         idx_plot.append(i*D)
     elif np.all(types[(i*D):((i+1)*D)] == 1):
         y.append(-1)
-        X.append((frm[(i*D-d):((i+1)*D-d),:]).reshape(D*frm.shape[1]))
         idx_plot.append(i*D)
     elif np.all(types[(i*D):((i+1)*D)] == 2):
         y.append(2)
-        X.append((frm[(i*D-d):((i+1)*D-d),:]).reshape(D*frm.shape[1]))
         idx_plot.append(i*D)
         
 y = np.array(y)
-X = np.array(X)
 idx_plot = np.array(idx_plot)
 
 # CV ##########################################################################
 
-threshold = -2
+threshold = -1
 phase_change_idx = np.where(np.diff(phase) != 0)[0]
 
 kf = KFold(n_splits=K)
-for i_, (idx_train, idx_test) in enumerate(kf.split(X)):
+for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
+    X = []
+
+    # Dim reduction ###########################################################
+    
+    idx_test_lda = np.arange(idx_plot[idx_test][0],idx_plot[idx_test][-1]+D)
+    idx_train_lda = [i for i in range(frm.shape[0]) if i not in idx_test_lda]
+  
+    transformer = FactorAnalysis(n_components=20)
+    transformer.fit(frm[idx_train_lda,:])
+    frm_ = transformer.transform(frm)
+        
+    for i in range(round(len(types)/D)):
+        if np.all(types[(i*D):((i+1)*D)] == -1):
+            X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
+        elif np.all(types[(i*D):((i+1)*D)] == 1):
+            X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
+        elif np.all(types[(i*D):((i+1)*D)] == 2):
+            X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
+        
+    X = np.array(X)
+    
     lda = LinearDiscriminantAnalysis()
     lda.fit(X[idx_train], y[idx_train])
     
