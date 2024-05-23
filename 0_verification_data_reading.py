@@ -99,7 +99,24 @@ file_names = [
    'CRS02_2060_10_data.mat',
    'CRS02_2060_11_data.mat',
    'CRS02_2060_12_data.mat',
-   'CRS02_2060_13_data.mat',
+   'CRS02_2060_13_data.mat',   
+'CRS02_2010_10_data.mat',
+'CRS02_2010_14_data.mat',
+ 'CRS02_2010_15_data.mat',
+ 'CRS02_2010_16_data.mat',
+'CRS02_2014_19_data.mat',
+'CRS02_2014_20_data.mat',
+ 'CRS02_2014_21_data.mat',
+ 'CRS02_2014_22_data.mat',
+ 'CRS02_2014_23_data.mat',
+'CRS02_2017_8_data.mat',
+'CRS02_2017_9_data.mat',
+'CRS02_2017_12_data.mat',
+'CRS02_2017_13_data.mat',
+'CRS02_2017_14_data.mat',
+'CRS02_2017_15_data.mat',
+ 'CRS02_2017_17_data.mat',
+'CRS02_2017_18_data.mat',
    'CRS07_147L_3_data.mat',
    'CRS07_72H_5_data.mat',
    'CRS07_150L_3_data.mat',
@@ -202,29 +219,14 @@ file_names = [
    'CRS08_59H_4_data.mat',
    'CRS08_59H_12_data.mat',
    'CRS08_59H_13_data.mat',
-   'CRS02_2010_10_data.mat',
-   'CRS02_2010_14_data.mat',
-    'CRS02_2010_15_data.mat',
-    'CRS02_2010_16_data.mat',
-   'CRS02_2014_19_data.mat',
-   'CRS02_2014_20_data.mat',
-    'CRS02_2014_21_data.mat',
-    'CRS02_2014_22_data.mat',
-    'CRS02_2014_23_data.mat',
-   'CRS02_2017_8_data.mat',
-   'CRS02_2017_9_data.mat',
-   'CRS02_2017_12_data.mat',
-   'CRS02_2017_13_data.mat',
-   'CRS02_2017_14_data.mat',
-   'CRS02_2017_15_data.mat',
-    'CRS02_2017_17_data.mat',
-   'CRS02_2017_18_data.mat'
  ]
+
+d = 4
 
 # Data reading ################################################################
 
-file_name = file_names[0]
-dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+file_name = file_names[99]
+dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
 mat = scipy.io.loadmat(dir_path.__str__())
 frm = mat["frm"]
 frs = mat["frs"]
@@ -240,6 +242,29 @@ for i in range(kin.shape[0]):
     distance[i,:] = np.array([kin[i,0] - targ_pos[i,1],kin[i,1] - targ_pos[i,0]])
 abs_distance = np.sqrt(distance[:,0]**2 + distance[:,1]**2)
 
+# Epochs definition ###########################################################
+
+idx_error   = np.where(np.logical_and(np.diff(abs_distance)>0,np.diff(abs_distance)<0.1))[0]
+idx_error = [i for i in idx_error if phase_name[phase[i]-1][0]=='Reach']
+
+idx_correct = np.where(np.diff(abs_distance)<0)[0]
+idx_correct = [i for i in idx_correct if phase_name[phase[i]-1][0]=='Reach']
+
+idx_pre_error = []
+for i in range(len(np.diff(abs_distance))):
+    if i in idx_correct and bool(set(idx_error) & set(range(i,i+d+1))):
+        idx_pre_error.append(i)
+idx_correct = [i for i in idx_correct if i not in idx_pre_error]
+
+types = np.zeros(len(abs_distance))
+for i in range(len(abs_distance)):
+    if i in idx_error:            
+        types[i] = -1
+    elif i in idx_pre_error:            
+        types[i] = 1
+    elif i in idx_correct:            
+        types[i] = 2
+        
 # Identification of phase changes #############################################
 
 phase_change_idx = np.where(np.diff(phase) != 0)[0]
@@ -251,4 +276,7 @@ axs.plot(abs_distance,linewidth=2)
 for i in phase_change_idx:
     axs.axvline(x=i,c='k',linestyle='--')
     axs.text(i+1, 0.01, phase_name[phase[i+1]-1][0],rotation='vertical')
+axs.scatter(idx_correct,abs_distance[idx_correct],c='green')
+axs.scatter(idx_pre_error,abs_distance[idx_pre_error],c='yellow')
+axs.scatter(idx_error,abs_distance[idx_error],c='red')
 
