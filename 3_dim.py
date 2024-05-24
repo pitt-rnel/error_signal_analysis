@@ -17,7 +17,6 @@ from tqdm import tqdm
 import random
 from sklearn.decomposition import PCA
 from itertools import groupby
-
 # %matplotlib qt
 
 # Parameters ##################################################################
@@ -386,4 +385,4 @@ axs[1].bar([0,1,2],[np.mean(res_correct_pr),np.mean(res_pre_error_pr),np.mean(re
 axs[1].set_xticks([0,1,2], ["Correct","Pre-error","Error"], rotation=25)
 axs[1].set_ylabel("Participation ratio [-]")
 axs[1].grid()
-res_stats = stats.ttest_rel(res_correct_pca, res_error_pca)
+res_stats = stats.ttest_rel(res_correct_pca, res_error_pca, alternative="greater")
