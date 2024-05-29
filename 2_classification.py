@@ -357,10 +357,8 @@ idx_plot = np.array(idx_plot)
 # CV Bayes ####################################################################
 
 phase_change_idx = np.where(np.diff(phase) != 0)[0]
-
 sum_total = 0
 sum_correct = 0
-
 kf = KFold(n_splits=K)
 for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
     X = []
@@ -385,7 +383,6 @@ for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
     X = np.array(X)
     
     gnb = GaussianNB(priors=[len(np.where(y == -1)[0])/len(y),len(np.where(y == 2)[0])/len(y)])
-
     
     X_train = X[idx_train]
     y_train = y[idx_train]
@@ -421,8 +418,7 @@ for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
         plt.axvspan(phase_change_idx[i], phase_change_idx[i+1], facecolor='0.2', alpha=0.5)
 
     fig.tight_layout()
-    
 # Classification results ######################################################
 
 print('Classification accuracy: ' + str(sum_correct/sum_total))
-print('Chance level: ' + str(len(np.where(y == 2)[0])/len(y)))
+print('Chance level: ' + str(len(np.where(y == 2)[0])/len(y)))    
