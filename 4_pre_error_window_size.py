@@ -1,3 +1,4 @@
+@ -0,0 +1,400 @@
 # -*- coding: utf-8 -*-
 """
 Created on Tue May 21 14:36:48 2024
@@ -396,5 +397,4 @@ axs[1].fill_between(d_values,
                     np.mean(res_error_pr,axis=0)+np.std(res_error_pr,axis=0)/np.sqrt(len(file_names)),
                     np.mean(res_error_pr,axis=0)-np.std(res_error_pr,axis=0)/np.sqrt(len(file_names)),
                     color="red",alpha=0.2)
-
 
