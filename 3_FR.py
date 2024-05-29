@@ -298,5 +298,6 @@ axs.set_xticks([0,1,2], ["Correct","Pre-error","Error"], rotation=25)
 axs.set_ylabel("FR")
 axs.grid()
 
-# res_stats = stats.ttest_rel(FR_correct, FR_pre_error)
+res_stats = stats.ttest_rel(FR_correct, FR_pre_error)
+res_stats = stats.ttest_rel(FR_pre_error, FR_error,alternative='less')
 

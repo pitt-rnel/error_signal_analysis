@@ -358,6 +358,9 @@ idx_plot = np.array(idx_plot)
 
 phase_change_idx = np.where(np.diff(phase) != 0)[0]
 
+sum_total = 0
+sum_correct = 0
+
 kf = KFold(n_splits=K)
 for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
     X = []
@@ -381,7 +384,8 @@ for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
         
     X = np.array(X)
     
-    gnb = GaussianNB()
+    gnb = GaussianNB(priors=[len(np.where(y == -1)[0])/len(y),len(np.where(y == 2)[0])/len(y)])
+
     
     X_train = X[idx_train]
     y_train = y[idx_train]
@@ -391,6 +395,12 @@ for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
     gnb.fit(X_train, y_train)
     X_r = gnb.predict(X[idx_test])
     c = gnb.predict_joint_log_proba(X[idx_test])
+    
+    y_test = y[idx_test]
+    y_test[y_test==-1]=0
+    y_test[y_test==2]=1
+    sum_total += len(y_test)
+    sum_correct += len(np.where(X_r == y_test)[0])
     
     fig,axs=plt.subplots()
     axs.plot(abs_distance)
@@ -412,3 +422,7 @@ for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
 
     fig.tight_layout()
     
+# Classification results ######################################################
+
+print('Classification accuracy: ' + str(sum_correct/sum_total))
+print('Chance level: ' + str(len(np.where(y == 2)[0])/len(y)))
