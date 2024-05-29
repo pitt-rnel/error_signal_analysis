@@ -300,4 +300,3 @@ axs.grid()
 
 res_stats = stats.ttest_rel(FR_correct, FR_pre_error)
 res_stats = stats.ttest_rel(FR_pre_error, FR_error,alternative='less')
-
