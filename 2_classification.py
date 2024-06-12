@@ -238,7 +238,7 @@ alpha = 0.5
 
 # Data reading ################################################################
 
-file_name = file_names[168]
+file_name = file_names[17]
 print(file_name)
 dir_path = pathlib.Path(os.getcwd(),"data",file_name)
 mat = scipy.io.loadmat(dir_path.__str__())
@@ -296,9 +296,9 @@ for i in range(round(len(types)/D)):
     if np.all(types[(i*D):((i+1)*D)] == -1):
         y.append(-1)
         idx_plot.append(i*D)
-    elif np.all(types[(i*D):((i+1)*D)] == 1):
-        y.append(-1)
-        idx_plot.append(i*D)
+    # elif np.all(types[(i*D):((i+1)*D)] == 1):
+    #     y.append(-1)
+    #     idx_plot.append(i*D)
     elif np.all(types[(i*D):((i+1)*D)] == 2):
         y.append(2)
         idx_plot.append(i*D)
@@ -375,8 +375,8 @@ for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
     for i in range(round(len(types)/D)):
         if np.all(types[(i*D):((i+1)*D)] == -1):
             X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
-        elif np.all(types[(i*D):((i+1)*D)] == 1):
-            X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
+        # elif np.all(types[(i*D):((i+1)*D)] == 1):
+        #     X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
         elif np.all(types[(i*D):((i+1)*D)] == 2):
             X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
         
