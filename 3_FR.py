@@ -242,7 +242,8 @@ for file_name in tqdm(file_names):
     
     # Data reading ############################################################
 
-    dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+    # dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+    dir_path = pathlib.Path(os.getcwd(),"Data_causal_kernel",file_name)   
     mat = scipy.io.loadmat(dir_path.__str__())
     frm = mat["frm"]
     frs = mat["frs"]
