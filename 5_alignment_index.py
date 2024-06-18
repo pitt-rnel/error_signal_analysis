@@ -244,7 +244,7 @@ for file_name in tqdm(file_names):
     # file_name = file_names[np.random.randint(len(file_names))]
     # file_name = file_names[5]
     
-    dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+    dir_path = pathlib.Path(os.getcwd(),"Data_causal_kernel",file_name)
     mat = scipy.io.loadmat(dir_path.__str__())
     frm = mat["frm"]
     frs = mat["frs"]
@@ -346,5 +346,8 @@ axs.bar([0,1,2],[np.mean(correct_vs_error),np.mean(correct_vs_pre_error),np.mean
         yerr=[np.std(correct_vs_error),np.std(correct_vs_pre_error),np.std(control)]/np.sqrt(len(file_names)))
 axs.set_xticks([0,1,2], ["correct_vs_error","correct_vs_pre_error","control"], rotation=25)
 axs.grid()
+res_stats = stats.ttest_rel(correct_vs_error, control)
+res_stats = stats.ttest_rel(correct_vs_pre_error, control)
+
 
                 
