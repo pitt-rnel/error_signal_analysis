@@ -1,6 +1,6 @@
-Data/
 Figure/
-Data_causal_kernel/
 *.png
 *.mat
 *.svg
+*.data
+*.xlsx
