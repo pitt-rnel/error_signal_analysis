@@ -174,7 +174,7 @@ plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Firing rate [-/s]')
 plt.grid()
 
-idx = 2
+idx = 0
 np.mean(FR_correct[idx])
 np.mean(FR_pre_error[idx])
 np.mean(FR_error[idx])
@@ -183,11 +183,11 @@ res_stats = stats.ttest_rel(FR_correct[idx], FR_error[idx])
 res_stats = stats.ttest_rel(FR_pre_error[idx], FR_error[idx])
 
 plt.plot([-0.29,0.29],[0.25,0.25],c='k')
-plt.annotate("*",xy = (0,0.25), ha='center')
+plt.annotate("**",xy = (0,0.25), ha='center')
 plt.plot([-0.29,-0.05],[0.23,0.23],c='k')
-plt.annotate("*",xy = (-0.125,0.23), ha='center')
+plt.annotate("**",xy = (-0.125,0.23), ha='center')
 plt.plot([0.05,0.29],[0.23,0.23],c='k')
 plt.annotate("*",xy = (0.125,0.23), ha='center')
 
-plt.savefig("FR_non_causal.png",dpi=200)
+plt.savefig("FR_causal.png",dpi=200)
 
