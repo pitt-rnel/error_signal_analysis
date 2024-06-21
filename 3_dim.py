@@ -16,6 +16,7 @@ from scipy import stats
 from tqdm import tqdm
 from sklearn.decomposition import PCA
 from itertools import groupby
+import random
 # %matplotlib qt
 
 # Parameters ##################################################################
@@ -167,32 +168,32 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         
         min_idx = min([len(idx_error),len(idx_correct),len(idx_pre_error)])
         
-        if min_idx == len(idx_error):
-            idx_of_interest = -1.0
-        elif min_idx == len(idx_correct):
-            idx_of_interest = 2.0
-        elif min_idx == len(idx_pre_error):
-            idx_of_interest = 1.0    
-        grouped_L = [(k, sum(1 for i in g)) for k,g in groupby(types)]
-        L = [i[1] for i in grouped_L if i[0]==idx_of_interest]
-        l = int((len(idx_correct)-min_idx)/(len(L)))
-        idx = []
-        for i in range(len(L)):
-            for j in range((l*i+sum(L[:i])),(l*i+sum(L[:i])+L[i])):
-                idx.append(j)
-        idx_correct = idx_correct[idx]
-        l = int((len(idx_pre_error)-min_idx)/(len(L)))
-        idx = []
-        for i in range(len(L)):
-            for j in range((l*i+sum(L[:i])),(l*i+sum(L[:i])+L[i])):
-                idx.append(j)
-        idx_pre_error = idx_pre_error[idx]
-        l = int((len(idx_error)-min_idx)/(len(L)))
-        idx = []
-        for i in range(len(L)):
-            for j in range((l*i+sum(L[:i])),(l*i+sum(L[:i])+L[i])):
-                idx.append(j)
-        idx_error = idx_error[idx]
+        # if min_idx == len(idx_error):
+        #     idx_of_interest = -1.0
+        # elif min_idx == len(idx_correct):
+        #     idx_of_interest = 2.0
+        # elif min_idx == len(idx_pre_error):
+        #     idx_of_interest = 1.0    
+        # grouped_L = [(k, sum(1 for i in g)) for k,g in groupby(types)]
+        # L = [i[1] for i in grouped_L if i[0]==idx_of_interest]
+        # l = int((len(idx_correct)-min_idx)/(len(L)))
+        # idx = []
+        # for i in range(len(L)):
+        #     for j in range((l*i+sum(L[:i])),(l*i+sum(L[:i])+L[i])):
+        #         idx.append(j)
+        # idx_correct = idx_correct[idx]
+        # l = int((len(idx_pre_error)-min_idx)/(len(L)))
+        # idx = []
+        # for i in range(len(L)):
+        #     for j in range((l*i+sum(L[:i])),(l*i+sum(L[:i])+L[i])):
+        #         idx.append(j)
+        # idx_pre_error = idx_pre_error[idx]
+        # l = int((len(idx_error)-min_idx)/(len(L)))
+        # idx = []
+        # for i in range(len(L)):
+        #     for j in range((l*i+sum(L[:i])),(l*i+sum(L[:i])+L[i])):
+        #         idx.append(j)
+        # idx_error = idx_error[idx]
         
         # start_idx = random.randint(0,len(idx_error) - min_idx)
         # idx_error = idx_error[start_idx:(start_idx+min_idx)]
@@ -201,9 +202,9 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         # start_idx = random.randint(0,len(idx_correct) - min_idx)
         # idx_correct = idx_correct[start_idx:(start_idx+min_idx)]
         
-        # idx_error = idx_error[random.sample(range(len(idx_error)),min_idx)]
-        # idx_correct = idx_correct[random.sample(range(len(idx_correct)),min_idx)]
-        # idx_pre_error = idx_pre_error[random.sample(range(len(idx_pre_error)),min_idx)]
+        idx_error = idx_error[random.sample(range(len(idx_error)),min_idx)]
+        idx_correct = idx_correct[random.sample(range(len(idx_correct)),min_idx)]
+        idx_pre_error = idx_pre_error[random.sample(range(len(idx_pre_error)),min_idx)]
         
         # Dim computation with PCA and scree plot #################################
         
@@ -235,6 +236,7 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         
 # Results #####################################################################
 
+fig,axs=plt.subplots()
 ticks = ['P2', 'P3', 'P4']
 correct_plot = plt.boxplot([res_correct_pca[0],res_correct_pca[1],res_correct_pca[2]],
                                positions=np.array(np.arange(3))-0.29, 
@@ -258,6 +260,34 @@ plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Estimated dimensionality [-]')
 plt.grid()
 
+plt.plot([-0.29,0.29],[39,39],c='k')
+plt.annotate("***",xy = (0,39), ha='center')
+plt.plot([-0.29,-0.05],[37,37],c='k')
+plt.annotate("***",xy = (-0.125,37), ha='center')
+
+plt.plot([-0.29+1,0.29+1],[33,33],c='k')
+plt.annotate("**",xy = (0+1,33), ha='center')
+plt.plot([-0.29+1,-0.05+1],[31,31],c='k')
+plt.annotate("**",xy = (-0.125+1,31), ha='center')
+plt.plot([0.05+1,0.29+1],[31,31],c='k')
+plt.annotate("*",xy = (0.125+1,31), ha='center')
+
+plt.plot([-0.29+2,0.29+2],[35,35],c='k')
+plt.annotate("***",xy = (0+2,35), ha='center')
+plt.plot([-0.29+2,-0.05+2],[33,33],c='k')
+plt.annotate("**",xy = (-0.125+2,33), ha='center')
+plt.plot([0.05+2,0.29+2],[33,33],c='k')
+plt.annotate("**",xy = (0.125+2,33), ha='center')
+
+plt.savefig("PCA_causal.png",dpi=200)
+
+
+idx = 2
+res_stats = stats.ttest_rel(res_correct_pca[idx], res_pre_error_pca[idx],alternative='greater')
+res_stats = stats.ttest_rel(res_correct_pca[idx], res_error_pca[idx],alternative='greater')
+res_stats = stats.ttest_rel(res_pre_error_pca[idx], res_error_pca[idx])
+
+fig,axs=plt.subplots()
 ticks = ['P2', 'P3', 'P4']
 correct_plot = plt.boxplot([res_correct_pr[0],res_correct_pr[1],res_correct_pr[2]],
                                positions=np.array(np.arange(3))-0.29, 
@@ -280,6 +310,30 @@ define_box_properties(error_plot, 'tab:red', 'Error')
 plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Participation ratio [-]')
 plt.grid()
+
+plt.plot([-0.29,0.29],[20,20],c='k')
+plt.annotate("***",xy = (0,20), ha='center')
+plt.plot([-0.29,-0.05],[19,19],c='k')
+plt.annotate("***",xy = (-0.125,19), ha='center')
+
+plt.plot([-0.29+1,0.29+1],[21,21],c='k')
+plt.annotate("**",xy = (0+1,21), ha='center')
+plt.plot([-0.29+1,-0.05+1],[20,20],c='k')
+plt.annotate("*",xy = (-0.125+1,20), ha='center')
+
+
+plt.plot([-0.29+2,0.29+2],[20,20],c='k')
+plt.annotate("***",xy = (0+2,20), ha='center')
+plt.plot([-0.29+2,-0.05+2],[19,19],c='k')
+plt.annotate("*",xy = (-0.125+2,19), ha='center')
+
+
+idx = 2
+res_stats = stats.ttest_rel(res_correct_pr[idx], res_pre_error_pr[idx],alternative='greater')
+res_stats = stats.ttest_rel(res_correct_pr[idx], res_error_pr[idx],alternative='greater')
+res_stats = stats.ttest_rel(res_pre_error_pr[idx], res_error_pr[idx])
+
+plt.savefig("PR_causal.png",dpi=200)
 
      
         
