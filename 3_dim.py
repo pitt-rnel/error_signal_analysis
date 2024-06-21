@@ -14,216 +14,71 @@ import scipy.io
 import matplotlib.pyplot as plt
 from scipy import stats
 from tqdm import tqdm
-import random
 from sklearn.decomposition import PCA
 from itertools import groupby
 # %matplotlib qt
 
 # Parameters ##################################################################
 
-file_names = [
-  #   'CRS02_1809_5_data.mat',
-  #   'CRS02_1811_3_data.mat',
-  #   'CRS02_1816_5_data.mat',
-  #   'CRS02_1820_3_data.mat',
-  #   'CRS02_1823_3_data.mat',
-  #   'CRS02_1823_4_data.mat',
-  #   'CRS02_1827_3_data.mat',
-  #   'CRS02_1835_3_data.mat',
-  #   'CRS02_1836_3_data.mat',
+file_names_CRS02b = [
      'CRS02_1849_5_data.mat',
      'CRS02_1849_13_data.mat',
      'CRS02_1858_9_data.mat',
      'CRS02_1865_3_data.mat',
-  #   'CRS02_1866_3_data.mat',
-  #   'CRS02_1868_3_data.mat',
-  #   'CRS02_1871_8_data.mat',
      'CRS02_1877_5_data.mat',
      'CRS02_1883_3_data.mat',
      'CRS02_1883_6_data.mat',
-  #   'CRS02_1885_3_data.mat',
-  #   'CRS02_1889_4_data.mat',
-  #   'CRS02_1903_6_data.mat',
-  #   'CRS02_1904_3_data.mat',
-  #   'CRS02_1905_3_data.mat',
      'CRS02_1906_5_data.mat',
-  #   'CRS02_1914_3_data.mat',
-  #   'CRS02_1922_3_data.mat',
-  #   'CRS02_1925_5_data.mat',
-  #  'CRS02_1926_7_data.mat',
-  #  'CRS02_1931_5_data.mat',
-  #  'CRS02_1932_3_data.mat',
-  #  'CRS02_1934_5_data.mat',
-  #  'CRS02_1934_9_data.mat',
     'CRS02_1935_7_data.mat',
-  #  'CRS02_1936_4_data.mat',
-  #  'CRS02_1946_3_data.mat',
-  # 'CRS02_1950_7_data.mat',
    'CRS02_1959_5_data.mat',
-  # 'CRS02_1960_7_data.mat',
-  # 'CRS02_1960_9_data.mat',
    'CRS02_1961_7_data.mat',
-  # 'CRS02_1984_10_data.mat',
-  # 'CRS02_1988_6_data.mat',
    'CRS02_2007_10_data.mat',
    'CRS02_2028_3_data.mat',
    'CRS02_2030_8_data.mat',
-  # 'CRS02_2036_7_data.mat',
-  # 'CRS02_2039_7_data.mat',
    'CRS02_2041_5_data.mat',
    'CRS02_2043_15_data.mat',
-  # 'CRS02_2050_6_data.mat',
    'CRS02_2051_21_data.mat',
-  # 'CRS02_2052_5_data.mat',
    'CRS02_2037_4_data.mat',
    'CRS02_2037_5_data.mat',
-  # 'CRS02_2037_9_data.mat',
-  # 'CRS02_2037_10_data.mat',
-  # 'CRS02_2037_11_data.mat',
-  # 'CRS02_2037_12_data.mat',
    'CRS02_2037_13_data.mat',
    'CRS02_2038_8_data.mat',
    'CRS02_2038_11_data.mat',
    'CRS02_2038_12_data.mat',
-  # 'CRS02_2038_14_data.mat',
    'CRS02_2038_15_data.mat',
    'CRS02_2038_16_data.mat',
-  # 'CRS02_2040_7_data.mat',
-  # 'CRS02_2040_12_data.mat',
-  # 'CRS02_2040_13_data.mat',
    'CRS02_2040_14_data.mat',
-  # 'CRS02_2040_15_data.mat',
-  # 'CRS02_2040_16_data.mat',
-  # 'CRS02_2056_9_data.mat',
-  # 'CRS02_2056_15_data.mat',
-  # 'CRS02_2056_16_data.mat',
-  # 'CRS02_2056_17_data.mat',
-  # 'CRS02_2056_18_data.mat',
-  # 'CRS02_2056_20_data.mat',
    'CRS02_2060_8_data.mat',
    'CRS02_2060_10_data.mat',
    'CRS02_2060_11_data.mat',
    'CRS02_2060_12_data.mat',
    'CRS02_2060_13_data.mat',
-  # 'CRS07_147L_3_data.mat',
-  # 'CRS07_72H_5_data.mat',
-  # 'CRS07_150L_3_data.mat',
-  # 'CRS07_89H_5_data.mat',
-   'CRS07_102H_4_data.mat',
-   'CRS07_157L_3_data.mat',
-  # 'CRS07_159L_3_data.mat',
-  # 'CRS07_111H_3_data.mat',
-  # 'CRS07_161L_3_data.mat',
-  # 'CRS07_113H_3_data.mat',
-  # 'CRS07_163L_3_data.mat',
-  # 'CRS07_115H_4_data.mat',
-  # 'CRS07_118H_4_data.mat',
-  # 'CRS07_121H_3_data.mat',
-  # 'CRS07_122H_3_data.mat',
-  # 'CRS07_123H_7_data.mat',
-  # 'CRS07_166L_3_data.mat',
-  # 'CRS07_124H_3_data.mat',
-  # 'CRS07_125H_3_data.mat',
-  # 'CRS07_129H_3_data.mat',
-  # 'CRS07_131H_9_data.mat',
-  # 'CRS07_147H_3_data.mat',
-  # 'CRS07_154H_6_data.mat',
-  # 'CRS07_154H_12_data.mat',
-  # 'CRS07_154H_13_data.mat',
-  # 'CRS07_154H_14_data.mat',
-  # 'CRS07_154H_15_data.mat',
-  # 'CRS07_154H_16_data.mat',
-  # 'CRS07_162H_4_data.mat',
-  # 'CRS07_162H_9_data.mat',
-  # 'CRS07_162H_10_data.mat',
-  # 'CRS07_162H_11_data.mat',
-  # 'CRS07_162H_12_data.mat',
-  # 'CRS07_162H_13_data.mat',
-  # 'CRS08_8L_4_data.mat',
-  # 'CRS08_6H_3_data.mat',
-  # 'CRS08_8H_3_data.mat',
-  # 'CRS08_14H_3_data.mat',
-  # 'CRS08_15H_3_data.mat',
-  # 'CRS08_15H_5_data.mat',
-  # 'CRS08_16L_6_data.mat',
-  # 'CRS08_17L_3_data.mat',
-  # 'CRS08_18L_3_data.mat',
-  # 'CRS08_20L_6_data.mat',
-  # 'CRS08_28L_8_data.mat',
-  # 'CRS08_28L_11_data.mat',
-  # 'CRS08_30L_5_data.mat',
-  # 'CRS08_30L_7_data.mat',
-  # 'CRS08_32L_6_data.mat',
-  # 'CRS08_32L_9_data.mat',
-   'CRS08_35L_6_data.mat',
-  # 'CRS08_35L_10_data.mat',
-  # 'CRS08_37L_5_data.mat',
-  # 'CRS08_39L_5_data.mat',
-  # 'CRS08_41L_9_data.mat',
-  # 'CRS08_41L_13_data.mat',
-  # 'CRS08_43L_5_data.mat',
-  # 'CRS08_22H_4_data.mat',
-  # 'CRS08_28H_3_data.mat',
-  # 'CRS08_29H_3_data.mat',
-  # 'CRS08_30H_3_data.mat',
-  # 'CRS08_30H_5_data.mat',
-  # 'CRS08_38H_3_data.mat',
-  # 'CRS08_65L_3_data.mat',
-  # 'CRS08_41H_7_data.mat',
-  # 'CRS08_42H_4_data.mat',
-  # 'CRS08_72L_5_data.mat',
-   'CRS08_47H_7_data.mat',
-   'CRS08_51H_3_data.mat',
-  # 'CRS08_52H_3_data.mat',
-  # 'CRS08_52H_4_data.mat',
-  # 'CRS08_52H_5_data.mat',
-  # 'CRS08_52H_6_data.mat',
-  # 'CRS08_52H_7_data.mat',
-  # 'CRS08_53H_6_data.mat',
-  # 'CRS08_53H_7_data.mat',
-  # 'CRS08_53H_8_data.mat',
-  # 'CRS08_53H_9_data.mat',
-  # 'CRS08_54H_3_data.mat',
-  # 'CRS08_54H_4_data.mat',
-  # 'CRS08_54H_6_data.mat',
-  # 'CRS08_54H_7_data.mat',
-  # 'CRS08_54H_8_data.mat',
-  # 'CRS08_55H_5_data.mat',
-  # 'CRS08_55H_6_data.mat',
-  # 'CRS08_55H_8_data.mat',
-  # 'CRS08_55H_9_data.mat',
-  # 'CRS08_56H_4_data.mat',
-  # 'CRS08_56H_5_data.mat',
-  # 'CRS08_56H_8_data.mat',
-  # 'CRS08_56H_9_data.mat',
-  # 'CRS08_57H_10_data.mat',
-  # 'CRS08_57H_11_data.mat',
-  # 'CRS08_57H_12_data.mat',
-  # 'CRS08_58H_4_data.mat',
-  # 'CRS08_58H_5_data.mat',
-  # 'CRS08_58H_10_data.mat',
-  # 'CRS08_58H_11_data.mat',
-  # 'CRS08_59H_3_data.mat',
-  # 'CRS08_59H_4_data.mat',
-  # 'CRS08_59H_12_data.mat',
-  # 'CRS08_59H_13_data.mat',
-  # 'CRS02_2010_10_data.mat',
-  # 'CRS02_2010_14_data.mat',
    'CRS02_2010_15_data.mat',
    'CRS02_2010_16_data.mat',
-  # 'CRS02_2014_19_data.mat',
-  # 'CRS02_2014_20_data.mat',
    'CRS02_2014_21_data.mat',
    'CRS02_2014_22_data.mat',
    'CRS02_2014_23_data.mat',
    'CRS02_2017_8_data.mat',
    'CRS02_2017_9_data.mat',
-  # 'CRS02_2017_12_data.mat',
-  # 'CRS02_2017_13_data.mat',
-  # 'CRS02_2017_14_data.mat',
-  # 'CRS02_2017_15_data.mat',
    'CRS02_2017_17_data.mat',
    'CRS02_2017_18_data.mat'
+ ]
+
+file_names_CRS07 = [
+   'CRS07_147L_3_data.mat',    
+   'CRS07_102H_4_data.mat',
+   'CRS07_157L_3_data.mat',
+   'CRS07_118H_4_data.mat',
+   'CRS07_147H_3_data.mat',
+ ]
+
+file_names_CRS08 = [
+    'CRS08_28L_11_data.mat',
+   'CRS08_35L_6_data.mat',
+   'CRS08_35L_10_data.mat',
+   'CRS08_22H_4_data.mat',
+   'CRS08_47H_7_data.mat',
+   'CRS08_51H_3_data.mat',
+   'CRS08_53H_9_data.mat',
  ]
 
 # Size of pre-error window
@@ -232,158 +87,218 @@ threshold = 0.8
 
 # Loop over recordings ########################################################
 
-res_correct_pca = []
-res_error_pca = []
-res_pre_error_pca = []
+res_correct_pca = {}
+res_error_pca = {}
+res_pre_error_pca = {}
 
-res_correct_pr = []
-res_error_pr = []
-res_pre_error_pr = []
+res_correct_pr = {}
+res_error_pr = {}
+res_pre_error_pr = {}
 
-# Shuffles the file names to have faster intermediate results 
-random.shuffle(file_names)
 
-for file_name in tqdm(file_names):
+for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
+
+    res_correct_pca[file_names_idx] = []
+    res_error_pca[file_names_idx] = []
+    res_pre_error_pca[file_names_idx] = []
     
+    res_correct_pr[file_names_idx] = []
+    res_error_pr[file_names_idx] = []
+    res_pre_error_pr[file_names_idx] = []
+
+
+    for file_name in tqdm(file_names):    
     # Data reading ############################################################
 
-    # dir_path = pathlib.Path(os.getcwd(),"data",file_name)
-    dir_path = pathlib.Path(os.getcwd(),"Data_causal_kernel",file_name)
-    mat = scipy.io.loadmat(dir_path.__str__())
-    frm = mat["frm"]
-    frs = mat["frs"]
-    kin = mat["kin"]
-    targ_pos = mat["targ_pos"]
-    phase = mat["phase"][0]
-    phase_name = mat["phase_name"][0]
-
-    # Distance computation ####################################################
-        
-    distance = np.zeros((kin.shape[0],2))
-    for i in range(kin.shape[0]):
-        distance[i,:] = np.array([kin[i,0] - targ_pos[i,1],kin[i,1] - targ_pos[i,0]])
-    abs_distance = np.sqrt(distance[:,0]**2 + distance[:,1]**2)
+        dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
+        # dir_path = pathlib.Path(os.getcwd(),"Data_causal_kernel",file_name)
+        mat = scipy.io.loadmat(dir_path.__str__())
+        frm = mat["frm"]
+        frs = mat["frs"]
+        kin = mat["kin"]
+        targ_pos = mat["targ_pos"]
+        phase = mat["phase"][0]
+        phase_name = mat["phase_name"][0]
     
-    # Epochs definition #######################################################
-    
-    idx_error   = np.where(np.logical_and(np.diff(abs_distance)>0,np.diff(abs_distance)<0.1))[0]
-    idx_error = [i for i in idx_error if phase_name[phase[i]-1][0]=='Reach']
-
-    idx_correct = np.where(np.diff(abs_distance)<0)[0]
-    idx_correct = [i for i in idx_correct if phase_name[phase[i]-1][0]=='Reach']
-
-    idx_pre_error = []
-    for i in range(len(np.diff(abs_distance))):
-        if i in idx_correct and bool(set(idx_error) & set(range(i,i+d))):
-            idx_pre_error.append(i)
-    idx_correct = [i for i in idx_correct if i not in idx_pre_error]
-    
-    types = np.zeros(len(abs_distance))
-    for i in range(len(abs_distance)):
-        if i in idx_error:            
-            types[i] = -1
-        elif i in idx_pre_error:            
-            types[i] = 1
-        elif i in idx_correct:            
-            types[i] = 2
-
+        # Distance computation ####################################################
             
-    # Keep Reach phase ########################################################
-
-    idx = [i for i in range(1,len(phase)) if phase[i]>1 and phase_name[phase[i]-1][0]=='Reach']
-    idx=np.sort(idx)
-    frm = frm[idx,:]
-    abs_distance = abs_distance[idx]
-    distance = distance[idx,:]    
-    types = types[idx]    
-    idx_correct = np.where(types == 2)[0]
-    idx_pre_error = np.where(types == 1)[0]
-    idx_error = np.where(types == -1)[0]
+        distance = np.zeros((kin.shape[0],2))
+        for i in range(kin.shape[0]):
+            distance[i,:] = np.array([kin[i,0] - targ_pos[i,1],kin[i,1] - targ_pos[i,0]])
+        abs_distance = np.sqrt(distance[:,0]**2 + distance[:,1]**2)
+        
+        # Epochs definition #######################################################
+        
+        idx_error   = np.where(np.logical_and(np.diff(abs_distance)>0,np.diff(abs_distance)<0.1))[0]
+        idx_error = [i for i in idx_error if phase_name[phase[i]-1][0]=='Reach']
     
-    # Control for the number of observations ##################################
+        idx_correct = np.where(np.diff(abs_distance)<0)[0]
+        idx_correct = [i for i in idx_correct if phase_name[phase[i]-1][0]=='Reach']
     
-    min_idx = min([len(idx_error),len(idx_correct),len(idx_pre_error)])
+        idx_pre_error = []
+        for i in range(len(np.diff(abs_distance))):
+            if i in idx_correct and bool(set(idx_error) & set(range(i,i+d))):
+                idx_pre_error.append(i)
+        idx_correct = [i for i in idx_correct if i not in idx_pre_error]
+        
+        types = np.zeros(len(abs_distance))
+        for i in range(len(abs_distance)):
+            if i in idx_error:            
+                types[i] = -1
+            elif i in idx_pre_error:            
+                types[i] = 1
+            elif i in idx_correct:            
+                types[i] = 2
     
-    if min_idx == len(idx_error):
-        idx_of_interest = -1.0
-    elif min_idx == len(idx_correct):
-        idx_of_interest = 2.0
-    elif min_idx == len(idx_pre_error):
-        idx_of_interest = 1.0    
-    grouped_L = [(k, sum(1 for i in g)) for k,g in groupby(types)]
-    L = [i[1] for i in grouped_L if i[0]==idx_of_interest]
-    l = int((len(idx_correct)-min_idx)/(len(L)))
-    idx = []
-    for i in range(len(L)):
-        for j in range((l*i+sum(L[:i])),(l*i+sum(L[:i])+L[i])):
-            idx.append(j)
-    idx_correct = idx_correct[idx]
-    l = int((len(idx_pre_error)-min_idx)/(len(L)))
-    idx = []
-    for i in range(len(L)):
-        for j in range((l*i+sum(L[:i])),(l*i+sum(L[:i])+L[i])):
-            idx.append(j)
-    idx_pre_error = idx_pre_error[idx]
-    l = int((len(idx_error)-min_idx)/(len(L)))
-    idx = []
-    for i in range(len(L)):
-        for j in range((l*i+sum(L[:i])),(l*i+sum(L[:i])+L[i])):
-            idx.append(j)
-    idx_error = idx_error[idx]
+                
+        # Keep Reach phase ########################################################
     
-    # start_idx = random.randint(0,len(idx_error) - min_idx)
-    # idx_error = idx_error[start_idx:(start_idx+min_idx)]
-    # start_idx = random.randint(0,len(idx_pre_error) - min_idx)
-    # idx_pre_error = idx_pre_error[start_idx:(start_idx+min_idx)]
-    # start_idx = random.randint(0,len(idx_correct) - min_idx)
-    # idx_correct = idx_correct[start_idx:(start_idx+min_idx)]
-    
-    # idx_error = idx_error[random.sample(range(len(idx_error)),min_idx)]
-    # idx_correct = idx_correct[random.sample(range(len(idx_correct)),min_idx)]
-    # idx_pre_error = idx_pre_error[random.sample(range(len(idx_pre_error)),min_idx)]
-    
-    # Dim computation with PCA and scree plot #################################
-    
-    pca = PCA()
-    X_r = pca.fit_transform(frm[idx_error,:])
-    res_error_pca.append(next(x for x, val in enumerate(np.cumsum(pca.explained_variance_ratio_)) if val > threshold)+1)
-    
-    pca = PCA()
-    X_r = pca.fit_transform(frm[idx_correct,:])
-    res_correct_pca.append(next(x for x, val in enumerate(np.cumsum(pca.explained_variance_ratio_)) if val > threshold)+1)
- 
-    pca = PCA()
-    X_r = pca.fit_transform(frm[idx_pre_error,:])
-    res_pre_error_pca.append(next(x for x, val in enumerate(np.cumsum(pca.explained_variance_ratio_)) if val > threshold)+1)
-    
-    # Dim computation with participation ratio ################################
-    
-    C = np.cov(frm[idx_error,:].T)
-    lambd = scipy.linalg.eigh(C, eigvals_only=True)
-    res_error_pr.append((sum(lambd))**2/sum(lambd**2))
-    
-    C = np.cov(frm[idx_correct,:].T)
-    lambd = scipy.linalg.eigh(C, eigvals_only=True)
-    res_correct_pr.append((sum(lambd))**2/sum(lambd**2))
-    
-    C = np.cov(frm[idx_pre_error,:].T)
-    lambd = scipy.linalg.eigh(C, eigvals_only=True)
-    res_pre_error_pr.append((sum(lambd))**2/sum(lambd**2))
-    
+        idx = [i for i in range(1,len(phase)) if phase[i]>1 and phase_name[phase[i]-1][0]=='Reach']
+        idx=np.sort(idx)
+        frm = frm[idx,:]
+        abs_distance = abs_distance[idx]
+        distance = distance[idx,:]    
+        types = types[idx]    
+        idx_correct = np.where(types == 2)[0]
+        idx_pre_error = np.where(types == 1)[0]
+        idx_error = np.where(types == -1)[0]
+        
+        # Control for the number of observations ##################################
+        
+        min_idx = min([len(idx_error),len(idx_correct),len(idx_pre_error)])
+        
+        if min_idx == len(idx_error):
+            idx_of_interest = -1.0
+        elif min_idx == len(idx_correct):
+            idx_of_interest = 2.0
+        elif min_idx == len(idx_pre_error):
+            idx_of_interest = 1.0    
+        grouped_L = [(k, sum(1 for i in g)) for k,g in groupby(types)]
+        L = [i[1] for i in grouped_L if i[0]==idx_of_interest]
+        l = int((len(idx_correct)-min_idx)/(len(L)))
+        idx = []
+        for i in range(len(L)):
+            for j in range((l*i+sum(L[:i])),(l*i+sum(L[:i])+L[i])):
+                idx.append(j)
+        idx_correct = idx_correct[idx]
+        l = int((len(idx_pre_error)-min_idx)/(len(L)))
+        idx = []
+        for i in range(len(L)):
+            for j in range((l*i+sum(L[:i])),(l*i+sum(L[:i])+L[i])):
+                idx.append(j)
+        idx_pre_error = idx_pre_error[idx]
+        l = int((len(idx_error)-min_idx)/(len(L)))
+        idx = []
+        for i in range(len(L)):
+            for j in range((l*i+sum(L[:i])),(l*i+sum(L[:i])+L[i])):
+                idx.append(j)
+        idx_error = idx_error[idx]
+        
+        # start_idx = random.randint(0,len(idx_error) - min_idx)
+        # idx_error = idx_error[start_idx:(start_idx+min_idx)]
+        # start_idx = random.randint(0,len(idx_pre_error) - min_idx)
+        # idx_pre_error = idx_pre_error[start_idx:(start_idx+min_idx)]
+        # start_idx = random.randint(0,len(idx_correct) - min_idx)
+        # idx_correct = idx_correct[start_idx:(start_idx+min_idx)]
+        
+        # idx_error = idx_error[random.sample(range(len(idx_error)),min_idx)]
+        # idx_correct = idx_correct[random.sample(range(len(idx_correct)),min_idx)]
+        # idx_pre_error = idx_pre_error[random.sample(range(len(idx_pre_error)),min_idx)]
+        
+        # Dim computation with PCA and scree plot #################################
+        
+        pca = PCA()
+        X_r = pca.fit_transform(frm[idx_error,:])
+        res_error_pca[file_names_idx].append(next(x for x, val in enumerate(np.cumsum(pca.explained_variance_ratio_)) if val > threshold)+1)
+        
+        pca = PCA()
+        X_r = pca.fit_transform(frm[idx_correct,:])
+        res_correct_pca[file_names_idx].append(next(x for x, val in enumerate(np.cumsum(pca.explained_variance_ratio_)) if val > threshold)+1)
+     
+        pca = PCA()
+        X_r = pca.fit_transform(frm[idx_pre_error,:])
+        res_pre_error_pca[file_names_idx].append(next(x for x, val in enumerate(np.cumsum(pca.explained_variance_ratio_)) if val > threshold)+1)
+        
+        # Dim computation with participation ratio ################################
+        
+        C = np.cov(frm[idx_error,:].T)
+        lambd = scipy.linalg.eigh(C, eigvals_only=True)
+        res_error_pr[file_names_idx].append((sum(lambd))**2/sum(lambd**2))
+        
+        C = np.cov(frm[idx_correct,:].T)
+        lambd = scipy.linalg.eigh(C, eigvals_only=True)
+        res_correct_pr[file_names_idx].append((sum(lambd))**2/sum(lambd**2))
+        
+        C = np.cov(frm[idx_pre_error,:].T)
+        lambd = scipy.linalg.eigh(C, eigvals_only=True)
+        res_pre_error_pr[file_names_idx].append((sum(lambd))**2/sum(lambd**2))
+        
 # Results #####################################################################
 
-barWidth = 0.8
-fig,axs=plt.subplots(ncols=2,nrows=1,figsize=(8,4))
-axs[0].bar([0,1,2],[np.mean(res_correct_pca),np.mean(res_pre_error_pca),np.mean(res_error_pca)],
-        yerr=[np.std(res_correct_pca),np.std(res_pre_error_pca),np.std(res_error_pca)]/np.sqrt(len(res_correct_pca)),
-        width = barWidth,color=['tab:green', 'tab:orange', 'tab:red'], edgecolor='black')
-axs[0].set_xticks([0,1,2], ["Correct","Pre-error","Error"], rotation=25)
-axs[0].set_ylabel("Estimated dimensionality [-]")
-axs[0].grid()
-axs[1].bar([0,1,2],[np.mean(res_correct_pr),np.mean(res_pre_error_pr),np.mean(res_error_pr)],
-        yerr=[np.std(res_correct_pr),np.std(res_pre_error_pr),np.std(res_error_pr)]/np.sqrt(len(res_correct_pr)),
-        width = barWidth,color=['tab:green', 'tab:orange', 'tab:red'], edgecolor='black')
-axs[1].set_xticks([0,1,2], ["Correct","Pre-error","Error"], rotation=25)
-axs[1].set_ylabel("Participation ratio [-]")
-axs[1].grid()
-res_stats = stats.ttest_rel(res_correct_pca, res_error_pca, alternative="greater")
+ticks = ['P2', 'P3', 'P4']
+correct_plot = plt.boxplot([res_correct_pca[0],res_correct_pca[1],res_correct_pca[2]],
+                               positions=np.array(np.arange(3))-0.29, 
+                               widths=0.25,showfliers=False)
+pre_error_plot = plt.boxplot([res_pre_error_pca[0],res_pre_error_pca[1],res_pre_error_pca[2]],
+                               positions=np.array(np.arange(3)), 
+                               widths=0.25,showfliers=False)
+error_plot = plt.boxplot([res_error_pca[0],res_error_pca[1],res_error_pca[2]],
+                               positions=np.array(np.arange(3))+0.29, 
+                               widths=0.25,showfliers=False)
+def define_box_properties(plot_name, color_code, label):
+    for k, v in plot_name.items():
+        plt.setp(plot_name.get(k), color=color_code)         
+    # use plot function to draw a small line to name the legend.
+    plt.plot([], c=color_code, label=label)
+    plt.legend() 
+define_box_properties(correct_plot, 'tab:green', 'Correct')
+define_box_properties(pre_error_plot, 'tab:orange', 'Pre-error')
+define_box_properties(error_plot, 'tab:red', 'Error')
+plt.xticks(np.arange(0, len(ticks)), ticks)
+plt.ylabel('Estimated dimensionality [-]')
+plt.grid()
+
+ticks = ['P2', 'P3', 'P4']
+correct_plot = plt.boxplot([res_correct_pr[0],res_correct_pr[1],res_correct_pr[2]],
+                               positions=np.array(np.arange(3))-0.29, 
+                               widths=0.25,showfliers=False)
+pre_error_plot = plt.boxplot([res_pre_error_pr[0],res_pre_error_pr[1],res_pre_error_pr[2]],
+                               positions=np.array(np.arange(3)), 
+                               widths=0.25,showfliers=False)
+error_plot = plt.boxplot([res_error_pr[0],res_error_pr[1],res_error_pr[2]],
+                               positions=np.array(np.arange(3))+0.29, 
+                               widths=0.25,showfliers=False)
+def define_box_properties(plot_name, color_code, label):
+    for k, v in plot_name.items():
+        plt.setp(plot_name.get(k), color=color_code)         
+    # use plot function to draw a small line to name the legend.
+    plt.plot([], c=color_code, label=label)
+    plt.legend() 
+define_box_properties(correct_plot, 'tab:green', 'Correct')
+define_box_properties(pre_error_plot, 'tab:orange', 'Pre-error')
+define_box_properties(error_plot, 'tab:red', 'Error')
+plt.xticks(np.arange(0, len(ticks)), ticks)
+plt.ylabel('Participation ratio [-]')
+plt.grid()
+
+     
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+  
