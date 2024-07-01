@@ -12,6 +12,8 @@ import pathlib
 import os
 import scipy.io
 import matplotlib.pyplot as plt
+from scipy import stats
+
 # %matplotlib qt
 
 # Parameters ##################################################################
@@ -22,7 +24,7 @@ file_names_CRS02b_no_mod = [
     'CRS02_2153_10_data.mat',
     'CRS02_2155_3_data.mat',
     'CRS02_2155_5_data.mat',
-    'CRS02_2157_3_data.mat',
+    # 'CRS02_2157_3_data.mat',
     'CRS02_2157_5_data.mat',
     'CRS02_2157_9_data.mat',
  ]
@@ -235,3 +237,20 @@ axs[1,1].grid()
 
 fig.tight_layout()
 # plt.legend()
+
+res_stats_CRS02 = stats.ttest_rel(percent_correct_no_mod[0], percent_correct_mod[0],alternative='less')
+res_stats_CRS07 = stats.ttest_ind(percent_correct_no_mod[1], percent_correct_mod[1],alternative='less')
+res_stats_CRS08 = stats.ttest_ind(percent_correct_no_mod[2], percent_correct_mod[2],alternative='less')
+
+res_stats_CRS02 = stats.ttest_rel(acq_rate_no_mod[0], acq_rate_mod[0])
+res_stats_CRS07 = stats.ttest_ind(acq_rate_no_mod[1], acq_rate_mod[1])
+res_stats_CRS08 = stats.ttest_ind(acq_rate_no_mod[2], acq_rate_mod[2])
+
+res_stats_CRS02 = stats.ttest_rel(path_efficiency_no_mod[0], path_efficiency_mod[0],alternative='greater')
+res_stats_CRS07 = stats.ttest_ind(path_efficiency_no_mod[1], path_efficiency_mod[1],alternative='greater')
+res_stats_CRS08 = stats.ttest_ind(path_efficiency_no_mod[2], path_efficiency_mod[2],alternative='greater')
+
+res_stats_CRS02 = stats.ttest_rel(angular_error_no_mod[0], angular_error_mod[0],alternative='greater')
+res_stats_CRS07 = stats.ttest_ind(angular_error_no_mod[1], angular_error_mod[1],alternative='greater')
+res_stats_CRS08 = stats.ttest_ind(angular_error_no_mod[2], angular_error_mod[2],alternative='greater')
+
