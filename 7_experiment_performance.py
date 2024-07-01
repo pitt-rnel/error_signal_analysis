@@ -22,6 +22,9 @@ file_names_CRS02b_no_mod = [
     'CRS02_2153_10_data.mat',
     'CRS02_2155_3_data.mat',
     'CRS02_2155_5_data.mat',
+    'CRS02_2157_3_data.mat',
+    'CRS02_2157_5_data.mat',
+    'CRS02_2157_9_data.mat',
  ]
 
 file_names_CRS02b_mod = [
@@ -30,6 +33,8 @@ file_names_CRS02b_mod = [
     'CRS02_2153_11_data.mat',
     'CRS02_2155_4_data.mat',
     'CRS02_2155_6_data.mat',
+    'CRS02_2157_4_data.mat',
+    'CRS02_2157_10_data.mat',
   ]
 
 file_names_CRS07_no_mod = [
