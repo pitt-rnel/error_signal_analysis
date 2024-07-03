@@ -70,6 +70,7 @@ file_names_CRS07 = [
    'CRS07_157L_3_data.mat',
    'CRS07_118H_4_data.mat',
    'CRS07_147H_3_data.mat',
+   'CRS07_176H_3_data.mat'
  ]
 
 file_names_CRS08 = [
