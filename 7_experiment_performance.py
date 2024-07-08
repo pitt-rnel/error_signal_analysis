@@ -19,26 +19,35 @@ from scipy import stats
 # Parameters ##################################################################
 
 file_names_CRS02b_no_mod = [
-   #  'CRS02_2150_3_data.mat',
-   # # 'CRS02_2150_11_data.mat',
-   #  'CRS02_2153_10_data.mat',
-   #  'CRS02_2155_3_data.mat',
-   #  'CRS02_2155_5_data.mat',
-   #  'CRS02_2157_3_data.mat',
-   #  'CRS02_2157_5_data.mat',
-   #  'CRS02_2157_9_data.mat',
-    'CRS02_2158_6_data.mat',
+    #  'CRS02_2150_3_data.mat',
+    # # 'CRS02_2150_11_data.mat',
+    #  'CRS02_2153_10_data.mat',
+    #  'CRS02_2155_3_data.mat',
+    #  'CRS02_2155_5_data.mat',
+    #  # 'CRS02_2157_3_data.mat',
+    #  'CRS02_2157_5_data.mat',
+    #  'CRS02_2157_9_data.mat',
+    # 'CRS02_2158_6_data.mat',
+    'CRS02_2161_3_data.mat',
+    'CRS02_2161_5_data.mat',
+    'CRS02_2161_7_data.mat',
+    'CRS02_2161_9_data.mat',
+
  ]
 
 file_names_CRS02b_mod = [
-   #  'CRS02_2150_4_data.mat',
-   # # 'CRS02_2150_12_data.mat',
-   #  'CRS02_2153_11_data.mat',
-   #  'CRS02_2155_4_data.mat',
-   #  'CRS02_2155_6_data.mat',
-   #  'CRS02_2157_4_data.mat',
-   #  'CRS02_2157_10_data.mat',
-    'CRS02_2158_7_data.mat',
+    #  'CRS02_2150_4_data.mat',
+    # # 'CRS02_2150_12_data.mat',
+    #  'CRS02_2153_11_data.mat',
+    #  'CRS02_2155_4_data.mat',
+    #  'CRS02_2155_6_data.mat',
+    #  'CRS02_2157_4_data.mat',
+    #  'CRS02_2157_10_data.mat',
+    # 'CRS02_2158_7_data.mat',
+    'CRS02_2161_4_data.mat',
+    'CRS02_2161_5_data.mat',
+    'CRS02_2161_8_data.mat',
+    'CRS02_2161_10_data.mat',
   ]
 
 file_names_CRS07_no_mod = [
