@@ -19,34 +19,34 @@ from scipy import stats
 # Parameters ##################################################################
 
 file_names_CRS02b_no_mod = [
-    #  'CRS02_2150_3_data.mat',
-    # # 'CRS02_2150_11_data.mat',
-    #  'CRS02_2153_10_data.mat',
-    #  'CRS02_2155_3_data.mat',
-    #  'CRS02_2155_5_data.mat',
-    #  # 'CRS02_2157_3_data.mat',
-    #  'CRS02_2157_5_data.mat',
-    #  'CRS02_2157_9_data.mat',
-    # 'CRS02_2158_6_data.mat',
-    'CRS02_2161_3_data.mat',
-    'CRS02_2161_5_data.mat',
-    'CRS02_2161_7_data.mat',
+      'CRS02_2150_3_data.mat',
+    # 'CRS02_2150_11_data.mat',
+      'CRS02_2153_10_data.mat',
+      'CRS02_2155_3_data.mat',
+      'CRS02_2155_5_data.mat',
+      # 'CRS02_2157_3_data.mat',
+      'CRS02_2157_5_data.mat',
+      'CRS02_2157_9_data.mat',
+    'CRS02_2158_6_data.mat',
+    # 'CRS02_2161_3_data.mat',
+    # 'CRS02_2161_5_data.mat',
+    # 'CRS02_2161_7_data.mat',
     'CRS02_2161_9_data.mat',
 
  ]
 
 file_names_CRS02b_mod = [
-    #  'CRS02_2150_4_data.mat',
-    # # 'CRS02_2150_12_data.mat',
-    #  'CRS02_2153_11_data.mat',
-    #  'CRS02_2155_4_data.mat',
-    #  'CRS02_2155_6_data.mat',
-    #  'CRS02_2157_4_data.mat',
-    #  'CRS02_2157_10_data.mat',
-    # 'CRS02_2158_7_data.mat',
-    'CRS02_2161_4_data.mat',
-    'CRS02_2161_5_data.mat',
-    'CRS02_2161_8_data.mat',
+      'CRS02_2150_4_data.mat',
+    # 'CRS02_2150_12_data.mat',
+      'CRS02_2153_11_data.mat',
+      'CRS02_2155_4_data.mat',
+      'CRS02_2155_6_data.mat',
+      'CRS02_2157_4_data.mat',
+      'CRS02_2157_10_data.mat',
+    'CRS02_2158_7_data.mat',
+    # 'CRS02_2161_4_data.mat',
+    # 'CRS02_2161_6_data.mat',
+    # 'CRS02_2161_8_data.mat',
     'CRS02_2161_10_data.mat',
   ]
 
@@ -198,6 +198,8 @@ x0 = np.arange(len(ticks))
 x1 = [x + 0.5*barWidth for x in x0] 
 x2 = [x + 1.5*barWidth for x in x0] 
 
+axs[0,0].plot([0.175,0.525],[100,100],c='k')
+axs[0,0].annotate("*",xy = (0.35,100), ha='center')
 axs[0,0].bar(x1,[np.mean(percent_correct_no_mod[0]),np.mean(percent_correct_no_mod[1]),np.mean(percent_correct_no_mod[2])],
         yerr=[np.std(percent_correct_no_mod[0])/np.sqrt(len(percent_correct_no_mod[0])),
               np.std(percent_correct_no_mod[1])/np.sqrt(len(percent_correct_no_mod[1])),
@@ -209,6 +211,8 @@ axs[0,0].bar(x2,[np.mean(percent_correct_mod[0]),np.mean(percent_correct_mod[1])
 axs[0,0].set_ylabel("Percent correct [%]")
 axs[0,0].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
 axs[0,0].grid()
+axs[0,0].set_ylim([0, 110])
+
 
 axs[0,1].bar(x1,[np.mean(acq_rate_no_mod[0]),np.mean(acq_rate_no_mod[1]),np.mean(acq_rate_no_mod[2])],
         yerr=[np.std(acq_rate_no_mod[0])/np.sqrt(len(acq_rate_no_mod[0])),
@@ -222,6 +226,7 @@ axs[0,1].set_ylabel("Acquisition rate [-/s]")
 axs[0,1].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
 axs[0,1].grid()
 
+
 axs[1,0].bar(x1,[np.mean(path_efficiency_no_mod[0]),np.mean(path_efficiency_no_mod[1]),np.mean(path_efficiency_no_mod[2])],
         yerr=[np.std(path_efficiency_no_mod[0])/np.sqrt(len(path_efficiency_no_mod[0])),
               np.std(path_efficiency_no_mod[1])/np.sqrt(len(path_efficiency_no_mod[1])),
@@ -230,9 +235,13 @@ axs[1,0].bar(x2,[np.mean(path_efficiency_mod[0]),np.mean(path_efficiency_mod[1])
         yerr=[np.std(path_efficiency_mod[0])/np.sqrt(len(path_efficiency_mod[0])),
               np.std(path_efficiency_mod[1])/np.sqrt(len(path_efficiency_mod[1])),
               np.std(path_efficiency_mod[2])/np.sqrt(len(path_efficiency_mod[2]))], width = barWidth)
-axs[1,0].set_ylabel("Path efficiency [-]")
+axs[1,0].set_ylabel("Path (in)efficiency [-]")
 axs[1,0].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
 axs[1,0].grid()
+axs[1,0].plot([0.175,0.525],[2,2],c='k')
+axs[1,0].annotate("*",xy = (0.35,2), ha='center')
+axs[1,0].set_ylim([0, 2.2])
+
 
 axs[1,1].bar(x1,[np.mean(angular_error_no_mod[0]),np.mean(angular_error_no_mod[1]),np.mean(angular_error_no_mod[2])],
         yerr=[np.std(angular_error_no_mod[0])/np.sqrt(len(angular_error_no_mod[0])),
@@ -245,6 +254,9 @@ axs[1,1].bar(x2,[np.mean(angular_error_mod[0]),np.mean(angular_error_mod[1]),np.
 axs[1,1].set_ylabel("Angular error [°]")
 axs[1,1].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
 axs[1,1].grid()
+axs[1,1].plot([0.175,0.525],[60,60],c='k')
+axs[1,1].annotate("*",xy = (0.35,60), ha='center')
+axs[1,1].set_ylim([0, 65])
 
 fig.tight_layout()
 # plt.legend()
@@ -265,3 +277,4 @@ res_stats_CRS02 = stats.ttest_rel(angular_error_no_mod[0], angular_error_mod[0],
 res_stats_CRS07 = stats.ttest_ind(angular_error_no_mod[1], angular_error_mod[1],alternative='greater')
 res_stats_CRS08 = stats.ttest_ind(angular_error_no_mod[2], angular_error_mod[2],alternative='greater')
 
+plt.savefig('experiment_performance.png', dpi=200)
