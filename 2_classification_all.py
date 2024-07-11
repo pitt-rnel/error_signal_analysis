@@ -1,0 +1,225 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Mon Jul  8 14:32:15 2024
+
+@author: CAG329
+"""
+
+# Packages ####################################################################
+
+import numpy as np
+import pathlib
+import os
+import scipy.io
+import matplotlib.pyplot as plt
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from sklearn.model_selection import KFold
+from sklearn.decomposition import FactorAnalysis
+import pomegranate as pg
+from pomegranate.bayes_classifier import BayesClassifier
+from pomegranate.distributions import *
+from sklearn.naive_bayes import GaussianNB
+from tqdm import tqdm
+from scipy import stats
+
+# %matplotlib qt
+
+# Parameters ##################################################################
+
+file_names_CRS02b = [
+      'CRS02_1849_5_data.mat',
+      # 'CRS02_1849_13_data.mat',
+   #   'CRS02_1858_9_data.mat',
+   #   'CRS02_1865_3_data.mat',
+   #   'CRS02_1877_5_data.mat',
+       'CRS02_1883_3_data.mat',
+     #  'CRS02_1883_6_data.mat',
+       'CRS02_1906_5_data.mat',
+     # 'CRS02_1935_7_data.mat',
+   # 'CRS02_1959_5_data.mat',
+   # 'CRS02_1961_7_data.mat',
+   # 'CRS02_2007_10_data.mat',
+    'CRS02_2028_3_data.mat',
+    'CRS02_2030_8_data.mat',
+   # 'CRS02_2041_5_data.mat',
+    'CRS02_2043_15_data.mat',
+    'CRS02_2051_21_data.mat',
+   # 'CRS02_2037_4_data.mat',
+   # 'CRS02_2037_5_data.mat',
+   # 'CRS02_2037_13_data.mat',
+   # 'CRS02_2038_8_data.mat',
+   # 'CRS02_2038_11_data.mat',
+   # 'CRS02_2038_12_data.mat',
+   # 'CRS02_2038_15_data.mat',
+   # 'CRS02_2038_16_data.mat',
+   # 'CRS02_2040_14_data.mat',
+   # 'CRS02_2060_8_data.mat',
+   # 'CRS02_2060_10_data.mat',
+   # 'CRS02_2060_11_data.mat',
+   # 'CRS02_2060_12_data.mat',
+   # 'CRS02_2060_13_data.mat',
+   # 'CRS02_2010_15_data.mat',
+   # 'CRS02_2010_16_data.mat',
+   # 'CRS02_2014_21_data.mat',
+   # 'CRS02_2014_22_data.mat',
+   # 'CRS02_2014_23_data.mat',
+   # 'CRS02_2017_8_data.mat',
+   # 'CRS02_2017_9_data.mat',
+   # 'CRS02_2017_17_data.mat',
+   # 'CRS02_2017_18_data.mat'
+ ]
+
+file_names_CRS07 = [
+   # 'CRS07_147L_3_data.mat',    
+    # 'CRS07_102H_4_data.mat',
+   'CRS07_157L_3_data.mat',
+   # 'CRS07_118H_4_data.mat',
+    # 'CRS07_147H_3_data.mat',
+   'CRS07_176H_3_data.mat'
+ ]
+
+file_names_CRS08 = [
+    'CRS08_28L_11_data.mat',
+   'CRS08_35L_6_data.mat',
+   # 'CRS08_35L_10_data.mat',
+   # 'CRS08_22H_4_data.mat', #####
+   'CRS08_47H_7_data.mat',
+   'CRS08_51H_3_data.mat',
+   'CRS08_53H_9_data.mat',
+ ]
+
+# Delay between data and behavior
+d = 4
+# Length of windows to be analyzed
+D = 4
+# K_fold
+K = 4
+# Plotting parameter
+alpha = 0.5
+
+# Data reading ################################################################
+
+accuracies = {}
+chance_levels = {}
+
+# for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
+for file_names_idx,file_names in enumerate([file_names_CRS02b]):
+
+    accuracies[file_names_idx] = []
+    chance_levels[file_names_idx] = []
+
+    for file_name_idx, file_name in enumerate(tqdm(file_names)):
+    
+        dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+        mat = scipy.io.loadmat(dir_path.__str__())
+        frm = mat["frm"]
+        frs = mat["frs"]
+        kin = mat["kin"]
+        targ_pos = mat["targ_pos"]
+        phase = mat["phase"][0]
+        phase_name = mat["phase_name"][0]
+        
+        # Distance computation ########################################################
+            
+        distance = np.zeros((kin.shape[0],2))
+        for i in range(kin.shape[0]):
+            distance[i,:] = np.array([kin[i,0] - targ_pos[i,1],kin[i,1] - targ_pos[i,0]])
+        abs_distance = np.sqrt(distance[:,0]**2 + distance[:,1]**2)
+        
+        # Epochs definition ###########################################################
+        
+        idx_error   = np.where(np.logical_and(np.diff(abs_distance)>0,np.diff(abs_distance)<0.1))[0]
+        idx_error = [i for i in idx_error if phase_name[phase[i]-1][0]=='Reach']
+        
+        idx_correct = np.where(np.diff(abs_distance)<0)[0]
+        idx_correct = [i for i in idx_correct if phase_name[phase[i]-1][0]=='Reach']
+        
+        idx_pre_error = []
+        for i in range(len(np.diff(abs_distance))):
+            if i in idx_correct and bool(set(idx_error) & set(range(i,i+d+1))):
+                idx_pre_error.append(i)
+        idx_correct = [i for i in idx_correct if i not in idx_pre_error]
+        
+        types = np.zeros(len(abs_distance))
+        for i in range(len(abs_distance)):
+            if i in idx_error:            
+                types[i] = -1
+            elif i in idx_pre_error:            
+                types[i] = 1
+            elif i in idx_correct:            
+                types[i] = 2
+                
+                
+        # Batching ####################################################################
+        
+        y = []
+        idx_plot = []
+        for i in range(round(len(types)/D)):
+            if np.all(types[(i*D):((i+1)*D)] == -1):
+                y.append(-1)
+                idx_plot.append(i*D)
+            # elif np.all(types[(i*D):((i+1)*D)] == 1):
+            #     y.append(-1)
+            #     idx_plot.append(i*D)
+            elif np.all(types[(i*D):((i+1)*D)] == 2):
+                y.append(2)
+                idx_plot.append(i*D)
+                
+        y = np.array(y)
+        idx_plot = np.array(idx_plot)
+    
+        # CV Bayes ####################################################################
+        
+        phase_change_idx = np.where(np.diff(phase) != 0)[0]
+        sum_total = 0
+        sum_correct = 0
+        kf = KFold(n_splits=K)
+        for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
+            X = []
+        
+            # Dim reduction ###########################################################
+            
+            idx_test_lda = np.arange(idx_plot[idx_test][0],idx_plot[idx_test][-1]+D)
+            idx_train_lda = [i for i in range(frm.shape[0]) if i not in idx_test_lda]
+          
+            transformer = FactorAnalysis(n_components=20)
+            transformer.fit(frm[idx_train_lda,:])
+            frm_ = transformer.transform(frm)
+                
+            for i in range(round(len(types)/D)):
+                if np.all(types[(i*D):((i+1)*D)] == -1):
+                    X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
+                # elif np.all(types[(i*D):((i+1)*D)] == 1):
+                #     X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
+                elif np.all(types[(i*D):((i+1)*D)] == 2):
+                    X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
+                
+            X = np.array(X)
+            
+            gnb = GaussianNB(priors=[len(np.where(y == -1)[0])/len(y),len(np.where(y == 2)[0])/len(y)])
+            
+            X_train = X[idx_train]
+            y_train = y[idx_train]
+            y_train[y_train==-1]=0
+            y_train[y_train==2]=1
+            
+            gnb.fit(X_train, y_train)
+            X_r = gnb.predict(X[idx_test])
+            c = gnb.predict_joint_log_proba(X[idx_test])
+            
+            y_test = y[idx_test]
+            y_test[y_test==-1]=0
+            y_test[y_test==2]=1
+            sum_total += len(y_test)
+            sum_correct += len(np.where(X_r == y_test)[0])
+    
+        # Classification results ######################################################
+        
+        accuracies[file_names_idx].append(sum_correct/sum_total)
+        chance_levels[file_names_idx].append(len(np.where(y == 2)[0])/len(y))
+        
+        
+np.mean(accuracies[0])
+np.mean(chance_levels[0])
+
+res_stats = stats.ttest_rel(accuracies[0], chance_levels[0],alternative='greater')
