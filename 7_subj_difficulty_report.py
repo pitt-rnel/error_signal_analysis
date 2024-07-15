@@ -22,14 +22,14 @@ CRS02_mod = [1,2,1.5,1,1.25,1.25,1.25]
 CRS07_no_mod = []
 CRS07_mod = []
 
-CRS08_no_mod = [4,3]
-CRS08_mod = [3,3]
+CRS08_no_mod = [4,3,4,4,2.25]
+CRS08_mod = [3,3,3,3,2]
 
 # Statistical analysis ########################################################
 
 res_stats_CRS02 = stats.ttest_ind(CRS02_no_mod, CRS02_mod, alternative='greater')
 res_stats_CRS07 = stats.ttest_ind(CRS07_no_mod, CRS07_mod, alternative='greater')
-res_stats_CRS08 = stats.ttest_ind(CRS08_no_mod, CRS08_mod, alternative='greater')
+res_stats_CRS08 = stats.ttest_rel(CRS08_no_mod, CRS08_mod, alternative='greater')
 
 # Plot ########################################################################
 
