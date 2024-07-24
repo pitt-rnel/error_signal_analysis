@@ -19,8 +19,8 @@ from scipy import stats
 CRS02_no_mod = [1.5,3,1.5,4,2,2,3.75]
 CRS02_mod = [1,2,1.5,1,1.25,1.25,1.25]
 
-CRS07_no_mod = []
-CRS07_mod = []
+CRS07_no_mod = [0,0]
+CRS07_mod = [0,0]
 
 CRS08_no_mod = [4,3,4,4,2.25]
 CRS08_mod = [3,3,3,3,2]
@@ -35,10 +35,10 @@ res_stats_CRS08 = stats.ttest_rel(CRS08_no_mod, CRS08_mod, alternative='greater'
 
 fig,axs=plt.subplots(figsize=(5.8,4.8))
 ticks = ['P2', 'P3', 'P4']
-no_mod_plot = plt.violinplot([CRS02_no_mod,CRS02_no_mod,CRS08_no_mod],
+no_mod_plot = plt.violinplot([CRS02_no_mod,CRS07_no_mod,CRS08_no_mod],
                                 positions=np.array(np.arange(3))-0.15, 
                                 widths=0.25)
-mod_plot = plt.violinplot([CRS02_mod,CRS02_mod,CRS08_mod],
+mod_plot = plt.violinplot([CRS02_mod,CRS07_mod,CRS08_mod],
                                 positions=np.array(np.arange(3))+0.15, 
                                 widths=0.25)
 def define_box_properties(plot_name, color_code, label):
@@ -66,16 +66,16 @@ elif res_stats_CRS02.pvalue < 0.05:
 else:
     axs.annotate("n.s.",xy = (0,y_max), ha='center')
     
-y_max = max([max(CRS02_no_mod),max(CRS02_mod)]) + 0.1
-axs.plot([-0.15+1,0.15+1],[y_max,y_max],c='k')
-if res_stats_CRS07.pvalue < 0.001:
-    axs.annotate("***",xy = (1,y_max), ha='center')
-elif res_stats_CRS07.pvalue < 0.01:
-    axs.annotate("**",xy = (1,y_max), ha='center')
-elif res_stats_CRS07.pvalue < 0.05:
-    axs.annotate("*",xy = (1,y_max), ha='center')
-else:
-    axs.annotate("n.s.",xy = (1,y_max), ha='center')
+# y_max = max([max(CRS02_no_mod),max(CRS02_mod)]) + 0.1
+# axs.plot([-0.15+1,0.15+1],[y_max,y_max],c='k')
+# if res_stats_CRS07.pvalue < 0.001:
+#     axs.annotate("***",xy = (1,y_max), ha='center')
+# elif res_stats_CRS07.pvalue < 0.01:
+#     axs.annotate("**",xy = (1,y_max), ha='center')
+# elif res_stats_CRS07.pvalue < 0.05:
+#     axs.annotate("*",xy = (1,y_max), ha='center')
+# else:
+#     axs.annotate("n.s.",xy = (1,y_max), ha='center')
     
 y_max = max([max(CRS08_no_mod),max(CRS08_mod)]) + 0.1
 axs.plot([-0.15+2,0.15+2],[y_max,y_max],c='k')
