@@ -64,6 +64,7 @@ file_names_CRS08_no_mod = [
     'CRS08_76H_4_data.mat',
     'CRS08_76H_6_data.mat',
     'CRS08_76H_8_data.mat',
+
  ]
 
 file_names_CRS08_mod = [
@@ -72,6 +73,7 @@ file_names_CRS08_mod = [
     'CRS08_76H_5_data.mat',
     'CRS08_76H_7_data.mat',
     'CRS08_76H_9_data.mat',
+
   ]
 
 file_names_CRS02b = [file_names_CRS02b_no_mod,file_names_CRS02b_mod]
@@ -81,17 +83,36 @@ file_names_CRS08 = [file_names_CRS08_no_mod,file_names_CRS08_mod]
 f = 50
 d = 0.2
 
+def lineseg_dists(p, a, b):
+    d_ba = b - a
+    d = np.divide(d_ba, (np.hypot(d_ba[:, 0], d_ba[:, 1])
+                           .reshape(-1, 1)))
+    s = np.multiply(a - p, d).sum(axis=1)
+    t = np.multiply(p - b, d).sum(axis=1)
+    h = np.maximum.reduce([s, t, np.zeros(len(s))])
+    d_pa = p - a
+    c = d_pa[:, 0] * d[:, 1] - d_pa[:, 1] * d[:, 0]
+    return np.hypot(h, c)
+
 # Metrics initialization ######################################################
 
 percent_correct_no_mod = {}
 acq_rate_no_mod = {}
 path_efficiency_no_mod = {}
 angular_error_no_mod = {}
+cov_trace_no_mod = {}
+cov_det_no_mod = {}
+max_deviation_no_mod = {}
+variance_deviation_no_mod = {}
 
 percent_correct_mod = {}
 acq_rate_mod = {}
 path_efficiency_mod = {}
 angular_error_mod = {}
+cov_trace_mod = {}
+cov_det_mod = {}
+max_deviation_mod = {}
+variance_deviation_mod = {}
 
 # Data reading ################################################################
 
@@ -101,11 +122,19 @@ for idx_part, part in enumerate([file_names_CRS02b,file_names_CRS07,file_names_C
     acq_rate_no_mod[idx_part] = []
     path_efficiency_no_mod[idx_part] = []
     angular_error_no_mod[idx_part] = []
+    cov_trace_no_mod[idx_part] = []
+    cov_det_no_mod[idx_part] = []
+    max_deviation_no_mod[idx_part] = []
+    variance_deviation_no_mod[idx_part] = []
 
     percent_correct_mod[idx_part] = []
     acq_rate_mod[idx_part] = []
     path_efficiency_mod[idx_part] = []
     angular_error_mod[idx_part] = []
+    cov_trace_mod[idx_part] = []
+    cov_det_mod[idx_part] = []
+    max_deviation_mod[idx_part] = []
+    variance_deviation_mod[idx_part] = []
     
     for mod_idx, mod in enumerate([0,1]):
         file_names = part[mod]
@@ -196,6 +225,46 @@ for idx_part, part in enumerate([file_names_CRS02b,file_names_CRS07,file_names_C
                 angular_error_no_mod[idx_part].append(np.nanmean(angular_error_temp))
             elif mod == 1:                
                 angular_error_mod[idx_part].append(np.nanmean(angular_error_temp))
+                
+            # Trace of the covariance matrix ##################################
+            
+            for i in range(1,len(phase_name)):
+                if phase_name[i][0] == 'Reach':
+                    idx_reach = i + 1
+                if phase_name[i][0] == 'Center':
+                    idx_center = i + 1
+                    
+            idx = np.sort(np.concatenate((np.where(phase==idx_reach)[0],np.where(phase==idx_center)[0])))
+            C = np.cov(kin[idx,:].T)
+            if mod == 0:                
+                cov_trace_no_mod[idx_part].append(np.trace(C))
+                cov_det_no_mod[idx_part].append(np.linalg.det(C))
+            elif mod == 1:                
+                cov_trace_mod[idx_part].append(np.trace(C))
+                cov_det_mod[idx_part].append(np.linalg.det(C))
+                
+            # Max deviation ###################################################
+            
+            for i in range(len(idx_reach_start)):
+                position = kin[idx_reach_start[i]:idx_reach_end[i],:]
+                target = targ_pos[idx_reach_start[i]:idx_reach_end[i],[1,0]]
+                distance = lineseg_dists(position, target, np.zeros(target.shape))
+            for i in range(len(idx_center_start)):
+                position = kin[idx_center_start[i]:idx_center_end[i],:]
+                target = np.stack((targ_pos[idx_reach_start[i],[1,0]],)*position.shape[0],axis=0)
+                distance = np.concatenate((distance,lineseg_dists(position, target, np.zeros(target.shape))))
+                # distance = lineseg_dists(position, target, np.zeros(target.shape))
+
+            if mod == 0:                
+                max_deviation_no_mod[idx_part].append(np.max(distance))
+                variance_deviation_no_mod[idx_part].append(np.mean(distance))
+            elif mod == 1:                
+                max_deviation_mod[idx_part].append(np.max(distance))
+                variance_deviation_mod[idx_part].append(np.mean(distance))
+                
+            
+            
+            
         
 # Plot results ################################################################
 
