@@ -28,20 +28,20 @@ from scipy import stats
 
 file_names_CRS02b = [
       'CRS02_1849_5_data.mat',
-      # 'CRS02_1849_13_data.mat',
-   #   'CRS02_1858_9_data.mat',
-   #   'CRS02_1865_3_data.mat',
-   #   'CRS02_1877_5_data.mat',
+       'CRS02_1849_13_data.mat',
+      'CRS02_1858_9_data.mat',
+      'CRS02_1865_3_data.mat',
+      'CRS02_1877_5_data.mat',
        'CRS02_1883_3_data.mat',
-     #  'CRS02_1883_6_data.mat',
+       'CRS02_1883_6_data.mat',
        'CRS02_1906_5_data.mat',
-     # 'CRS02_1935_7_data.mat',
-   # 'CRS02_1959_5_data.mat',
-   # 'CRS02_1961_7_data.mat',
-   # 'CRS02_2007_10_data.mat',
+      'CRS02_1935_7_data.mat',
+    'CRS02_1959_5_data.mat',
+    'CRS02_1961_7_data.mat',
+    'CRS02_2007_10_data.mat',
     'CRS02_2028_3_data.mat',
     'CRS02_2030_8_data.mat',
-   # 'CRS02_2041_5_data.mat',
+    'CRS02_2041_5_data.mat',
     'CRS02_2043_15_data.mat',
     'CRS02_2051_21_data.mat',
    # 'CRS02_2037_4_data.mat',
@@ -70,19 +70,21 @@ file_names_CRS02b = [
  ]
 
 file_names_CRS07 = [
-   # 'CRS07_147L_3_data.mat',    
-    # 'CRS07_102H_4_data.mat',
+    'CRS07_147L_3_data.mat',    
+    'CRS07_102H_4_data.mat',
    'CRS07_157L_3_data.mat',
-   # 'CRS07_118H_4_data.mat',
-    # 'CRS07_147H_3_data.mat',
-   'CRS07_176H_3_data.mat'
+    'CRS07_118H_4_data.mat',
+    'CRS07_147H_3_data.mat',
+   'CRS07_176H_3_data.mat',
+   'CRS07_179H_3_data.mat',
+
  ]
 
 file_names_CRS08 = [
     'CRS08_28L_11_data.mat',
    'CRS08_35L_6_data.mat',
-   # 'CRS08_35L_10_data.mat',
-   # 'CRS08_22H_4_data.mat', #####
+    'CRS08_35L_10_data.mat',
+    'CRS08_22H_4_data.mat', #####
    'CRS08_47H_7_data.mat',
    'CRS08_51H_3_data.mat',
    'CRS08_53H_9_data.mat',
@@ -204,8 +206,13 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b]):
             y_train[y_train==2]=1
             
             gnb.fit(X_train, y_train)
-            X_r = gnb.predict(X[idx_test])
-            c = gnb.predict_joint_log_proba(X[idx_test])
+            c = gnb.predict_proba(X[idx_test])
+            X_r = np.zeros(len(idx_test))
+            for i in range(len(idx_test)):
+                if c[i,1] > 0.1:
+                    X_r[i] = 1
+                
+            # X_r = gnb.predict(X[idx_test])
             
             y_test = y[idx_test]
             y_test[y_test==-1]=0
