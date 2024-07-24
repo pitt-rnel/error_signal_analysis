@@ -43,29 +43,29 @@ file_names_CRS02b = [
    'CRS02_2041_5_data.mat',
    'CRS02_2043_15_data.mat',
    'CRS02_2051_21_data.mat',
-   'CRS02_2037_4_data.mat',
-   'CRS02_2037_5_data.mat',
-   'CRS02_2037_13_data.mat',
-   'CRS02_2038_8_data.mat',
-   'CRS02_2038_11_data.mat',
-   'CRS02_2038_12_data.mat',
-   'CRS02_2038_15_data.mat',
-   'CRS02_2038_16_data.mat',
-   'CRS02_2040_14_data.mat',
-   'CRS02_2060_8_data.mat',
-   'CRS02_2060_10_data.mat',
-   'CRS02_2060_11_data.mat',
-   'CRS02_2060_12_data.mat',
-   'CRS02_2060_13_data.mat',
-   'CRS02_2010_15_data.mat',
-   'CRS02_2010_16_data.mat',
-   'CRS02_2014_21_data.mat',
-   'CRS02_2014_22_data.mat',
-   'CRS02_2014_23_data.mat',
-   'CRS02_2017_8_data.mat',
-   'CRS02_2017_9_data.mat',
-   'CRS02_2017_17_data.mat',
-   'CRS02_2017_18_data.mat'
+   # 'CRS02_2037_4_data.mat',
+   # 'CRS02_2037_5_data.mat',
+   # 'CRS02_2037_13_data.mat',
+   # 'CRS02_2038_8_data.mat',
+   # 'CRS02_2038_11_data.mat',
+   # 'CRS02_2038_12_data.mat',
+   # 'CRS02_2038_15_data.mat',
+   # 'CRS02_2038_16_data.mat',
+   # 'CRS02_2040_14_data.mat',
+   # 'CRS02_2060_8_data.mat',
+   # 'CRS02_2060_10_data.mat',
+   # 'CRS02_2060_11_data.mat',
+   # 'CRS02_2060_12_data.mat',
+   # 'CRS02_2060_13_data.mat',
+   # 'CRS02_2010_15_data.mat',
+   # 'CRS02_2010_16_data.mat',
+   # 'CRS02_2014_21_data.mat',
+   # 'CRS02_2014_22_data.mat',
+   # 'CRS02_2014_23_data.mat',
+   # 'CRS02_2017_8_data.mat',
+   # 'CRS02_2017_9_data.mat',
+   # 'CRS02_2017_17_data.mat',
+   # 'CRS02_2017_18_data.mat'
  ]
 
 file_names_CRS07 = [
@@ -230,8 +230,8 @@ plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Alignment index [-]')
 plt.grid()
 
-idx = 2
-res_stats = stats.ttest_rel(correct_vs_error[idx], control[idx],alternative='less')
+idx = 0
+res_stats = stats.ttest_ind(correct_vs_error[idx], control[idx],alternative='less')
 res_stats = stats.ttest_rel(correct_vs_pre_error[idx], control[idx],alternative='less')
 
 plt.plot([-0.29,0.29],[1.03,1.03],c='k')
