@@ -225,6 +225,7 @@ file_names = [
    'CRS08_59H_4_data.mat',
    'CRS08_59H_12_data.mat',
    'CRS08_59H_13_data.mat',
+   'CRS07_179H_3_data.mat',
  ]
 
 # Delay between data and behavior
@@ -238,7 +239,7 @@ alpha = 0.5
 
 # Data reading ################################################################
 
-file_name = file_names[17]
+file_name = file_names[-1]
 print(file_name)
 dir_path = pathlib.Path(os.getcwd(),"data",file_name)
 mat = scipy.io.loadmat(dir_path.__str__())
@@ -390,8 +391,14 @@ for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
     y_train[y_train==2]=1
     
     gnb.fit(X_train, y_train)
-    X_r = gnb.predict(X[idx_test])
-    c = gnb.predict_joint_log_proba(X[idx_test])
+    c = gnb.predict_proba(X[idx_test])
+    X_r = np.zeros(len(idx_test))
+    for i in range(len(idx_test)):
+        if c[i,1] > 0.3:
+            X_r[i] = 1
+        
+    # X_r = gnb.predict(X[idx_test])
+    
     
     y_test = y[idx_test]
     y_test[y_test==-1]=0
