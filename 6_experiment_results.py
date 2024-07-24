@@ -26,15 +26,15 @@ file_names = [
  # 'CRS08_96L_4_data.mat',
  # 'CRS08_97L_3_data.mat',
  # 'CRS08_97L_4_data.mat',
- # 'CRS08_97L_5_data.mat',
- # 'CRS08_97L_6_data.mat',
+  'CRS08_97L_5_data.mat',
+  # 'CRS08_97L_6_data.mat',
  # 'CRS08_97L_9_data.mat',
- # 'CRS08_97L_10_data.mat',
+  # 'CRS08_97L_10_data.mat',
  # 'CRS02_2148_3_data.mat',
-   # 'CRS02_2148_4_data.mat',
+    # 'CRS02_2148_4_data.mat',
  # 'CRS02_2148_7_data.mat',
-  # 'CRS02_2148_8_data.mat',
-   'CRS02_2148_9_data.mat'
+   # 'CRS02_2148_8_data.mat',
+   # 'CRS02_2148_9_data.mat'
  ]
 
 # Data reading ################################################################
@@ -49,7 +49,7 @@ phase = mat["phase"][0]
 phase_name = mat["phase_name"][0]
 classifier_output = mat["classifier_output"][:,0]
 
-prob_error = mat["prob_error"][:,0]
+# prob_error = mat["prob_error"][:,0]
 
 # Distance computation ########################################################
     
@@ -61,14 +61,14 @@ abs_distance = np.sqrt(distance[:,0]**2 + distance[:,1]**2)
 # Ignore classifier if not in Reach phase #####################################
 
 classifier_output[np.where(phase!=3)[0]] = 0
-prob_error[prob_error>0.5]=1
-prob_error[prob_error<0.5]=0
-prob_error[np.where(phase!=3)[0]] = 0
+# prob_error[prob_error>0.9]=1
+# prob_error[prob_error<0.1]=0
+# prob_error[np.where(phase!=3)[0]] = 0
 
 # Plot results ################################################################
 
-# classifier_change_idx = np.where(np.diff(classifier_output) != 0)[0]
-classifier_change_idx = np.where(np.diff(prob_error) != 0)[0]
+classifier_change_idx = np.where(np.diff(classifier_output) != 0)[0]
+# classifier_change_idx = np.where(np.diff(prob_error) != 0)[0]
 phase_change_idx = np.where(np.diff(phase) != 0)[0]
 
 fig,axs=plt.subplots()
@@ -81,7 +81,8 @@ for i in phase_change_idx:
 
 idx_error_detected_start = []
 for i__,i in enumerate(classifier_change_idx):
-    if prob_error[i+1] == 1:
+    # if prob_error[i+1] == 1:
+    if classifier_output[i+1] == -1:
         idx_error_detected_start.append(i__)
 for i in idx_error_detected_start:
     plt.axvspan(classifier_change_idx[i], classifier_change_idx[i+1], facecolor='0.2', alpha=0.5)
