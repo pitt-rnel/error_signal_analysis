@@ -1,0 +1,295 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Thu Jul 25 08:45:42 2024
+
+@author: CAG329
+"""
+
+# Packages ####################################################################
+
+import numpy as np
+import pathlib
+import os
+import scipy.io
+import matplotlib.pyplot as plt
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from mpl_toolkits.axes_grid1 import make_axes_locatable
+import matplotlib
+from sklearn import linear_model
+from scipy import stats
+from tqdm import tqdm
+import random
+from sklearn.decomposition import PCA
+from itertools import groupby
+from sklearn.decomposition import FactorAnalysis
+from sklearn.model_selection import KFold
+
+# %matplotlib qt
+
+# Parameters ##################################################################
+
+file_names_CRS02b = [
+     'CRS02_1849_5_data.mat',
+      'CRS02_1849_13_data.mat',
+      'CRS02_1858_9_data.mat',
+      'CRS02_1865_3_data.mat',
+      'CRS02_1877_5_data.mat',
+      'CRS02_1883_3_data.mat',
+      'CRS02_1883_6_data.mat',
+      'CRS02_1906_5_data.mat',
+      'CRS02_1935_7_data.mat',
+    'CRS02_1959_5_data.mat',
+    'CRS02_1961_7_data.mat',
+    'CRS02_2007_10_data.mat',
+    'CRS02_2028_3_data.mat',
+    'CRS02_2030_8_data.mat',
+    'CRS02_2041_5_data.mat',
+    'CRS02_2043_15_data.mat',
+    'CRS02_2051_21_data.mat',
+ ]
+
+file_names_CRS07 = [
+   'CRS07_147L_3_data.mat',    
+    'CRS07_102H_4_data.mat',
+    'CRS07_157L_3_data.mat',
+    'CRS07_118H_4_data.mat',
+    'CRS07_147H_3_data.mat',
+    'CRS07_176H_3_data.mat'
+ ]
+
+file_names_CRS08 = [
+    'CRS08_28L_11_data.mat',
+    'CRS08_35L_6_data.mat',
+    'CRS08_35L_10_data.mat',
+    'CRS08_22H_4_data.mat',
+    'CRS08_47H_7_data.mat',
+    'CRS08_51H_3_data.mat',
+    'CRS08_53H_9_data.mat',
+ ]
+
+# Size of pre-error window
+d = 10
+M = 20
+K = 4
+
+# Loop over recordings ########################################################
+
+res_correct = {}
+res_error = {}
+res_pre_error = {}
+
+for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
+
+    res_correct[file_names_idx] = []
+    res_error[file_names_idx] = []
+    res_pre_error[file_names_idx] = []
+    
+    for file_name in tqdm(file_names): 
+        
+    # Data reading ############################################################
+
+        dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
+        # dir_path = pathlib.Path(os.getcwd(),"Data_causal_kernel",file_name)
+        mat = scipy.io.loadmat(dir_path.__str__())
+        frm = mat["frm"]
+        frs = mat["frs"]
+        kin = mat["kin"]
+        targ_pos = mat["targ_pos"]
+        phase = mat["phase"][0]
+        phase_name = mat["phase_name"][0]
+        
+        transformer = FactorAnalysis(n_components=M)
+        frm = transformer.fit_transform(frm)
+    
+        # Distance computation ####################################################
+            
+        distance = np.zeros((kin.shape[0],2))
+        for i in range(kin.shape[0]):
+            distance[i,:] = np.array([kin[i,0] - targ_pos[i,1],kin[i,1] - targ_pos[i,0]])
+        abs_distance = np.sqrt(distance[:,0]**2 + distance[:,1]**2)
+        
+        # Epochs definition #######################################################
+        
+        idx_error   = np.where(np.logical_and(np.diff(abs_distance)>0,np.diff(abs_distance)<0.1))[0]
+        idx_error = [i for i in idx_error if phase_name[phase[i]-1][0]=='Reach']
+    
+        idx_correct = np.where(np.diff(abs_distance)<0)[0]
+        idx_correct = [i for i in idx_correct if phase_name[phase[i]-1][0]=='Reach']
+    
+        idx_pre_error = []
+        for i in range(len(np.diff(abs_distance))):
+            if i in idx_correct and bool(set(idx_error) & set(range(i,i+d))):
+                idx_pre_error.append(i)
+        idx_correct = [i for i in idx_correct if i not in idx_pre_error]
+        
+        types = np.zeros(len(abs_distance))
+        for i in range(len(abs_distance)):
+            if i in idx_error:            
+                types[i] = -1
+            elif i in idx_pre_error:            
+                types[i] = 1
+            elif i in idx_correct:            
+                types[i] = 2
+                   
+        # Keep Reach phase ########################################################
+    
+        idx = [i for i in range(1,len(phase)) if phase[i]>1 and phase_name[phase[i]-1][0]=='Reach']
+        idx=np.sort(idx)
+        frm = frm[idx,:]
+        abs_distance = abs_distance[idx]
+        distance = distance[idx,:]    
+        types = types[idx]    
+        idx_correct = np.where(types == 2)[0]
+        idx_pre_error = np.where(types == 1)[0]
+        idx_error = np.where(types == -1)[0]
+        
+        # Control for the number of observations ##################################
+        
+        min_idx = min([len(idx_error),len(idx_correct),len(idx_pre_error)])
+        
+        idx_error = idx_error[random.sample(range(len(idx_error)),min_idx)]
+        idx_correct = idx_correct[random.sample(range(len(idx_correct)),min_idx)]
+        idx_pre_error = idx_pre_error[random.sample(range(len(idx_pre_error)),min_idx)]
+        
+        idx_error = np.sort(idx_error)
+        idx_correct = np.sort(idx_correct)
+        idx_pre_error = np.sort(idx_pre_error)
+        
+        # R2 computation ######################################################
+        
+        kf = KFold(n_splits=K)
+        for i_, (idx_train, idx_test) in enumerate(kf.split(idx_correct)):
+            idx_train = idx_correct[idx_train]
+            idx_test = idx_correct[idx_test]
+            X_train = frm[idx_train,:]
+            X_test = frm[idx_test,:]
+            P = np.matmul(np.linalg.inv(np.matmul(X_train.T,X_train)),np.matmul(X_train.T,distance[idx_train,:])) 
+            distance_recons = np.matmul(frm,P)
+            R2 = np.mean([np.corrcoef(distance[idx_test,0],distance_recons[idx_test,0])[0,1]**2,
+                                             np.corrcoef(distance[idx_test,1],distance_recons[idx_test,1])[0,1]**2])
+            res_correct[file_names_idx].append(R2)
+            distance_plot_correct = distance[idx_test,:]
+            distance_recons_plot_correct = distance_recons[idx_test,:]
+            
+        kf = KFold(n_splits=K)
+        for i_, (idx_train, idx_test) in enumerate(kf.split(idx_error)):
+            idx_train = idx_error[idx_train]
+            idx_test = idx_error[idx_test]
+            X_train = frm[idx_train,:]
+            X_test = frm[idx_test,:]
+            P = np.matmul(np.linalg.inv(np.matmul(X_train.T,X_train)),np.matmul(X_train.T,distance[idx_train,:])) 
+            distance_recons = np.matmul(frm,P)
+            R2 = np.mean([np.corrcoef(distance[idx_test,0],distance_recons[idx_test,0])[0,1]**2,
+                                             np.corrcoef(distance[idx_test,1],distance_recons[idx_test,1])[0,1]**2])
+            res_error[file_names_idx].append(R2)
+            distance_plot_error = distance[idx_test,:]
+            distance_recons_plot_error = distance_recons[idx_test,:]
+            
+        kf = KFold(n_splits=K)
+        for i_, (idx_train, idx_test) in enumerate(kf.split(idx_pre_error)):
+            idx_train = idx_pre_error[idx_train]
+            idx_test = idx_pre_error[idx_test]
+            X_train = frm[idx_train,:]
+            X_test = frm[idx_test,:]
+            P = np.matmul(np.linalg.inv(np.matmul(X_train.T,X_train)),np.matmul(X_train.T,distance[idx_train,:])) 
+            distance_recons = np.matmul(frm,P)
+            R2 = np.mean([np.corrcoef(distance[idx_test,0],distance_recons[idx_test,0])[0,1]**2,
+                                             np.corrcoef(distance[idx_test,1],distance_recons[idx_test,1])[0,1]**2])
+            res_pre_error[file_names_idx].append(R2)    
+            distance_plot_pre_error = distance[idx_test,:]
+            distance_recons_plot_pre_error = distance_recons[idx_test,:]       
+            
+# Plot example ################################################################
+
+fig,axs=plt.subplots(3,1)
+
+axs[0].plot(distance_plot_correct[:,0],label='Motor intent')
+axs[0].plot(distance_recons_plot_correct[:,0],label='Reconstruction')
+axs[0].set_title('Correct')
+axs[0].grid()
+axs[0].legend()
+axs[0].set_xticklabels([])
+
+axs[1].plot(distance_plot_pre_error[:,0])
+axs[1].plot(distance_recons_plot_pre_error[:,0])
+axs[1].set_title('Pre-error')
+axs[1].set_ylabel('x Position')
+axs[1].grid()
+axs[1].set_xticklabels([])
+
+axs[2].plot(distance_plot_error[:,0])
+axs[2].plot(distance_recons_plot_error[:,0])
+axs[2].set_title('Error')
+axs[2].grid()
+axs[2].set_xticklabels([])
+
+plt.tight_layout()
+plt.savefig("error_reconstruction_example.png",dpi=200)
+            
+# Results #####################################################################
+
+fig,axs=plt.subplots()
+ticks = ['P2', 'P3', 'P4']
+correct_plot = plt.boxplot([res_correct[0],res_correct[1],res_correct[2]],
+                                positions=np.array(np.arange(3))-0.29, 
+                                widths=0.25,showfliers=False)
+pre_error_plot = plt.boxplot([res_pre_error[0],res_pre_error[1],res_pre_error[2]],
+                                positions=np.array(np.arange(3)), 
+                                widths=0.25,showfliers=False)
+error_plot = plt.boxplot([res_error[0],res_error[1],res_error[2]],
+                                positions=np.array(np.arange(3))+0.29, 
+                                widths=0.25,showfliers=False)
+def define_box_properties(plot_name, color_code, label):
+    for k, v in plot_name.items():
+        plt.setp(plot_name.get(k), color=color_code)         
+    # use plot function to draw a small line to name the legend.
+    plt.plot([], c=color_code, label=label)
+    plt.legend() 
+define_box_properties(correct_plot, 'tab:green', 'Correct')
+define_box_properties(pre_error_plot, 'tab:orange', 'Pre-error')
+define_box_properties(error_plot, 'tab:red', 'Error')
+plt.xticks(np.arange(0, len(ticks)), ticks)
+plt.ylabel('Reconstruction r2 [-]')
+plt.grid()
+
+for i in range(3):
+    
+    res_stats = stats.ttest_rel(res_correct[i], res_error[i])    
+    y_max = max([max(res_correct[i]),max(res_error[i])]) + 0.2
+    axs.plot([-0.29+i,0.29+i],[y_max,y_max],c='k')
+    if res_stats.pvalue < 0.001:
+        axs.annotate("***",xy = (0+i,y_max), ha='center')
+    elif res_stats.pvalue < 0.01:
+        axs.annotate("**",xy = (0+i,y_max), ha='center')
+    elif res_stats.pvalue < 0.05:
+        axs.annotate("*",xy = (0+i,y_max), ha='center')
+    else:
+        axs.annotate("n.s.",xy = (0+i,y_max+0.02), ha='center')
+        
+    res_stats = stats.ttest_rel(res_correct[i], res_pre_error[i])   
+    y_max = max([max(res_correct[i]),max(res_error[i])]) + 0.1
+    axs.plot([-0.29+i,-0.02+i],[y_max,y_max],c='k')
+    if res_stats.pvalue < 0.001:
+        axs.annotate("***",xy = (-0.15+i,y_max), ha='center')
+    elif res_stats.pvalue < 0.01:
+        axs.annotate("**",xy = (-0.15+i,y_max), ha='center')
+    elif res_stats.pvalue < 0.05:
+        axs.annotate("*",xy = (-0.15+i,y_max), ha='center')
+    else:
+        axs.annotate("n.s.",xy = (-0.15+i,y_max+0.02), ha='center')
+        
+    res_stats = stats.ttest_rel(res_pre_error[i], res_error[i])   
+    y_max = max([max(res_correct[i]),max(res_error[i])]) + 0.1
+    axs.plot([0.02+i,0.29+i],[y_max,y_max],c='k')
+    if res_stats.pvalue < 0.001:
+        axs.annotate("***",xy = (0.15+i,y_max), ha='center')
+    elif res_stats.pvalue < 0.01:
+        axs.annotate("**",xy = (0.15+i,y_max), ha='center')
+    elif res_stats.pvalue < 0.05:
+        axs.annotate("*",xy = (0.15+i,y_max), ha='center')
+    else:
+        axs.annotate("n.s.",xy = (0.15+i,y_max+0.02), ha='center')
+
+
+plt.tight_layout()
+plt.savefig("error_reconstruction.png",dpi=200)
