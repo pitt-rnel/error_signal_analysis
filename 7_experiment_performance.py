@@ -64,8 +64,10 @@ file_names_CRS08_no_mod = [
     'CRS08_76H_4_data.mat',
     'CRS08_76H_6_data.mat',
     'CRS08_76H_8_data.mat',
+    'CRS08_104L_3_data.mat',
+    'CRS08_104L_4_data.mat',
 
- ]
+  ]
 
 file_names_CRS08_mod = [
     'CRS08_73H_4_data.mat',
@@ -73,8 +75,13 @@ file_names_CRS08_mod = [
     'CRS08_76H_5_data.mat',
     'CRS08_76H_7_data.mat',
     'CRS08_76H_9_data.mat',
-
+    'CRS08_104L_5_data.mat',
+    'CRS08_104L_6_data.mat',
   ]
+
+
+
+
 
 file_names_CRS02b = [file_names_CRS02b_no_mod,file_names_CRS02b_mod]
 file_names_CRS07 = [file_names_CRS07_no_mod,file_names_CRS07_mod]
@@ -348,7 +355,7 @@ res_stats_CRS08 = stats.ttest_ind(acq_rate_no_mod[2], acq_rate_mod[2])
 
 res_stats_CRS02 = stats.ttest_rel(path_efficiency_no_mod[0], path_efficiency_mod[0],alternative='greater')
 res_stats_CRS07 = stats.ttest_ind(path_efficiency_no_mod[1], path_efficiency_mod[1],alternative='greater')
-res_stats_CRS08 = stats.ttest_ind(path_efficiency_no_mod[2], path_efficiency_mod[2],alternative='greater')
+res_stats_CRS08 = stats.ttest_rel(path_efficiency_no_mod[2], path_efficiency_mod[2],alternative='greater')
 
 res_stats_CRS02 = stats.ttest_rel(angular_error_no_mod[0], angular_error_mod[0],alternative='greater')
 res_stats_CRS07 = stats.ttest_ind(angular_error_no_mod[1], angular_error_mod[1],alternative='greater')
