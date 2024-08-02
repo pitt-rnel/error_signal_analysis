@@ -180,7 +180,7 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         for i_ in range(8):
         # for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
             idx_train = np.where(targ_indexes!=i_)[0]
-            idx_test = np.where(targ_indexes=i_)[0]
+            idx_test = np.where(targ_indexes==i_)[0]
             X = []
         
             # Dim reduction ###########################################################
