@@ -27,56 +27,34 @@ from scipy import stats
 # Parameters ##################################################################
 
 file_names_CRS02b = [
-      'CRS02_1849_5_data.mat',
-       'CRS02_1849_13_data.mat',
-      'CRS02_1858_9_data.mat',
-      'CRS02_1865_3_data.mat',
-      'CRS02_1877_5_data.mat',
-       'CRS02_1883_3_data.mat',
-       'CRS02_1883_6_data.mat',
-       'CRS02_1906_5_data.mat',
-      'CRS02_1935_7_data.mat',
-    'CRS02_1959_5_data.mat',
-    'CRS02_1961_7_data.mat',
-    'CRS02_2007_10_data.mat',
+      'CRS02_1849_5_data.mat', 
+      #   'CRS02_1849_13_data.mat',####### XXX
+      # 'CRS02_1858_9_data.mat',#######
+      # 'CRS02_1865_3_data.mat',#######
+      # 'CRS02_1877_5_data.mat',#######
+        'CRS02_1883_3_data.mat',
+        # 'CRS02_1883_6_data.mat',####### XXX
+        'CRS02_1906_5_data.mat',
+    #   'CRS02_1935_7_data.mat',####### XXX
+    # 'CRS02_1959_5_data.mat',####### XXX
+    # 'CRS02_1961_7_data.mat',####### EEG
+    # 'CRS02_2007_10_data.mat',#######
     'CRS02_2028_3_data.mat',
     'CRS02_2030_8_data.mat',
-    'CRS02_2041_5_data.mat',
+    # 'CRS02_2041_5_data.mat',####### XXX
     'CRS02_2043_15_data.mat',
     'CRS02_2051_21_data.mat',
-   # 'CRS02_2037_4_data.mat',
-   # 'CRS02_2037_5_data.mat',
-   # 'CRS02_2037_13_data.mat',
-   # 'CRS02_2038_8_data.mat',
-   # 'CRS02_2038_11_data.mat',
-   # 'CRS02_2038_12_data.mat',
-   # 'CRS02_2038_15_data.mat',
-   # 'CRS02_2038_16_data.mat',
-   # 'CRS02_2040_14_data.mat',
-   # 'CRS02_2060_8_data.mat',
-   # 'CRS02_2060_10_data.mat',
-   # 'CRS02_2060_11_data.mat',
-   # 'CRS02_2060_12_data.mat',
-   # 'CRS02_2060_13_data.mat',
-   # 'CRS02_2010_15_data.mat',
-   # 'CRS02_2010_16_data.mat',
-   # 'CRS02_2014_21_data.mat',
-   # 'CRS02_2014_22_data.mat',
-   # 'CRS02_2014_23_data.mat',
-   # 'CRS02_2017_8_data.mat',
-   # 'CRS02_2017_9_data.mat',
-   # 'CRS02_2017_17_data.mat',
-   # 'CRS02_2017_18_data.mat'
+
  ]
 
 file_names_CRS07 = [
-    'CRS07_147L_3_data.mat',    
-    'CRS07_102H_4_data.mat',
+    # 'CRS07_147L_3_data.mat',    #######
+    # 'CRS07_102H_4_data.mat',#######
    'CRS07_157L_3_data.mat',
-    'CRS07_118H_4_data.mat',
-    'CRS07_147H_3_data.mat',
+    # 'CRS07_118H_4_data.mat',#######
+    # 'CRS07_147H_3_data.mat',#######
    'CRS07_176H_3_data.mat',
-   'CRS07_179H_3_data.mat',
+    'CRS07_179H_3_data.mat',
 
  ]
 
@@ -91,11 +69,11 @@ file_names_CRS08 = [
  ]
 
 # Delay between data and behavior
-d = 4
+d = 10
 # Length of windows to be analyzed
-D = 4
+D = 10
 # K_fold
-K = 4
+K = 8
 # Plotting parameter
 alpha = 0.5
 
@@ -104,8 +82,8 @@ alpha = 0.5
 accuracies = {}
 chance_levels = {}
 
-# for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
-for file_names_idx,file_names in enumerate([file_names_CRS02b]):
+for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
+# for file_names_idx,file_names in enumerate([file_names_CRS07]):
 
     accuracies[file_names_idx] = []
     chance_levels[file_names_idx] = []
@@ -136,22 +114,14 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b]):
         idx_correct = np.where(np.diff(abs_distance)<0)[0]
         idx_correct = [i for i in idx_correct if phase_name[phase[i]-1][0]=='Reach']
         
-        idx_pre_error = []
-        for i in range(len(np.diff(abs_distance))):
-            if i in idx_correct and bool(set(idx_error) & set(range(i,i+d+1))):
-                idx_pre_error.append(i)
+        idx_pre_error = [i for i in idx_correct if bool(set(idx_error) & set(range(i,i+d+1)))]
         idx_correct = [i for i in idx_correct if i not in idx_pre_error]
-        
+                
         types = np.zeros(len(abs_distance))
-        for i in range(len(abs_distance)):
-            if i in idx_error:            
-                types[i] = -1
-            elif i in idx_pre_error:            
-                types[i] = 1
-            elif i in idx_correct:            
-                types[i] = 2
-                
-                
+        types[idx_error] = -1
+        types[idx_pre_error] = 1
+        types[idx_correct] = 2
+                        
         # Batching ####################################################################
         
         y = []
@@ -160,9 +130,9 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b]):
             if np.all(types[(i*D):((i+1)*D)] == -1):
                 y.append(-1)
                 idx_plot.append(i*D)
-            # elif np.all(types[(i*D):((i+1)*D)] == 1):
-            #     y.append(-1)
-            #     idx_plot.append(i*D)
+            elif np.all(types[(i*D):((i+1)*D)] == 1):
+                y.append(-1)
+                idx_plot.append(i*D)
             elif np.all(types[(i*D):((i+1)*D)] == 2):
                 y.append(2)
                 idx_plot.append(i*D)
@@ -191,8 +161,8 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b]):
             for i in range(round(len(types)/D)):
                 if np.all(types[(i*D):((i+1)*D)] == -1):
                     X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
-                # elif np.all(types[(i*D):((i+1)*D)] == 1):
-                #     X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
+                elif np.all(types[(i*D):((i+1)*D)] == 1):
+                    X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
                 elif np.all(types[(i*D):((i+1)*D)] == 2):
                     X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
                 
@@ -228,5 +198,11 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b]):
         
 np.mean(accuracies[0])
 np.mean(chance_levels[0])
+np.mean(accuracies[1])
+np.mean(chance_levels[1])        
+np.mean(accuracies[2])
+np.mean(chance_levels[2])
 
 res_stats = stats.ttest_rel(accuracies[0], chance_levels[0],alternative='greater')
+res_stats = stats.ttest_rel(accuracies[1], chance_levels[1],alternative='greater')
+res_stats = stats.ttest_rel(accuracies[2], chance_levels[2],alternative='greater')

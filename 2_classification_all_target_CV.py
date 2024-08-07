@@ -28,34 +28,34 @@ from scipy import stats
 # Parameters ##################################################################
 
 file_names_CRS02b = [
-      'CRS02_1849_5_data.mat',
-        'CRS02_1849_13_data.mat',
-      'CRS02_1858_9_data.mat',
-      'CRS02_1865_3_data.mat',
-      'CRS02_1877_5_data.mat',
+      'CRS02_1849_5_data.mat', #######
+    #    'CRS02_1849_13_data.mat',
+    #   'CRS02_1858_9_data.mat',#######
+    #   'CRS02_1865_3_data.mat',#######
+    #   'CRS02_1877_5_data.mat',#######
         'CRS02_1883_3_data.mat',
-        'CRS02_1883_6_data.mat',
+    #    'CRS02_1883_6_data.mat',
         'CRS02_1906_5_data.mat',
-      'CRS02_1935_7_data.mat',
-    'CRS02_1959_5_data.mat',
-    'CRS02_1961_7_data.mat',
-    'CRS02_2007_10_data.mat',
+    #   'CRS02_1935_7_data.mat',
+    # 'CRS02_1959_5_data.mat',#######
+    # 'CRS02_1961_7_data.mat',####### EEG
+    # 'CRS02_2007_10_data.mat',#######
     'CRS02_2028_3_data.mat',
     'CRS02_2030_8_data.mat',
-    'CRS02_2041_5_data.mat',
+    # 'CRS02_2041_5_data.mat',
     'CRS02_2043_15_data.mat',
     'CRS02_2051_21_data.mat',
 
  ]
 
 file_names_CRS07 = [
-    'CRS07_147L_3_data.mat',    
-    'CRS07_102H_4_data.mat',
+    # 'CRS07_147L_3_data.mat',    #######
+    # 'CRS07_102H_4_data.mat',#######
    'CRS07_157L_3_data.mat',
-    'CRS07_118H_4_data.mat',
-    'CRS07_147H_3_data.mat',
+    # 'CRS07_118H_4_data.mat',#######
+    # 'CRS07_147H_3_data.mat',#######
    'CRS07_176H_3_data.mat',
-   'CRS07_179H_3_data.mat',
+    # 'CRS07_179H_3_data.mat',
 
  ]
 
@@ -63,16 +63,16 @@ file_names_CRS08 = [
     'CRS08_28L_11_data.mat',
    'CRS08_35L_6_data.mat',
     'CRS08_35L_10_data.mat',
-    'CRS08_22H_4_data.mat', #####
+    # 'CRS08_22H_4_data.mat', #####
    'CRS08_47H_7_data.mat',
    'CRS08_51H_3_data.mat',
    'CRS08_53H_9_data.mat',
  ]
 
 # Delay between data and behavior
-d = 4
+d = 10
 # Length of windows to be analyzed
-D = 4
+D = 10
 # K_fold
 K = 4
 # Plotting parameter
@@ -133,20 +133,13 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         idx_correct = np.where(np.diff(abs_distance)<0)[0]
         idx_correct = [i for i in idx_correct if phase_name[phase[i]-1][0]=='Reach']
         
-        idx_pre_error = []
-        for i in range(len(np.diff(abs_distance))):
-            if i in idx_correct and bool(set(idx_error) & set(range(i,i+d+1))):
-                idx_pre_error.append(i)
+        idx_pre_error = [i for i in idx_correct if bool(set(idx_error) & set(range(i,i+d+1)))]
         idx_correct = [i for i in idx_correct if i not in idx_pre_error]
-        
+                
         types = np.zeros(len(abs_distance))
-        for i in range(len(abs_distance)):
-            if i in idx_error:            
-                types[i] = -1
-            elif i in idx_pre_error:            
-                types[i] = 1
-            elif i in idx_correct:            
-                types[i] = 2
+        types[idx_error] = -1
+        types[idx_pre_error] = 1
+        types[idx_correct] = 2
                 
                 
         # Batching ####################################################################
@@ -159,9 +152,10 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
                 y.append(-1)
                 idx_plot.append(i*D)
                 targ_indexes.append(target_idx_id(targ_pos[i*D,:]))
-            # elif np.all(types[(i*D):((i+1)*D)] == 1):
-            #     y.append(-1)
-            #     idx_plot.append(i*D)
+            elif np.all(types[(i*D):((i+1)*D)] == 1):
+                y.append(-1)
+                idx_plot.append(i*D)
+                targ_indexes.append(target_idx_id(targ_pos[i*D,:]))
             elif np.all(types[(i*D):((i+1)*D)] == 2):
                 y.append(2)
                 idx_plot.append(i*D)
@@ -178,9 +172,13 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         sum_correct = 0
         # kf = KFold(n_splits=K)
         for i_ in range(8):
+        # for i_ in [[1,2],[3,4],[5,6],[7,0]]:
+            # print(i_)
         # for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
-            idx_train = np.where(targ_indexes!=i_)[0]
-            idx_test = np.where(targ_indexes==i_)[0]
+            idx_train = np.where(targ_indexes != i_)[0]
+            idx_test = np.where(targ_indexes == i_)[0]
+            # idx_train = np.nonzero(np.invert(np.in1d(targ_indexes,i_)))[0]
+            # idx_test = np.nonzero(np.in1d(targ_indexes,i_))[0]
             X = []
         
             # Dim reduction ###########################################################
@@ -195,8 +193,8 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
             for i in range(round(len(types)/D)):
                 if np.all(types[(i*D):((i+1)*D)] == -1):
                     X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
-                # elif np.all(types[(i*D):((i+1)*D)] == 1):
-                #     X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
+                elif np.all(types[(i*D):((i+1)*D)] == 1):
+                    X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
                 elif np.all(types[(i*D):((i+1)*D)] == 2):
                     X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
                 
@@ -229,8 +227,14 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         accuracies[file_names_idx].append(sum_correct/sum_total)
         chance_levels[file_names_idx].append(len(np.where(y == 2)[0])/len(y))
         
-        
+
 np.mean(accuracies[0])
 np.mean(chance_levels[0])
+np.mean(accuracies[1])
+np.mean(chance_levels[1])        
+np.mean(accuracies[2])
+np.mean(chance_levels[2])
 
 res_stats = stats.ttest_rel(accuracies[0], chance_levels[0],alternative='greater')
+res_stats = stats.ttest_rel(accuracies[1], chance_levels[1],alternative='greater')
+res_stats = stats.ttest_rel(accuracies[2], chance_levels[2],alternative='greater')
