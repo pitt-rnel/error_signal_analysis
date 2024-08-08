@@ -100,12 +100,16 @@ def target_idx_id(targ_pos):
 
 accuracies = {}
 chance_levels = {}
+ang_error_detected = {}
+ang_error_not_detected = {}
 
 for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
 # for file_names_idx,file_names in enumerate([file_names_CRS02b]):
 
     accuracies[file_names_idx] = []
     chance_levels[file_names_idx] = []
+    ang_error_detected[file_names_idx] = []
+    ang_error_not_detected[file_names_idx] = []
 
     for file_name_idx, file_name in enumerate(tqdm(file_names)):
     
@@ -124,6 +128,16 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         for i in range(kin.shape[0]):
             distance[i,:] = np.array([kin[i,0] - targ_pos[i,1],kin[i,1] - targ_pos[i,0]])
         abs_distance = np.sqrt(distance[:,0]**2 + distance[:,1]**2)
+        
+        # Computation of angular error ###############################################
+        
+        angular_error = []
+        alpha = np.diff(kin,axis=0)
+        beta = -np.array([kin[:,0] - targ_pos[:,1],kin[:,1] - targ_pos[:,0]])[:,1:].T
+        for j in range(alpha.shape[0]):
+            angular_error.append(np.arccos((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))*180/np.pi)
+        angular_error = np.array(angular_error)
+        
         
         # Epochs definition ###########################################################
         
@@ -170,6 +184,8 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         phase_change_idx = np.where(np.diff(phase) != 0)[0]
         sum_total = 0
         sum_correct = 0
+        ang_error_detected_temp = []
+        ang_error_not_detected_temp = []
         # kf = KFold(n_splits=K)
         for i_ in range(8):
         # for i_ in [[1,2],[3,4],[5,6],[7,0]]:
@@ -221,20 +237,35 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
             y_test[y_test==2]=1
             sum_total += len(y_test)
             sum_correct += len(np.where(X_r == y_test)[0])
+            
+            ang_error_detected_temp.append(angular_error[idx_plot[idx_test[np.where(X_r ==0)[0]]]])
+            ang_error_not_detected_temp.append(angular_error[idx_plot[idx_test[np.where(X_r ==1)[0]]]])
     
         # Classification results ######################################################
         
         accuracies[file_names_idx].append(sum_correct/sum_total)
         chance_levels[file_names_idx].append(len(np.where(y == 2)[0])/len(y))
-        
+        ang_error_detected[file_names_idx].append(np.mean(np.hstack(ang_error_detected_temp)))
+        ang_error_not_detected[file_names_idx].append(np.mean(np.hstack(ang_error_not_detected_temp)))
 
-np.mean(accuracies[0])
-np.mean(chance_levels[0])
-np.mean(accuracies[1])
-np.mean(chance_levels[1])        
-np.mean(accuracies[2])
-np.mean(chance_levels[2])
+np.mean(ang_error_detected[0])
+np.mean(ang_error_not_detected[0])
+np.mean(ang_error_detected[1])
+np.mean(ang_error_not_detected[1])        
+np.mean(ang_error_detected[2])
+np.mean(ang_error_not_detected[2])
 
-res_stats = stats.ttest_rel(accuracies[0], chance_levels[0],alternative='greater')
-res_stats = stats.ttest_rel(accuracies[1], chance_levels[1],alternative='greater')
-res_stats = stats.ttest_rel(accuracies[2], chance_levels[2],alternative='greater')
+res_stats = stats.ttest_rel(ang_error_detected[0], ang_error_not_detected[0],alternative='greater')
+res_stats = stats.ttest_rel(ang_error_detected[1], ang_error_not_detected[1],alternative='greater')
+res_stats = stats.ttest_rel(ang_error_detected[2], ang_error_not_detected[2],alternative='greater')          
+
+# np.mean(accuracies[0])
+# np.mean(chance_levels[0])
+# np.mean(accuracies[1])
+# np.mean(chance_levels[1])        
+# np.mean(accuracies[2])
+# np.mean(chance_levels[2])
+
+# res_stats = stats.ttest_rel(accuracies[0], chance_levels[0],alternative='greater')
+# res_stats = stats.ttest_rel(accuracies[1], chance_levels[1],alternative='greater')
+# res_stats = stats.ttest_rel(accuracies[2], chance_levels[2],alternative='greater')
