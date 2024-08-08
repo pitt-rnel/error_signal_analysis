@@ -80,20 +80,13 @@ idx_error = [i for i in idx_error if phase_name[phase[i]-1][0]=='Reach']
 idx_correct = np.where(np.diff(abs_distance)<0)[0]
 idx_correct = [i for i in idx_correct if phase_name[phase[i]-1][0]=='Reach']
 
-idx_pre_error = []
-for i in range(len(np.diff(abs_distance))):
-    if i in idx_correct and bool(set(idx_error) & set(range(i,i+d+1))):
-        idx_pre_error.append(i)
+idx_pre_error = [i for i in idx_correct if bool(set(idx_error) & set(range(i,i+d+1)))]
 idx_correct = [i for i in idx_correct if i not in idx_pre_error]
-
+        
 types = np.zeros(len(abs_distance))
-for i in range(len(abs_distance)):
-    if i in idx_error:            
-        types[i] = -1
-    elif i in idx_pre_error:            
-        types[i] = 1
-    elif i in idx_correct:            
-        types[i] = 2
+types[idx_error] = -1
+types[idx_pre_error] = 1
+types[idx_correct] = 2
         
 print(len(np.where(types == -1)[0])/len(np.where(types == 2)[0]))
         
