@@ -248,24 +248,107 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         ang_error_detected[file_names_idx].append(np.mean(np.hstack(ang_error_detected_temp)))
         ang_error_not_detected[file_names_idx].append(np.mean(np.hstack(ang_error_not_detected_temp)))
 
-np.mean(ang_error_detected[0])
-np.mean(ang_error_not_detected[0])
-np.mean(ang_error_detected[1])
-np.mean(ang_error_not_detected[1])        
-np.mean(ang_error_detected[2])
-np.mean(ang_error_not_detected[2])
+# Plot results ################################################################
 
-res_stats = stats.ttest_rel(ang_error_detected[0], ang_error_not_detected[0],alternative='greater')
-res_stats = stats.ttest_rel(ang_error_detected[1], ang_error_not_detected[1],alternative='greater')
-res_stats = stats.ttest_rel(ang_error_detected[2], ang_error_not_detected[2],alternative='greater')          
+fig, axs = plt.subplots(1, 2)
+ticks = ['P2', 'P3', 'P4']
+barWidth = 0.35
+x0 = np.arange(len(ticks)) 
+x1 = [x + 0.5*barWidth for x in x0] 
+x2 = [x + 1.5*barWidth for x in x0] 
 
-# np.mean(accuracies[0])
-# np.mean(chance_levels[0])
-# np.mean(accuracies[1])
-# np.mean(chance_levels[1])        
-# np.mean(accuracies[2])
-# np.mean(chance_levels[2])
+axs[0].bar(x1,[np.mean(chance_levels[0]),np.mean(chance_levels[1]),np.mean(chance_levels[2])],
+        yerr=[np.std(chance_levels[0])/np.sqrt(len(chance_levels[0])),
+              np.std(chance_levels[1])/np.sqrt(len(chance_levels[1])),
+              np.std(chance_levels[2])/np.sqrt(len(chance_levels[2]))], width = barWidth)
+axs[0].bar(x2,[np.mean(accuracies[0]),np.mean(accuracies[1]),np.mean(accuracies[2])],
+        yerr=[np.std(accuracies[0])/np.sqrt(len(accuracies[0])),
+              np.std(accuracies[1])/np.sqrt(len(accuracies[1])),
+              np.std(accuracies[2])/np.sqrt(len(accuracies[2]))], width = barWidth)
+axs[0].set_ylabel("Classification accuracy [-]")
+axs[0].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
+axs[0].grid()
 
-# res_stats = stats.ttest_rel(accuracies[0], chance_levels[0],alternative='greater')
-# res_stats = stats.ttest_rel(accuracies[1], chance_levels[1],alternative='greater')
-# res_stats = stats.ttest_rel(accuracies[2], chance_levels[2],alternative='greater')
+res_stats_CRS02 = stats.ttest_rel(accuracies[0], chance_levels[0],alternative='greater')
+y_max = max([np.mean(accuracies[0]),np.mean(chance_levels[0])]) + 0.05
+axs[0].plot([0.175,0.525],[y_max,y_max],c='k')
+if res_stats_CRS02.pvalue < 0.001:
+    axs[0].annotate("***",xy = (0.35,y_max), ha='center')
+elif res_stats_CRS02.pvalue < 0.01:
+    axs[0].annotate("**",xy = (0.35,y_max), ha='center')
+elif res_stats_CRS02.pvalue < 0.05:
+    axs[0].annotate("*",xy = (0.35,y_max), ha='center')
+else:
+    axs[0].annotate("n.s.",xy = (0.35,y_max), ha='center')
+res_stats_CRS07 = stats.ttest_rel(accuracies[1], chance_levels[1],alternative='greater')
+y_max = max([np.mean(accuracies[1]),np.mean(chance_levels[1])]) + 0.05
+axs[0].plot([1.175,1.525],[y_max,y_max],c='k')
+if res_stats_CRS07.pvalue < 0.001:
+    axs[0].annotate("***",xy = (1.35,y_max), ha='center')
+elif res_stats_CRS07.pvalue < 0.01:
+    axs[0].annotate("**",xy = (1.35,y_max), ha='center')
+elif res_stats_CRS07.pvalue < 0.05:
+    axs[0].annotate("*",xy = (1.35,y_max), ha='center')
+else:
+    axs[0].annotate("n.s.",xy = (1.35,y_max), ha='center')
+res_stats_CRS08 = stats.ttest_rel(accuracies[2], chance_levels[2],alternative='greater')
+y_max = max([np.mean(accuracies[2]),np.mean(chance_levels[2])]) + 0.05
+axs[0].plot([2.175,2.525],[y_max,y_max],c='k')
+if res_stats_CRS08.pvalue < 0.001:
+    axs[0].annotate("***",xy = (2.35,y_max), ha='center')
+elif res_stats_CRS08.pvalue < 0.01:
+    axs[0].annotate("**",xy = (2.35,y_max), ha='center')
+elif res_stats_CRS08.pvalue < 0.05:
+    axs[0].annotate("*",xy = (2.35,y_max), ha='center')
+else:
+    axs[0].annotate("n.s.",xy = (2.35,y_max), ha='center')
+
+
+axs[1].bar(x1,[np.mean(ang_error_not_detected[0]),np.mean(ang_error_not_detected[1]),np.mean(ang_error_not_detected[2])],
+        yerr=[np.std(ang_error_not_detected[0])/np.sqrt(len(ang_error_not_detected[0])),
+              np.std(ang_error_not_detected[1])/np.sqrt(len(ang_error_not_detected[1])),
+              np.std(ang_error_not_detected[2])/np.sqrt(len(ang_error_not_detected[2]))], width = barWidth)
+axs[1].bar(x2,[np.mean(ang_error_detected[0]),np.mean(ang_error_detected[1]),np.mean(ang_error_detected[2])],
+        yerr=[np.std(ang_error_detected[0])/np.sqrt(len(ang_error_detected[0])),
+              np.std(ang_error_detected[1])/np.sqrt(len(ang_error_detected[1])),
+              np.std(ang_error_detected[2])/np.sqrt(len(ang_error_detected[2]))], width = barWidth)
+axs[1].set_ylabel("Angular error [°]")
+axs[1].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
+axs[1].grid()
+
+res_stats_CRS02 = stats.ttest_rel(ang_error_not_detected[0], ang_error_detected[0],alternative='less')
+y_max = max([np.mean(ang_error_not_detected[0]),np.mean(ang_error_detected[0])]) + 5
+axs[1].plot([0.175,0.525],[y_max,y_max],c='k')
+if res_stats_CRS02.pvalue < 0.001:
+    axs[1].annotate("***",xy = (0.35,y_max), ha='center')
+elif res_stats_CRS02.pvalue < 0.01:
+    axs[1].annotate("**",xy = (0.35,y_max), ha='center')
+elif res_stats_CRS02.pvalue < 0.05:
+    axs[1].annotate("*",xy = (0.35,y_max), ha='center')
+else:
+    axs[1].annotate("n.s.",xy = (0.35,y_max), ha='center')
+res_stats_CRS07 = stats.ttest_rel(ang_error_not_detected[1], ang_error_detected[1],alternative='less')
+y_max = max([np.mean(ang_error_not_detected[1]),np.mean(ang_error_detected[1])]) + 5
+axs[1].plot([1.175,1.525],[y_max,y_max],c='k')
+if res_stats_CRS07.pvalue < 0.001:
+    axs[1].annotate("***",xy = (1.35,y_max), ha='center')
+elif res_stats_CRS07.pvalue < 0.01:
+    axs[1].annotate("**",xy = (1.35,y_max), ha='center')
+elif res_stats_CRS07.pvalue < 0.05:
+    axs[1].annotate("*",xy = (1.35,y_max), ha='center')
+else:
+    axs[1].annotate("n.s.",xy = (0.35,y_max), ha='center')
+res_stats_CRS08 = stats.ttest_rel(ang_error_not_detected[2], ang_error_detected[2],alternative='less')
+y_max = max([np.mean(ang_error_not_detected[2]),np.mean(ang_error_detected[2])]) + 5
+axs[1].plot([2.175,2.525],[y_max,y_max],c='k')
+if res_stats_CRS08.pvalue < 0.001:
+    axs[1].annotate("***",xy = (2.35,y_max), ha='center')
+elif res_stats_CRS08.pvalue < 0.01:
+    axs[1].annotate("**",xy = (2.35,y_max), ha='center')
+elif res_stats_CRS08.pvalue < 0.05:
+    axs[1].annotate("*",xy = (2.35,y_max), ha='center')
+else:
+    axs[1].annotate("n.s.",xy = (2.35,y_max), ha='center')
+
+fig.tight_layout()
+plt.savefig('classification_targetCV.png', dpi=200)
