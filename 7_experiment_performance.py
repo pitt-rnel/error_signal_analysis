@@ -33,6 +33,8 @@ file_names_CRS02b_no_mod = [
     # 'CRS02_2161_7_data.mat',
     'CRS02_2161_9_data.mat',
     'CRS02_2179_7_data.mat',
+    'CRS02_2181_14_data.mat',
+    # 'CRS02_2181_16_data.mat',
 
  ]
 
@@ -50,6 +52,7 @@ file_names_CRS02b_mod = [
     # 'CRS02_2161_8_data.mat',
     'CRS02_2161_10_data.mat',
     'CRS02_2179_8_data.mat',
+    'CRS02_2181_15_data.mat',
   ]
 
 file_names_CRS07_no_mod = [
@@ -125,6 +128,7 @@ variance_deviation_mod = {}
 
 # Data reading ################################################################
 
+# for idx_part, part in enumerate([file_names_CRS02b]):
 for idx_part, part in enumerate([file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
     
     percent_correct_no_mod[idx_part] = []
@@ -498,3 +502,24 @@ res_stats_CRS07 = stats.ttest_rel(variance_deviation_no_mod[1], variance_deviati
 res_stats_CRS08 = stats.ttest_rel(variance_deviation_no_mod[2], variance_deviation_mod[2],alternative='greater')
 
 plt.savefig('experiment_performance2.png', dpi=200)
+
+# Display of results 
+
+idx = 0
+percent_correct_no_mod[idx]
+acq_rate_no_mod[idx]
+path_efficiency_no_mod[idx]
+angular_error_no_mod[idx]
+cov_trace_no_mod[idx]
+cov_det_no_mod[idx]
+max_deviation_no_mod[idx]
+variance_deviation_no_mod[idx]
+
+percent_correct_mod[idx]
+acq_rate_mod[idx]
+path_efficiency_mod[idx]
+angular_error_mod[idx]
+cov_trace_mod[idx]
+cov_det_mod[idx]
+max_deviation_mod[idx]
+variance_deviation_mod[idx]
