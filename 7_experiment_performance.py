@@ -71,6 +71,12 @@ file_names_CRS08_no_mod = [
     'CRS08_76H_8_data.mat',
     'CRS08_104L_3_data.mat',
     'CRS08_104L_4_data.mat',
+    
+    'CRS08_107L_3_data.mat',
+    'CRS08_107L_5_data.mat',
+    'CRS08_107L_7_data.mat',
+    'CRS08_107L_9_data.mat',
+    'CRS08_107L_11_data.mat',
 
   ]
 
@@ -82,6 +88,12 @@ file_names_CRS08_mod = [
     'CRS08_76H_9_data.mat',
     'CRS08_104L_5_data.mat',
     'CRS08_104L_6_data.mat',
+    
+    'CRS08_107L_4_data.mat',
+    'CRS08_107L_6_data.mat',
+    'CRS08_107L_8_data.mat',
+    'CRS08_107L_10_data.mat',
+    'CRS08_107L_12_data.mat',
   ]
 
 
@@ -128,7 +140,7 @@ variance_deviation_mod = {}
 
 # Data reading ################################################################
 
-# for idx_part, part in enumerate([file_names_CRS02b]):
+# for idx_part, part in enumerate([file_names_CRS08]):
 for idx_part, part in enumerate([file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
     
     percent_correct_no_mod[idx_part] = []
@@ -282,21 +294,17 @@ for idx_part, part in enumerate([file_names_CRS02b,file_names_CRS07,file_names_C
 # Plot results ################################################################
 
 fig, axs = plt.subplots(2, 2)
-ticks = ['P2', 'P3', 'P4']
+ticks = ['P2', 'P4']
 barWidth = 0.35
 x0 = np.arange(len(ticks)) 
 x1 = [x + 0.5*barWidth for x in x0] 
 x2 = [x + 1.5*barWidth for x in x0] 
 
-axs[0,0].plot([0.175,0.525],[100,100],c='k')
-axs[0,0].annotate("*",xy = (0.35,100), ha='center')
-axs[0,0].bar(x1,[np.mean(percent_correct_no_mod[0]),np.mean(percent_correct_no_mod[1]),np.mean(percent_correct_no_mod[2])],
+axs[0,0].bar(x1,[np.mean(percent_correct_no_mod[0]),np.mean(percent_correct_no_mod[2])],
         yerr=[np.std(percent_correct_no_mod[0])/np.sqrt(len(percent_correct_no_mod[0])),
-              np.std(percent_correct_no_mod[1])/np.sqrt(len(percent_correct_no_mod[1])),
               np.std(percent_correct_no_mod[2])/np.sqrt(len(percent_correct_no_mod[2]))], width = barWidth)
-axs[0,0].bar(x2,[np.mean(percent_correct_mod[0]),np.mean(percent_correct_mod[1]),np.mean(percent_correct_mod[2])],
+axs[0,0].bar(x2,[np.mean(percent_correct_mod[0]),np.mean(percent_correct_mod[2])],
         yerr=[np.std(percent_correct_mod[0])/np.sqrt(len(percent_correct_mod[0])),
-              np.std(percent_correct_mod[1])/np.sqrt(len(percent_correct_mod[1])),
               np.std(percent_correct_mod[2])/np.sqrt(len(percent_correct_mod[2]))], width = barWidth)
 axs[0,0].set_ylabel("Percent correct [%]")
 axs[0,0].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
@@ -304,114 +312,175 @@ axs[0,0].grid()
 axs[0,0].set_ylim([0, 110])
 
 
-axs[0,1].bar(x1,[np.mean(acq_rate_no_mod[0]),np.mean(acq_rate_no_mod[1]),np.mean(acq_rate_no_mod[2])],
+axs[0,1].bar(x1,[np.mean(acq_rate_no_mod[0]),np.mean(acq_rate_no_mod[2])],
         yerr=[np.std(acq_rate_no_mod[0])/np.sqrt(len(acq_rate_no_mod[0])),
-              np.std(acq_rate_no_mod[1])/np.sqrt(len(acq_rate_no_mod[1])),
               np.std(acq_rate_no_mod[2])/np.sqrt(len(acq_rate_no_mod[2]))], width = barWidth)
-axs[0,1].bar(x2,[np.mean(acq_rate_mod[0]),np.mean(acq_rate_mod[1]),np.mean(acq_rate_mod[2])],
+axs[0,1].bar(x2,[np.mean(acq_rate_mod[0]),np.mean(acq_rate_mod[2])],
         yerr=[np.std(acq_rate_mod[0])/np.sqrt(len(acq_rate_mod[0])),
-              np.std(acq_rate_mod[1])/np.sqrt(len(acq_rate_mod[1])),
               np.std(acq_rate_mod[2])/np.sqrt(len(acq_rate_mod[2]))], width = barWidth)
 axs[0,1].set_ylabel("Acquisition rate [-/s]")
 axs[0,1].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
 axs[0,1].grid()
 
 
-axs[1,0].bar(x1,[np.mean(path_efficiency_no_mod[0]),np.mean(path_efficiency_no_mod[1]),np.mean(path_efficiency_no_mod[2])],
+axs[1,0].bar(x1,[np.mean(path_efficiency_no_mod[0]),np.mean(path_efficiency_no_mod[2])],
         yerr=[np.std(path_efficiency_no_mod[0])/np.sqrt(len(path_efficiency_no_mod[0])),
-              np.std(path_efficiency_no_mod[1])/np.sqrt(len(path_efficiency_no_mod[1])),
               np.std(path_efficiency_no_mod[2])/np.sqrt(len(path_efficiency_no_mod[2]))], width = barWidth)
-axs[1,0].bar(x2,[np.mean(path_efficiency_mod[0]),np.mean(path_efficiency_mod[1]),np.mean(path_efficiency_mod[2])],
+axs[1,0].bar(x2,[np.mean(path_efficiency_mod[0]),np.mean(path_efficiency_mod[2])],
         yerr=[np.std(path_efficiency_mod[0])/np.sqrt(len(path_efficiency_mod[0])),
-              np.std(path_efficiency_mod[1])/np.sqrt(len(path_efficiency_mod[1])),
               np.std(path_efficiency_mod[2])/np.sqrt(len(path_efficiency_mod[2]))], width = barWidth)
 axs[1,0].set_ylabel("Path (in)efficiency [-]")
 axs[1,0].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
 axs[1,0].grid()
-axs[1,0].plot([0.175,0.525],[2,2],c='k')
-axs[1,0].annotate("*",xy = (0.35,2), ha='center')
 axs[1,0].set_ylim([0, 2.2])
 
 
-axs[1,1].bar(x1,[np.mean(angular_error_no_mod[0]),np.mean(angular_error_no_mod[1]),np.mean(angular_error_no_mod[2])],
+axs[1,1].bar(x1,[np.mean(angular_error_no_mod[0]),np.mean(angular_error_no_mod[2])],
         yerr=[np.std(angular_error_no_mod[0])/np.sqrt(len(angular_error_no_mod[0])),
-              np.std(angular_error_no_mod[1])/np.sqrt(len(angular_error_no_mod[1])),
               np.std(angular_error_no_mod[2])/np.sqrt(len(angular_error_no_mod[2]))], width = barWidth,label='w/o correction')
-axs[1,1].bar(x2,[np.mean(angular_error_mod[0]),np.mean(angular_error_mod[1]),np.mean(angular_error_mod[2])],
+axs[1,1].bar(x2,[np.mean(angular_error_mod[0]),np.mean(angular_error_mod[2])],
         yerr=[np.std(angular_error_mod[0])/np.sqrt(len(angular_error_mod[0])),
-              np.std(angular_error_mod[1])/np.sqrt(len(angular_error_mod[1])),
               np.std(angular_error_mod[2])/np.sqrt(len(angular_error_mod[2]))], width = barWidth,label='With correction')
 axs[1,1].set_ylabel("Angular error [°]")
 axs[1,1].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
 axs[1,1].grid()
-axs[1,1].plot([0.175,0.525],[60,60],c='k')
-axs[1,1].annotate("*",xy = (0.35,60), ha='center')
 axs[1,1].set_ylim([0, 65])
 
 fig.tight_layout()
 # plt.legend()
 
 res_stats_CRS02 = stats.ttest_rel(percent_correct_no_mod[0], percent_correct_mod[0],alternative='less')
-res_stats_CRS07 = stats.ttest_ind(percent_correct_no_mod[1], percent_correct_mod[1],alternative='less')
-res_stats_CRS08 = stats.ttest_ind(percent_correct_no_mod[2], percent_correct_mod[2],alternative='less')
+y_max = max([np.mean(percent_correct_no_mod[0]),np.mean(percent_correct_mod[0])]) + 0.002
+axs[0,0].plot([0.175,0.525],[y_max,y_max],c='k')
+if res_stats_CRS02.pvalue < 0.001:
+    axs[0,0].annotate("***",xy = (0.35,y_max), ha='center')
+elif res_stats_CRS02.pvalue < 0.01:
+    axs[0,0].annotate("**",xy = (0.35,y_max), ha='center')
+elif res_stats_CRS02.pvalue < 0.05:
+    axs[0,0].annotate("*",xy = (0.35,y_max), ha='center')
+else:
+    axs[0,0].annotate("n.s.",xy = (0.35,y_max), ha='center')
+res_stats_CRS08 = stats.ttest_rel(percent_correct_no_mod[2], percent_correct_mod[2],alternative='less')
+y_max = max([np.mean(percent_correct_no_mod[2]),np.mean(percent_correct_mod[2])]) + 0.002
+axs[0,0].plot([1.175,1.525],[y_max,y_max],c='k')
+if res_stats_CRS08.pvalue < 0.001:
+    axs[0,0].annotate("***",xy = (1.35,y_max), ha='center')
+elif res_stats_CRS08.pvalue < 0.01:
+    axs[0,0].annotate("**",xy = (1.35,y_max), ha='center')
+elif res_stats_CRS08.pvalue < 0.05:
+    axs[0,0].annotate("*",xy = (1.35,y_max), ha='center')
+else:
+    axs[0,0].annotate("n.s.",xy = (1.35,y_max), ha='center')
 
 res_stats_CRS02 = stats.ttest_rel(acq_rate_no_mod[0], acq_rate_mod[0])
-res_stats_CRS07 = stats.ttest_ind(acq_rate_no_mod[1], acq_rate_mod[1])
-res_stats_CRS08 = stats.ttest_ind(acq_rate_no_mod[2], acq_rate_mod[2])
+y_max = max([np.mean(acq_rate_no_mod[0]),np.mean(acq_rate_mod[0])]) + 0.00002
+axs[0,1].plot([0.175,0.525],[y_max,y_max],c='k')
+if res_stats_CRS02.pvalue < 0.001:
+    axs[0,1].annotate("***",xy = (0.35,y_max), ha='center')
+elif res_stats_CRS02.pvalue < 0.01:
+    axs[0,1].annotate("**",xy = (0.35,y_max), ha='center')
+elif res_stats_CRS02.pvalue < 0.05:
+    axs[0,1].annotate("*",xy = (0.35,y_max), ha='center')
+else:
+    axs[0,1].annotate("n.s.",xy = (0.35,y_max), ha='center')
+res_stats_CRS08 = stats.ttest_rel(acq_rate_no_mod[2], acq_rate_mod[2])
+y_max = max([np.mean(acq_rate_no_mod[2]),np.mean(acq_rate_mod[2])]) + 0.00002
+axs[0,1].plot([1.175,1.525],[y_max,y_max],c='k')
+if res_stats_CRS08.pvalue < 0.001:
+    axs[0,1].annotate("***",xy = (1.35,y_max), ha='center')
+elif res_stats_CRS08.pvalue < 0.01:
+    axs[0,1].annotate("**",xy = (1.35,y_max), ha='center')
+elif res_stats_CRS08.pvalue < 0.05:
+    axs[0,1].annotate("*",xy = (1.35,y_max), ha='center')
+else:
+    axs[0,1].annotate("n.s.",xy = (1.35,y_max), ha='center')
 
 res_stats_CRS02 = stats.ttest_rel(path_efficiency_no_mod[0], path_efficiency_mod[0],alternative='greater')
-res_stats_CRS07 = stats.ttest_ind(path_efficiency_no_mod[1], path_efficiency_mod[1],alternative='greater')
+y_max = max([np.mean(path_efficiency_no_mod[0]),np.mean(path_efficiency_mod[0])]) + 0.03
+axs[1,0].plot([0.175,0.525],[y_max,y_max],c='k')
+if res_stats_CRS02.pvalue < 0.001:
+    axs[1,0].annotate("***",xy = (0.35,y_max), ha='center')
+elif res_stats_CRS02.pvalue < 0.01:
+    axs[1,0].annotate("**",xy = (0.35,y_max), ha='center')
+elif res_stats_CRS02.pvalue < 0.05:
+    axs[1,0].annotate("*",xy = (0.35,y_max), ha='center')
+else:
+    axs[1,0].annotate("n.s.",xy = (0.35,y_max), ha='center')
 res_stats_CRS08 = stats.ttest_rel(path_efficiency_no_mod[2], path_efficiency_mod[2],alternative='greater')
+y_max = max([np.mean(path_efficiency_no_mod[2]),np.mean(path_efficiency_mod[2])]) + 0.03
+axs[1,0].plot([1.175,1.525],[y_max,y_max],c='k')
+if res_stats_CRS08.pvalue < 0.001:
+    axs[1,0].annotate("***",xy = (1.35,y_max), ha='center')
+elif res_stats_CRS08.pvalue < 0.01:
+    axs[1,0].annotate("**",xy = (1.35,y_max), ha='center')
+elif res_stats_CRS08.pvalue < 0.05:
+    axs[1,0].annotate("*",xy = (1.35,y_max), ha='center')
+else:
+    axs[1,0].annotate("n.s.",xy = (1.35,y_max), ha='center')
 
 res_stats_CRS02 = stats.ttest_rel(angular_error_no_mod[0], angular_error_mod[0],alternative='greater')
-res_stats_CRS07 = stats.ttest_ind(angular_error_no_mod[1], angular_error_mod[1],alternative='greater')
+y_max = max([np.mean(angular_error_no_mod[0]),np.mean(angular_error_mod[0])]) + 0.015
+axs[1,1].plot([0.175,0.525],[y_max,y_max],c='k')
+if res_stats_CRS02.pvalue < 0.001:
+    axs[1,1].annotate("***",xy = (0.35,y_max), ha='center')
+elif res_stats_CRS02.pvalue < 0.01:
+    axs[1,1].annotate("**",xy = (0.35,y_max), ha='center')
+elif res_stats_CRS02.pvalue < 0.05:
+    axs[1,1].annotate("*",xy = (0.35,y_max), ha='center')
+else:
+    axs[1,1].annotate("n.s.",xy = (0.35,y_max), ha='center')
 res_stats_CRS08 = stats.ttest_rel(angular_error_no_mod[2], angular_error_mod[2],alternative='greater')
+y_max = max([np.mean(angular_error_no_mod[2]),np.mean(angular_error_mod[2])]) + 0.015
+axs[1,1].plot([1.175,1.525],[y_max,y_max],c='k')
+if res_stats_CRS08.pvalue < 0.001:
+    axs[1,1].annotate("***",xy = (1.35,y_max), ha='center')
+elif res_stats_CRS08.pvalue < 0.01:
+    axs[1,1].annotate("**",xy = (1.35,y_max), ha='center')
+elif res_stats_CRS08.pvalue < 0.05:
+    axs[1,1].annotate("*",xy = (1.35,y_max), ha='center')
+else:
+    axs[1,1].annotate("n.s.",xy = (1.35,y_max), ha='center')
+
 
 plt.savefig('experiment_performance.png', dpi=200)
 
 # Plot results ################################################################
 
 fig, axs = plt.subplots(2, 2)
-ticks = ['P2', 'P3', 'P4']
+ticks = ['P2', 'P4']
 barWidth = 0.35
 x0 = np.arange(len(ticks)) 
 x1 = [x + 0.5*barWidth for x in x0] 
 x2 = [x + 1.5*barWidth for x in x0] 
 
 
-axs[0,0].bar(x1,[np.mean(cov_trace_no_mod[0]),np.mean(cov_trace_no_mod[1]),np.mean(cov_trace_no_mod[2])],
+axs[0,0].bar(x1,[np.mean(cov_trace_no_mod[0]),np.mean(cov_trace_no_mod[2])],
         yerr=[np.std(cov_trace_no_mod[0])/np.sqrt(len(cov_trace_no_mod[0])),
-              np.std(cov_trace_no_mod[1])/np.sqrt(len(cov_trace_no_mod[1])),
               np.std(cov_trace_no_mod[2])/np.sqrt(len(cov_trace_no_mod[2]))], width = barWidth)
-axs[0,0].bar(x2,[np.mean(cov_trace_mod[0]),np.mean(cov_trace_mod[1]),np.mean(cov_trace_mod[2])],
+axs[0,0].bar(x2,[np.mean(cov_trace_mod[0]),np.mean(cov_trace_mod[2])],
         yerr=[np.std(cov_trace_mod[0])/np.sqrt(len(cov_trace_mod[0])),
-              np.std(cov_trace_mod[1])/np.sqrt(len(cov_trace_mod[1])),
               np.std(cov_trace_mod[2])/np.sqrt(len(cov_trace_mod[2]))], width = barWidth)
 axs[0,0].set_ylabel("Covariance trace [-]")
 axs[0,0].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
 axs[0,0].grid()
 
 
-axs[0,1].bar(x1,[np.mean(cov_det_no_mod[0]),np.mean(cov_det_no_mod[1]),np.mean(cov_det_no_mod[2])],
+axs[0,1].bar(x1,[np.mean(cov_det_no_mod[0]),np.mean(cov_det_no_mod[2])],
         yerr=[np.std(cov_det_no_mod[0])/np.sqrt(len(cov_det_no_mod[0])),
-              np.std(cov_det_no_mod[1])/np.sqrt(len(cov_det_no_mod[1])),
               np.std(cov_det_no_mod[2])/np.sqrt(len(cov_det_no_mod[2]))], width = barWidth)
-axs[0,1].bar(x2,[np.mean(cov_det_mod[0]),np.mean(cov_det_mod[1]),np.mean(cov_det_mod[2])],
+axs[0,1].bar(x2,[np.mean(cov_det_mod[0]),np.mean(cov_det_mod[2])],
         yerr=[np.std(cov_det_mod[0])/np.sqrt(len(cov_det_mod[0])),
-              np.std(cov_det_mod[1])/np.sqrt(len(cov_det_mod[1])),
               np.std(cov_det_mod[2])/np.sqrt(len(cov_det_mod[2]))], width = barWidth)
 axs[0,1].set_ylabel("Covariance det. [-]")
 axs[0,1].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
 axs[0,1].grid()
 
 
-axs[1,0].bar(x1,[np.mean(max_deviation_no_mod[0]),np.mean(max_deviation_no_mod[1]),np.mean(max_deviation_no_mod[2])],
+axs[1,0].bar(x1,[np.mean(max_deviation_no_mod[0]),np.mean(max_deviation_no_mod[2])],
         yerr=[np.std(max_deviation_no_mod[0])/np.sqrt(len(max_deviation_no_mod[0])),
-              np.std(max_deviation_no_mod[1])/np.sqrt(len(max_deviation_no_mod[1])),
               np.std(max_deviation_no_mod[2])/np.sqrt(len(max_deviation_no_mod[2]))], width = barWidth)
-axs[1,0].bar(x2,[np.mean(max_deviation_mod[0]),np.mean(max_deviation_mod[1]),np.mean(max_deviation_mod[2])],
+axs[1,0].bar(x2,[np.mean(max_deviation_mod[0]),np.mean(max_deviation_mod[2])],
         yerr=[np.std(max_deviation_mod[0])/np.sqrt(len(max_deviation_mod[0])),
-              np.std(max_deviation_mod[1])/np.sqrt(len(max_deviation_mod[1])),
               np.std(max_deviation_mod[2])/np.sqrt(len(max_deviation_mod[2]))], width = barWidth)
 axs[1,0].set_ylabel("Max. deviation [-]")
 axs[1,0].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
@@ -419,13 +488,11 @@ axs[1,0].grid()
 
 
 
-axs[1,1].bar(x1,[np.mean(variance_deviation_no_mod[0]),np.mean(variance_deviation_no_mod[1]),np.mean(variance_deviation_no_mod[2])],
+axs[1,1].bar(x1,[np.mean(variance_deviation_no_mod[0]),np.mean(variance_deviation_no_mod[2])],
         yerr=[np.std(variance_deviation_no_mod[0])/np.sqrt(len(variance_deviation_no_mod[0])),
-              np.std(variance_deviation_no_mod[1])/np.sqrt(len(variance_deviation_no_mod[1])),
               np.std(variance_deviation_no_mod[2])/np.sqrt(len(variance_deviation_no_mod[2]))], width = barWidth,label='w/o correction')
-axs[1,1].bar(x2,[np.mean(variance_deviation_mod[0]),np.mean(variance_deviation_mod[1]),np.mean(variance_deviation_mod[2])],
+axs[1,1].bar(x2,[np.mean(variance_deviation_mod[0]),np.mean(variance_deviation_mod[2])],
         yerr=[np.std(variance_deviation_mod[0])/np.sqrt(len(variance_deviation_mod[0])),
-              np.std(variance_deviation_mod[1])/np.sqrt(len(variance_deviation_mod[1])),
               np.std(variance_deviation_mod[2])/np.sqrt(len(variance_deviation_mod[2]))], width = barWidth,label='With correction')
 axs[1,1].set_ylabel("Mean deviation [-]")
 axs[1,1].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
@@ -446,8 +513,17 @@ elif res_stats_CRS02.pvalue < 0.05:
     axs[0,0].annotate("*",xy = (0.35,y_max), ha='center')
 else:
     axs[0,0].annotate("n.s.",xy = (0.35,y_max), ha='center')
-res_stats_CRS07 = stats.ttest_rel(cov_trace_no_mod[1], cov_trace_mod[1],alternative='greater')
 res_stats_CRS08 = stats.ttest_rel(cov_trace_no_mod[2], cov_trace_mod[2],alternative='greater')
+y_max = max([np.mean(cov_trace_no_mod[2]),np.mean(cov_trace_mod[2])]) + 0.002
+axs[0,0].plot([1.175,1.525],[y_max,y_max],c='k')
+if res_stats_CRS08.pvalue < 0.001:
+    axs[0,0].annotate("***",xy = (1.35,y_max), ha='center')
+elif res_stats_CRS08.pvalue < 0.01:
+    axs[0,0].annotate("**",xy = (1.35,y_max), ha='center')
+elif res_stats_CRS08.pvalue < 0.05:
+    axs[0,0].annotate("*",xy = (1.35,y_max), ha='center')
+else:
+    axs[0,0].annotate("n.s.",xy = (1.35,y_max), ha='center')
 
 res_stats_CRS02 = stats.ttest_rel(cov_det_no_mod[0], cov_det_mod[0],alternative='greater')
 y_max = max([np.mean(cov_det_no_mod[0]),np.mean(cov_det_mod[0])]) + 0.00002
@@ -460,8 +536,17 @@ elif res_stats_CRS02.pvalue < 0.05:
     axs[0,1].annotate("*",xy = (0.35,y_max), ha='center')
 else:
     axs[0,1].annotate("n.s.",xy = (0.35,y_max), ha='center')
-res_stats_CRS07 = stats.ttest_rel(cov_det_no_mod[1], cov_det_mod[1],alternative='greater')
 res_stats_CRS08 = stats.ttest_rel(cov_det_no_mod[2], cov_det_mod[2],alternative='greater')
+y_max = max([np.mean(cov_det_no_mod[2]),np.mean(cov_det_mod[2])]) + 0.00002
+axs[0,1].plot([1.175,1.525],[y_max,y_max],c='k')
+if res_stats_CRS08.pvalue < 0.001:
+    axs[0,1].annotate("***",xy = (1.35,y_max), ha='center')
+elif res_stats_CRS08.pvalue < 0.01:
+    axs[0,1].annotate("**",xy = (1.35,y_max), ha='center')
+elif res_stats_CRS08.pvalue < 0.05:
+    axs[0,1].annotate("*",xy = (1.35,y_max), ha='center')
+else:
+    axs[0,1].annotate("n.s.",xy = (1.35,y_max), ha='center')
 
 res_stats_CRS02 = stats.ttest_rel(max_deviation_no_mod[0], max_deviation_mod[0],alternative='greater')
 y_max = max([np.mean(max_deviation_no_mod[0]),np.mean(max_deviation_mod[0])]) + 0.03
@@ -474,18 +559,17 @@ elif res_stats_CRS02.pvalue < 0.05:
     axs[1,0].annotate("*",xy = (0.35,y_max), ha='center')
 else:
     axs[1,0].annotate("n.s.",xy = (0.35,y_max), ha='center')
-res_stats_CRS07 = stats.ttest_rel(max_deviation_no_mod[1], max_deviation_mod[1],alternative='greater')
 res_stats_CRS08 = stats.ttest_rel(max_deviation_no_mod[2], max_deviation_mod[2],alternative='greater')
 y_max = max([np.mean(max_deviation_no_mod[2]),np.mean(max_deviation_mod[2])]) + 0.03
-axs[1,0].plot([2.175,2.525],[y_max,y_max],c='k')
+axs[1,0].plot([1.175,1.525],[y_max,y_max],c='k')
 if res_stats_CRS08.pvalue < 0.001:
-    axs[1,0].annotate("***",xy = (2.35,y_max), ha='center')
+    axs[1,0].annotate("***",xy = (1.35,y_max), ha='center')
 elif res_stats_CRS08.pvalue < 0.01:
-    axs[1,0].annotate("**",xy = (2.35,y_max), ha='center')
+    axs[1,0].annotate("**",xy = (1.35,y_max), ha='center')
 elif res_stats_CRS08.pvalue < 0.05:
-    axs[1,0].annotate("*",xy = (2.35,y_max), ha='center')
+    axs[1,0].annotate("*",xy = (1.35,y_max), ha='center')
 else:
-    axs[1,0].annotate("n.s.",xy = (2.35,y_max), ha='center')
+    axs[1,0].annotate("n.s.",xy = (1.35,y_max), ha='center')
 
 res_stats_CRS02 = stats.ttest_rel(variance_deviation_no_mod[0], variance_deviation_mod[0],alternative='greater')
 y_max = max([np.mean(variance_deviation_no_mod[0]),np.mean(variance_deviation_mod[0])]) + 0.015
@@ -498,28 +582,16 @@ elif res_stats_CRS02.pvalue < 0.05:
     axs[1,1].annotate("*",xy = (0.35,y_max), ha='center')
 else:
     axs[1,1].annotate("n.s.",xy = (0.35,y_max), ha='center')
-res_stats_CRS07 = stats.ttest_rel(variance_deviation_no_mod[1], variance_deviation_mod[1],alternative='greater')
 res_stats_CRS08 = stats.ttest_rel(variance_deviation_no_mod[2], variance_deviation_mod[2],alternative='greater')
-
+y_max = max([np.mean(variance_deviation_no_mod[2]),np.mean(variance_deviation_mod[2])]) + 0.015
+axs[1,1].plot([1.175,1.525],[y_max,y_max],c='k')
+if res_stats_CRS08.pvalue < 0.001:
+    axs[1,1].annotate("***",xy = (1.35,y_max), ha='center')
+elif res_stats_CRS08.pvalue < 0.01:
+    axs[1,1].annotate("**",xy = (1.35,y_max), ha='center')
+elif res_stats_CRS08.pvalue < 0.05:
+    axs[1,1].annotate("*",xy = (1.35,y_max), ha='center')
+else:
+    axs[1,1].annotate("n.s.",xy = (1.35,y_max), ha='center')
+    
 plt.savefig('experiment_performance2.png', dpi=200)
-
-# Display of results 
-
-idx = 0
-percent_correct_no_mod[idx]
-acq_rate_no_mod[idx]
-path_efficiency_no_mod[idx]
-angular_error_no_mod[idx]
-cov_trace_no_mod[idx]
-cov_det_no_mod[idx]
-max_deviation_no_mod[idx]
-variance_deviation_no_mod[idx]
-
-percent_correct_mod[idx]
-acq_rate_mod[idx]
-path_efficiency_mod[idx]
-angular_error_mod[idx]
-cov_trace_mod[idx]
-cov_det_mod[idx]
-max_deviation_mod[idx]
-variance_deviation_mod[idx]

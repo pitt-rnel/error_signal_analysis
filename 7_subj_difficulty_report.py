@@ -22,8 +22,8 @@ CRS02_mod = [1,2,1.5,1,1.25,1.25,1.25,2.5,1]
 CRS07_no_mod = [0,0]
 CRS07_mod = [0,0]
 
-CRS08_no_mod = [4,3,4,4,2.25,7,7]
-CRS08_mod = [3,3,3,3,2,7,5]
+CRS08_no_mod = [4,3,4,4,2.25,7,7,5,7,4,6,4]
+CRS08_mod = [3,3,3,3,2,7,5,6,4,5,5,5]
 
 # Statistical analysis ########################################################
 
@@ -34,12 +34,14 @@ res_stats_CRS08 = stats.ttest_rel(CRS08_no_mod, CRS08_mod, alternative='greater'
 # Plot ########################################################################
 
 fig,axs=plt.subplots(figsize=(5.8,4.8))
-ticks = ['P2', 'P3', 'P4']
-no_mod_plot = plt.violinplot([CRS02_no_mod,CRS07_no_mod,CRS08_no_mod],
-                                positions=np.array(np.arange(3))-0.15, 
+# ticks = ['P2', 'P3', 'P4']
+ticks = ['P2', 'P4']
+
+no_mod_plot = plt.violinplot([CRS02_no_mod,CRS08_no_mod],
+                                positions=np.array(np.arange(2))-0.15, 
                                 widths=0.25)
-mod_plot = plt.violinplot([CRS02_mod,CRS07_mod,CRS08_mod],
-                                positions=np.array(np.arange(3))+0.15, 
+mod_plot = plt.violinplot([CRS02_mod,CRS08_mod],
+                                positions=np.array(np.arange(2))+0.15, 
                                 widths=0.25)
 def define_box_properties(plot_name, color_code, label):
     for k, v in plot_name.items():
@@ -78,14 +80,14 @@ else:
 #     axs.annotate("n.s.",xy = (1,y_max), ha='center')
     
 y_max = max([max(CRS08_no_mod),max(CRS08_mod)]) + 0.1
-axs.plot([-0.15+2,0.15+2],[y_max,y_max],c='k')
+axs.plot([-0.15+1,0.15+1],[y_max,y_max],c='k')
 if res_stats_CRS08.pvalue < 0.001:
-    axs.annotate("***",xy = (2,y_max), ha='center')
+    axs.annotate("***",xy = (1,y_max), ha='center')
 elif res_stats_CRS08.pvalue < 0.01:
-    axs.annotate("**",xy = (2,y_max), ha='center')
+    axs.annotate("**",xy = (1,y_max), ha='center')
 elif res_stats_CRS08.pvalue < 0.05:
-    axs.annotate("*",xy = (2,y_max), ha='center')
+    axs.annotate("*",xy = (1,y_max), ha='center')
 else:
-    axs.annotate("n.s.",xy = (2,y_max), ha='center')
+    axs.annotate("n.s.",xy = (1,y_max), ha='center')
     
 plt.savefig('difficulty_report.png', dpi=200)
