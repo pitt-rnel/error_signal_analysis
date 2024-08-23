@@ -270,15 +270,15 @@ for idx_part, part in enumerate([file_names_CRS02b,file_names_CRS07,file_names_C
                 
             # Max deviation ###################################################
             
+            distance = np.array([0])
             for i in range(len(idx_reach_start)):
                 position = kin[idx_reach_start[i]:idx_reach_end[i],:]
                 target = targ_pos[idx_reach_start[i]:idx_reach_end[i],[1,0]]
-                distance = lineseg_dists(position, target, np.zeros(target.shape))
+                distance = np.concatenate((distance,lineseg_dists(position, target, np.zeros(target.shape))))
             for i in range(len(idx_center_start)):
                 position = kin[idx_center_start[i]:idx_center_end[i],:]
                 target = np.stack((targ_pos[idx_reach_start[i],[1,0]],)*position.shape[0],axis=0)
                 distance = np.concatenate((distance,lineseg_dists(position, target, np.zeros(target.shape))))
-                # distance = lineseg_dists(position, target, np.zeros(target.shape))
 
             if mod == 0:                
                 max_deviation_no_mod[idx_part].append(np.max(distance))
