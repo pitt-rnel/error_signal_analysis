@@ -19,10 +19,14 @@ import scipy.io
 file_names_CRS02b_no_mod = [
       'CRS02_2184_6_data.mat',
       'CRS02_2184_8_data.mat',
+      'CRS02_2187_6_data.mat',
+      'CRS02_2187_8_data.mat',
  ]
 
 file_names_CRS02b_mod = [
       'CRS02_2184_7_data.mat',
+      'CRS02_2187_7_data.mat',
+      'CRS02_2187_9_data.mat',
   ]
 
 
