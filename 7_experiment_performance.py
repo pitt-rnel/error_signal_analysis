@@ -13,7 +13,7 @@ import os
 import scipy.io
 import matplotlib.pyplot as plt
 from scipy import stats
-
+import matplotlib
 # %matplotlib qt
 
 # Parameters ##################################################################
@@ -292,8 +292,9 @@ for idx_part, part in enumerate([file_names_CRS02b,file_names_CRS07,file_names_C
             
         
 # Plot results ################################################################
+matplotlib.rcParams.update({'font.size': 12})
 
-fig, axs = plt.subplots(2, 2)
+fig, axs = plt.subplots(2, 2,figsize=(6, 6))
 ticks = ['P2', 'P4']
 barWidth = 0.35
 x0 = np.arange(len(ticks)) 
@@ -447,7 +448,7 @@ plt.savefig('experiment_performance.png', dpi=200)
 
 # Plot results ################################################################
 
-fig, axs = plt.subplots(2, 2)
+fig, axs = plt.subplots(2, 2,figsize=(6, 6))
 ticks = ['P2', 'P4']
 barWidth = 0.35
 x0 = np.arange(len(ticks)) 

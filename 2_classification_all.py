@@ -21,7 +21,7 @@ from pomegranate.distributions import *
 from sklearn.naive_bayes import GaussianNB
 from tqdm import tqdm
 from scipy import stats
-
+import matplotlib
 # %matplotlib qt
 
 # Parameters ##################################################################
@@ -220,6 +220,7 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         
 # Plot results ################################################################
 
+matplotlib.rcParams.update({'font.size': 13})
 fig, axs = plt.subplots(1, 2)
 ticks = ['P2', 'P3', 'P4']
 barWidth = 0.35
@@ -252,15 +253,12 @@ else:
     axs[0].annotate("n.s.",xy = (0.35,y_max), ha='center')
 res_stats_CRS07 = stats.ttest_rel(accuracies[1], chance_levels[1],alternative='greater')
 y_max = max([np.mean(accuracies[1]),np.mean(chance_levels[1])]) + 0.05
-axs[0].plot([1.175,1.525],[y_max,y_max],c='k')
 if res_stats_CRS07.pvalue < 0.001:
     axs[0].annotate("***",xy = (1.35,y_max), ha='center')
 elif res_stats_CRS07.pvalue < 0.01:
     axs[0].annotate("**",xy = (1.35,y_max), ha='center')
 elif res_stats_CRS07.pvalue < 0.05:
     axs[0].annotate("*",xy = (1.35,y_max), ha='center')
-else:
-    axs[0].annotate("n.s.",xy = (1.35,y_max), ha='center')
 res_stats_CRS08 = stats.ttest_rel(accuracies[2], chance_levels[2],alternative='greater')
 y_max = max([np.mean(accuracies[2]),np.mean(chance_levels[2])]) + 0.05
 axs[0].plot([2.175,2.525],[y_max,y_max],c='k')
