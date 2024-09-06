@@ -35,8 +35,8 @@ file_names = [
         # 'CRS02_2157_9_data.mat',
         # 'CRS02_2157_10_data.mat',
 
-    # 'CRS02_2158_6_data.mat',
-    # 'CRS02_2158_7_data.mat',
+    'CRS02_2158_6_data.mat',
+    'CRS02_2158_7_data.mat',
 
 
     # 'CRS02_2161_9_data.mat',
@@ -73,7 +73,10 @@ for file_name_idx,file_name in enumerate(file_names):
         axs.plot(kin[idx,0],kin[idx,1],label='With error modulation')    
    
 axs.scatter(np.array([0,2,1.4,0,-1.4,-2,-1.4,0,1.4])*0.1,np.array([0,0,1.4,2,1.4,0,-1.4,-2,-1.4])*0.1,c="k")
-axs.grid()
-axs.legend()
+# axs.grid()
+# axs.legend()
+plt.xticks([], [])
+plt.yticks([], [])
+plt.title("Participant P2")
 axs.set_aspect('equal', adjustable='box')  
-plt.savefig('CRS08.png', dpi=200)
+plt.savefig('CRS02.png', dpi=200)

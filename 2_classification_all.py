@@ -238,7 +238,7 @@ axs[0].bar(x2,[np.mean(accuracies[0]),np.mean(accuracies[1]),np.mean(accuracies[
               np.std(accuracies[2])/np.sqrt(len(accuracies[2]))], width = barWidth)
 axs[0].set_ylabel("Classification accuracy [-]")
 axs[0].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
-axs[0].grid()
+# axs[0].grid()
 
 res_stats_CRS02 = stats.ttest_rel(accuracies[0], chance_levels[0],alternative='greater')
 y_max = max([np.mean(accuracies[0]),np.mean(chance_levels[0])]) + 0.05
@@ -282,7 +282,7 @@ axs[1].bar(x2,[np.mean(ang_error_detected[0]),np.mean(ang_error_detected[1]),np.
               np.std(ang_error_detected[2])/np.sqrt(len(ang_error_detected[2]))], width = barWidth)
 axs[1].set_ylabel("Angular error [°]")
 axs[1].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
-axs[1].grid()
+# axs[1].grid()
 
 res_stats_CRS02 = stats.ttest_rel(ang_error_not_detected[0], ang_error_detected[0],alternative='less')
 y_max = max([np.mean(ang_error_not_detected[0]),np.mean(ang_error_detected[0])]) + 5
