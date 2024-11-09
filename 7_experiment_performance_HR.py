@@ -274,3 +274,111 @@ elif res_stats_CRS02.pvalue < 0.05:
     axs[1].annotate("*",xy = (0.35,y_max), ha='center')
 
 plt.savefig('experiment_performanceHR.png', dpi=200)
+
+# Plot results ################################################################
+
+matplotlib.rcParams.update({'font.size': 12})
+
+fig, axs = plt.subplots(1, 8,figsize=(15, 3))
+ticks = ['P2']
+barWidth = 0.35
+x0 = np.arange(len(ticks)) 
+x1 = [x + 0.5*barWidth for x in x0] 
+x2 = [x + 1.5*barWidth for x in x0] 
+
+axs[0].bar(x1,[np.mean(percent_correct_no_mod[0])],
+        yerr=[np.std(percent_correct_no_mod[0])/np.sqrt(len(percent_correct_no_mod[0]))], width = barWidth, label = "Modulation OFF")
+axs[0].bar(x2,[np.mean(percent_correct_mod[0])],
+        yerr=[np.std(percent_correct_mod[0])/np.sqrt(len(percent_correct_mod[0]))], width = barWidth, label = "Modulation ON")
+axs[0].set_ylabel("Percent correct [%]")
+axs[0].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
+
+axs[1].bar(x1,[np.mean(acq_rate_no_mod[0])],
+        yerr=[np.std(acq_rate_no_mod[0])/np.sqrt(len(acq_rate_no_mod[0]))], width = barWidth, label = "Modulation OFF")
+axs[1].bar(x2,[np.mean(acq_rate_mod[0])],
+        yerr=[np.std(acq_rate_mod[0])/np.sqrt(len(acq_rate_mod[0]))], width = barWidth, label = "Modulation ON")
+axs[1].set_ylabel("Acquisition rate [-/s]")
+axs[1].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
+
+axs[2].bar(x1,[np.mean(path_efficiency_no_mod[0])],
+        yerr=[np.std(path_efficiency_no_mod[0])/np.sqrt(len(path_efficiency_no_mod[0]))], width = barWidth, label = "Modulation OFF")
+axs[2].bar(x2,[np.mean(path_efficiency_mod[0])],
+        yerr=[np.std(path_efficiency_mod[0])/np.sqrt(len(path_efficiency_mod[0]))], width = barWidth, label = "Modulation ON")
+axs[2].set_ylabel("Path (in)efficiency [-]")
+axs[2].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
+
+axs[3].bar(x1,[np.mean(angular_error_no_mod[0])],
+        yerr=[np.std(angular_error_no_mod[0])/np.sqrt(len(angular_error_no_mod[0]))], width = barWidth, label = "Modulation OFF")
+axs[3].bar(x2,[np.mean(angular_error_mod[0])],
+        yerr=[np.std(angular_error_mod[0])/np.sqrt(len(angular_error_mod[0]))], width = barWidth, label = "Modulation ON")
+axs[3].set_ylabel("Angular error [°]")
+axs[3].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
+
+axs[4].bar(x1,[np.mean(cov_trace_no_mod[0])],
+        yerr=[np.std(cov_trace_no_mod[0])/np.sqrt(len(cov_trace_no_mod[0]))], width = barWidth, label = "Modulation OFF")
+axs[4].bar(x2,[np.mean(cov_trace_mod[0])],
+        yerr=[np.std(cov_trace_mod[0])/np.sqrt(len(cov_trace_mod[0]))], width = barWidth, label = "Modulation ON")
+axs[4].set_ylabel("Covariance trace [-]")
+axs[4].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
+
+axs[5].bar(x1,[np.mean(cov_det_no_mod[0])],
+        yerr=[np.std(cov_det_no_mod[0])/np.sqrt(len(cov_det_no_mod[0]))], width = barWidth, label = "Modulation OFF")
+axs[5].bar(x2,[np.mean(cov_det_mod[0])],
+        yerr=[np.std(cov_det_mod[0])/np.sqrt(len(cov_det_mod[0]))], width = barWidth, label = "Modulation ON")
+axs[5].set_ylabel("Covariance det. [-]")
+axs[5].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
+
+axs[6].bar(x1,[np.mean(max_deviation_no_mod[0])],
+        yerr=[np.std(max_deviation_no_mod[0])/np.sqrt(len(max_deviation_no_mod[0]))], width = barWidth, label = "Modulation OFF")
+axs[6].bar(x2,[np.mean(max_deviation_mod[0])],
+        yerr=[np.std(max_deviation_mod[0])/np.sqrt(len(max_deviation_mod[0]))], width = barWidth, label = "Modulation ON")
+axs[6].set_ylabel("Max. deviation [-]")
+axs[6].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
+
+axs[7].bar(x1,[np.mean(variance_deviation_no_mod[0])],
+        yerr=[np.std(variance_deviation_no_mod[0])/np.sqrt(len(variance_deviation_no_mod[0]))], width = barWidth, label = "Modulation OFF")
+axs[7].bar(x2,[np.mean(variance_deviation_mod[0])],
+        yerr=[np.std(variance_deviation_mod[0])/np.sqrt(len(variance_deviation_mod[0]))], width = barWidth, label = "Modulation ON")
+axs[7].set_ylabel("Mean deviation [-]")
+axs[7].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
+
+fig.tight_layout()
+
+# Automatize stat results #####################################################
+            
+def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2, axis_1,alt):
+    if len(no_mod_values) == len(mod_values):
+        res_stats = stats.ttest_rel(no_mod_values, mod_values,alternative=alt)
+    else:
+        res_stats = stats.ttest_ind(no_mod_values, mod_values,alternative=alt)
+    y_max = max([np.mean(no_mod_values),np.mean(mod_values)])*1.1
+    if res_stats.pvalue < 0.001:
+        axs[axis_1].plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs[axis_1].annotate("***",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.01:
+        axs[axis_1].plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs[axis_1].annotate("**",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.05:
+        axs[axis_1].plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs[axis_1].annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+        
+stat_results(percent_correct_no_mod[0], percent_correct_mod[0], 0.175,0.525, 0,'less')
+stat_results(acq_rate_no_mod[0], acq_rate_mod[0], 0.175,0.525, 1,'less')
+stat_results(path_efficiency_no_mod[0], path_efficiency_mod[0], 0.175,0.525, 2,'greater')
+stat_results(angular_error_no_mod[0], angular_error_mod[0], 0.175,0.525, 3,'greater')
+stat_results(cov_trace_no_mod[0], cov_trace_mod[0], 0.175,0.525, 4,'greater')
+stat_results(cov_det_no_mod[0], cov_det_mod[0], 0.175,0.525, 5,'greater')
+stat_results(max_deviation_no_mod[0], max_deviation_mod[0], 0.175,0.525, 6,'greater')
+stat_results(variance_deviation_no_mod[0], variance_deviation_mod[0], 0.175,0.525, 7,'greater')
+
+plt.savefig('experiment_performanceHR2.png', dpi=200)
+
+
+
+
+
+
+
+
+
+
