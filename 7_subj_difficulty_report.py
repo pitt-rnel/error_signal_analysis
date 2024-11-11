@@ -8,40 +8,36 @@ Created on Wed Jun 26 10:20:56 2024
 # Packages ####################################################################
 
 import numpy as np
-import pathlib
-import os
-import scipy.io
 import matplotlib.pyplot as plt
 from scipy import stats
 
 # Parameters and data #########################################################
 
-CRS02_no_mod = [1.5,3,1.5,4,2,2,3.75,4.5,1]
-CRS02_mod = [1,2,1.5,1,1.25,1.25,1.25,2.5,1]
+CRS02_no_mod = [3.75,2   ,2   ,1,1.5,3,4.5,1]
+CRS02_mod =    [1.25,1.25,1.25,1,1.5,2,2.5,1]
 
-CRS07_no_mod = [0,0]
-CRS07_mod = [0,0]
+BCI03_mod =    [7  ,5,6.5,6,7.5,8,8,4  ,6]
+BCI03_no_mod = [8.5,7,8  ,6,8  ,8,8,6.5,7.5]
 
 CRS08_no_mod = [4,3,4,4,2.25,7,7,5,7,4,6,4]
-CRS08_mod = [3,3,3,3,2,7,5,6,4,5,5,5]
+CRS08_mod =    [3,3,3,3,2   ,7,5,6,4,5,5,5]
 
 # Statistical analysis ########################################################
 
 res_stats_CRS02 = stats.ttest_rel(CRS02_no_mod, CRS02_mod, alternative='greater')
-res_stats_CRS07 = stats.ttest_ind(CRS07_no_mod, CRS07_mod, alternative='greater')
+res_stats_BCI03 = stats.ttest_rel(BCI03_no_mod, BCI03_mod, alternative='greater')
 res_stats_CRS08 = stats.ttest_rel(CRS08_no_mod, CRS08_mod, alternative='greater')
 
 # Plot ########################################################################
 
 fig,axs=plt.subplots(figsize=(5.8,4.8))
-# ticks = ['P2', 'P3', 'P4']
-ticks = ['P2', 'P4']
+ticks = ['P2', 'C3', 'P4']
 
-no_mod_plot = plt.violinplot([CRS02_no_mod,CRS08_no_mod],
-                                positions=np.array(np.arange(2))-0.15, 
+no_mod_plot = plt.violinplot([CRS02_no_mod,BCI03_no_mod,CRS08_no_mod],
+                                positions=np.array(np.arange(3))-0.15, 
                                 widths=0.25)
-mod_plot = plt.violinplot([CRS02_mod,CRS08_mod],
-                                positions=np.array(np.arange(2))+0.15, 
+mod_plot = plt.violinplot([CRS02_mod,BCI03_mod,CRS08_mod],
+                                positions=np.array(np.arange(3))+0.15, 
                                 widths=0.25)
 def define_box_properties(plot_name, color_code, label):
     for k, v in plot_name.items():
@@ -68,26 +64,26 @@ elif res_stats_CRS02.pvalue < 0.05:
 else:
     axs.annotate("n.s.",xy = (0,y_max), ha='center')
     
-# y_max = max([max(CRS02_no_mod),max(CRS02_mod)]) + 0.1
-# axs.plot([-0.15+1,0.15+1],[y_max,y_max],c='k')
-# if res_stats_CRS07.pvalue < 0.001:
-#     axs.annotate("***",xy = (1,y_max), ha='center')
-# elif res_stats_CRS07.pvalue < 0.01:
-#     axs.annotate("**",xy = (1,y_max), ha='center')
-# elif res_stats_CRS07.pvalue < 0.05:
-#     axs.annotate("*",xy = (1,y_max), ha='center')
-# else:
-#     axs.annotate("n.s.",xy = (1,y_max), ha='center')
-    
-y_max = max([max(CRS08_no_mod),max(CRS08_mod)]) + 0.1
+y_max = max([max(BCI03_no_mod),max(BCI03_mod)]) + 0.1
 axs.plot([-0.15+1,0.15+1],[y_max,y_max],c='k')
-if res_stats_CRS08.pvalue < 0.001:
+if res_stats_BCI03.pvalue < 0.001:
     axs.annotate("***",xy = (1,y_max), ha='center')
-elif res_stats_CRS08.pvalue < 0.01:
+elif res_stats_BCI03.pvalue < 0.01:
     axs.annotate("**",xy = (1,y_max), ha='center')
-elif res_stats_CRS08.pvalue < 0.05:
+elif res_stats_BCI03.pvalue < 0.05:
     axs.annotate("*",xy = (1,y_max), ha='center')
 else:
     axs.annotate("n.s.",xy = (1,y_max), ha='center')
+    
+# y_max = max([max(CRS08_no_mod),max(CRS08_mod)]) + 0.1
+# axs.plot([-0.15+1,0.15+1],[y_max,y_max],c='k')
+# if res_stats_CRS08.pvalue < 0.001:
+#     axs.annotate("***",xy = (1,y_max), ha='center')
+# elif res_stats_CRS08.pvalue < 0.01:
+#     axs.annotate("**",xy = (1,y_max), ha='center')
+# elif res_stats_CRS08.pvalue < 0.05:
+#     axs.annotate("*",xy = (1,y_max), ha='center')
+# else:
+#     axs.annotate("n.s.",xy = (1,y_max), ha='center')
     
 plt.savefig('difficulty_report.png', dpi=200)
