@@ -21,7 +21,7 @@ import matplotlib.ticker as ticker
 # Parameters ##################################################################
 
 file_names = [
-     'CRS02_1849_5_data.mat',
+     'CRS02_1883_3_data.mat',
  ]
 
 # Delay between data and behavior
@@ -143,6 +143,8 @@ frm_ = transformer.transform(frm)
 
 X_r_global = []
 idx_test_global = np.empty(0,dtype=int)
+c_global = []
+y_test_global = []
 
 sum_total = 0
 sum_correct = 0
@@ -193,6 +195,8 @@ for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
     
     X_r_global = np.hstack((X_r_global,X_r)) 
     idx_test_global = np.hstack((idx_test_global,idx_test)) 
+    c_global = np.hstack((c_global,c[:,0])) 
+    y_test_global = np.hstack((y_test_global,y_test)) 
     
 # Plots ###################################################################
 
@@ -241,6 +245,10 @@ ticks_x = ticker.FuncFormatter(lambda x, pos: '{0:g}'.format(x/50))
 axs.xaxis.set_major_formatter(ticks_x)
 axs.grid()
 fig.tight_layout()
+
+fig,axs=plt.subplots()
+axs.hist(c_global[y_test_global==0],density = True,alpha=0.1)
+axs.hist(c_global[y_test_global==1],density = True,alpha=0.1)
 
 # Classification results ######################################################
 
