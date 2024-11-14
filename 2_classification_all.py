@@ -12,12 +12,8 @@ import pathlib
 import os
 import scipy.io
 import matplotlib.pyplot as plt
-from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.model_selection import KFold
 from sklearn.decomposition import FactorAnalysis
-import pomegranate as pg
-from pomegranate.bayes_classifier import BayesClassifier
-from pomegranate.distributions import *
 from sklearn.naive_bayes import GaussianNB
 from tqdm import tqdm
 from scipy import stats
@@ -49,7 +45,7 @@ file_names_CRS02b = [
 
 file_names_CRS07 = [
     # 'CRS07_147L_3_data.mat',    #######
-    # 'CRS07_102H_4_data.mat',#######
+    'CRS07_102H_4_data.mat',#######
    'CRS07_157L_3_data.mat',
     # 'CRS07_118H_4_data.mat',#######
     # 'CRS07_147H_3_data.mat',#######
@@ -84,7 +80,6 @@ chance_levels = {}
 ang_error_detected = {}
 ang_error_not_detected = {}
 
-
 for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
 # for file_names_idx,file_names in enumerate([file_names_CRS07]):
 
@@ -98,11 +93,11 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         dir_path = pathlib.Path(os.getcwd(),"data",file_name)
         mat = scipy.io.loadmat(dir_path.__str__())
         frm = mat["frm"]
-        frs = mat["frs"]
         kin = mat["kin"]
         targ_pos = mat["targ_pos"]
         phase = mat["phase"][0]
         phase_name = mat["phase_name"][0]
+        phase_change_idx = np.where(np.diff(phase) != 0)[0]
         
         # Distance computation ########################################################
             
@@ -144,44 +139,59 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
             if np.all(types[(i*D):((i+1)*D)] == -1):
                 y.append(-1)
                 idx_plot.append(i*D)
-            elif np.all(types[(i*D):((i+1)*D)] == 1):
-                y.append(-1)
-                idx_plot.append(i*D)
+            # elif np.all(types[(i*D):((i+1)*D)] == 1):
+            #     y.append(-1)
+            #     idx_plot.append(i*D)
             elif np.all(types[(i*D):((i+1)*D)] == 2):
                 y.append(2)
                 idx_plot.append(i*D)
                 
         y = np.array(y)
         idx_plot = np.array(idx_plot)
+        
+        # Dim reduction ###########################################################
+        
+        transformer = FactorAnalysis(n_components=20)
+        transformer.fit(frm)
+        frm_ = transformer.transform(frm)
     
         # CV Bayes ####################################################################
         
-        phase_change_idx = np.where(np.diff(phase) != 0)[0]
         sum_total = 0
         sum_correct = 0
         ang_error_detected_temp = []
         ang_error_not_detected_temp = []
-        kf = KFold(n_splits=K)
+        kf = KFold(n_splits=K,shuffle=True)
         
         for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
             X = []
         
             # Dim reduction ###########################################################
             
-            idx_test_lda = np.arange(idx_plot[idx_test][0],idx_plot[idx_test][-1]+D)
-            idx_train_lda = [i for i in range(frm.shape[0]) if i not in idx_test_lda]
+            # idx_test_lda = np.arange(idx_plot[idx_test][0],idx_plot[idx_test][-1]+D)
+            # idx_train_lda = [i for i in range(frm.shape[0]) if i not in idx_test_lda]
           
-            transformer = FactorAnalysis(n_components=20)
-            transformer.fit(frm[idx_train_lda,:])
-            frm_ = transformer.transform(frm)
+            # transformer = FactorAnalysis(n_components=20)
+            # transformer.fit(frm[idx_train_lda,:])
+            # frm_ = transformer.transform(frm)
+            
+            ###########################################################
                 
             for i in range(round(len(types)/D)):
                 if np.all(types[(i*D):((i+1)*D)] == -1):
                     X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
-                elif np.all(types[(i*D):((i+1)*D)] == 1):
-                    X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
+                # elif np.all(types[(i*D):((i+1)*D)] == 1):
+                #     X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
                 elif np.all(types[(i*D):((i+1)*D)] == 2):
                     X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
+            
+            # for i in range(round(len(types)/D)):
+            #     if np.all(types[(i*D):((i+1)*D)] == -1):
+            #         X.append((frm_[(i*D):((i+1)*D),:]).reshape(D*frm_.shape[1]))
+            #     elif np.all(types[(i*D):((i+1)*D)] == 1):
+            #         X.append((frm_[(i*D):((i+1)*D),:]).reshape(D*frm_.shape[1]))
+            #     elif np.all(types[(i*D):((i+1)*D)] == 2):
+            #         X.append((frm_[(i*D):((i+1)*D),:]).reshape(D*frm_.shape[1]))
                 
             X = np.array(X)
             
@@ -196,11 +206,9 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
             c = gnb.predict_proba(X[idx_test])
             X_r = np.zeros(len(idx_test))
             for i in range(len(idx_test)):
-                if c[i,1] > 0.1:
+                if c[i,1] > 0.02:
                     X_r[i] = 1
-                
-            # X_r = gnb.predict(X[idx_test])
-            
+                            
             y_test = y[idx_test]
             y_test[y_test==-1]=0
             y_test[y_test==2]=1
@@ -209,8 +217,7 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
             
             ang_error_detected_temp.append(angular_error[idx_plot[idx_test[np.where(X_r ==0)[0]]]])
             ang_error_not_detected_temp.append(angular_error[idx_plot[idx_test[np.where(X_r ==1)[0]]]])
-            
-    
+                
         # Classification results ######################################################
         
         accuracies[file_names_idx].append(sum_correct/sum_total)
@@ -238,39 +245,6 @@ axs[0].bar(x2,[np.mean(accuracies[0]),np.mean(accuracies[1]),np.mean(accuracies[
               np.std(accuracies[2])/np.sqrt(len(accuracies[2]))], width = barWidth)
 axs[0].set_ylabel("Classification accuracy [-]")
 axs[0].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
-# axs[0].grid()
-
-res_stats_CRS02 = stats.ttest_rel(accuracies[0], chance_levels[0],alternative='greater')
-y_max = max([np.mean(accuracies[0]),np.mean(chance_levels[0])]) + 0.05
-axs[0].plot([0.175,0.525],[y_max,y_max],c='k')
-if res_stats_CRS02.pvalue < 0.001:
-    axs[0].annotate("***",xy = (0.35,y_max), ha='center')
-elif res_stats_CRS02.pvalue < 0.01:
-    axs[0].annotate("**",xy = (0.35,y_max), ha='center')
-elif res_stats_CRS02.pvalue < 0.05:
-    axs[0].annotate("*",xy = (0.35,y_max), ha='center')
-else:
-    axs[0].annotate("n.s.",xy = (0.35,y_max), ha='center')
-res_stats_CRS07 = stats.ttest_rel(accuracies[1], chance_levels[1],alternative='greater')
-y_max = max([np.mean(accuracies[1]),np.mean(chance_levels[1])]) + 0.05
-if res_stats_CRS07.pvalue < 0.001:
-    axs[0].annotate("***",xy = (1.35,y_max), ha='center')
-elif res_stats_CRS07.pvalue < 0.01:
-    axs[0].annotate("**",xy = (1.35,y_max), ha='center')
-elif res_stats_CRS07.pvalue < 0.05:
-    axs[0].annotate("*",xy = (1.35,y_max), ha='center')
-res_stats_CRS08 = stats.ttest_rel(accuracies[2], chance_levels[2],alternative='greater')
-y_max = max([np.mean(accuracies[2]),np.mean(chance_levels[2])]) + 0.05
-axs[0].plot([2.175,2.525],[y_max,y_max],c='k')
-if res_stats_CRS08.pvalue < 0.001:
-    axs[0].annotate("***",xy = (2.35,y_max), ha='center')
-elif res_stats_CRS08.pvalue < 0.01:
-    axs[0].annotate("**",xy = (2.35,y_max), ha='center')
-elif res_stats_CRS08.pvalue < 0.05:
-    axs[0].annotate("*",xy = (2.35,y_max), ha='center')
-else:
-    axs[0].annotate("n.s.",xy = (2.35,y_max), ha='center')
-
 
 axs[1].bar(x1,[np.mean(ang_error_not_detected[0]),np.mean(ang_error_not_detected[1]),np.mean(ang_error_not_detected[2])],
         yerr=[np.std(ang_error_not_detected[0])/np.sqrt(len(ang_error_not_detected[0])),
@@ -282,41 +256,32 @@ axs[1].bar(x2,[np.mean(ang_error_detected[0]),np.mean(ang_error_detected[1]),np.
               np.std(ang_error_detected[2])/np.sqrt(len(ang_error_detected[2]))], width = barWidth)
 axs[1].set_ylabel("Angular error [°]")
 axs[1].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
-# axs[1].grid()
 
-res_stats_CRS02 = stats.ttest_rel(ang_error_not_detected[0], ang_error_detected[0],alternative='less')
-y_max = max([np.mean(ang_error_not_detected[0]),np.mean(ang_error_detected[0])]) + 5
-axs[1].plot([0.175,0.525],[y_max,y_max],c='k')
-if res_stats_CRS02.pvalue < 0.001:
-    axs[1].annotate("***",xy = (0.35,y_max), ha='center')
-elif res_stats_CRS02.pvalue < 0.01:
-    axs[1].annotate("**",xy = (0.35,y_max), ha='center')
-elif res_stats_CRS02.pvalue < 0.05:
-    axs[1].annotate("*",xy = (0.35,y_max), ha='center')
-else:
-    axs[1].annotate("n.s.",xy = (0.35,y_max), ha='center')
-res_stats_CRS07 = stats.ttest_rel(ang_error_not_detected[1], ang_error_detected[1],alternative='less')
-y_max = max([np.mean(ang_error_not_detected[1]),np.mean(ang_error_detected[1])]) + 5
-axs[1].plot([1.175,1.525],[y_max,y_max],c='k')
-if res_stats_CRS07.pvalue < 0.001:
-    axs[1].annotate("***",xy = (1.35,y_max), ha='center')
-elif res_stats_CRS07.pvalue < 0.01:
-    axs[1].annotate("**",xy = (1.35,y_max), ha='center')
-elif res_stats_CRS07.pvalue < 0.05:
-    axs[1].annotate("*",xy = (1.35,y_max), ha='center')
-else:
-    axs[1].annotate("n.s.",xy = (0.35,y_max), ha='center')
-res_stats_CRS08 = stats.ttest_rel(ang_error_not_detected[2], ang_error_detected[2],alternative='less')
-y_max = max([np.mean(ang_error_not_detected[2]),np.mean(ang_error_detected[2])]) + 5
-axs[1].plot([2.175,2.525],[y_max,y_max],c='k')
-if res_stats_CRS08.pvalue < 0.001:
-    axs[1].annotate("***",xy = (2.35,y_max), ha='center')
-elif res_stats_CRS08.pvalue < 0.01:
-    axs[1].annotate("**",xy = (2.35,y_max), ha='center')
-elif res_stats_CRS08.pvalue < 0.05:
-    axs[1].annotate("*",xy = (2.35,y_max), ha='center')
-else:
-    axs[1].annotate("n.s.",xy = (2.35,y_max), ha='center')
+# Automatize stat results #####################################################
+            
+def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2, axis_1,alt):
+    if len(no_mod_values) == len(mod_values):
+        res_stats = stats.ttest_rel(no_mod_values, mod_values,alternative=alt)
+    else:
+        res_stats = stats.ttest_ind(no_mod_values, mod_values,alternative=alt)
+    y_max = max([np.mean(no_mod_values),np.mean(mod_values)])*1.1
+    if res_stats.pvalue < 0.001:
+        axs[axis_1].plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs[axis_1].annotate("***",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.01:
+        axs[axis_1].plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs[axis_1].annotate("**",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.05:
+        axs[axis_1].plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs[axis_1].annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+        
+stat_results(chance_levels[0], accuracies[0], 0.175,0.525, 0,'less')
+stat_results(chance_levels[1], accuracies[1], 1.175,1.525, 0,'less')
+stat_results(chance_levels[2], accuracies[2], 2.175,2.525, 0,'less')
+
+stat_results(ang_error_not_detected[0], ang_error_detected[0], 0.175,0.525, 1,'less')
+stat_results(ang_error_not_detected[1], ang_error_detected[1], 1.175,1.525, 1,'less')
+stat_results(ang_error_not_detected[2], ang_error_detected[2], 2.175,2.525, 1,'less')
 
 fig.tight_layout()
 plt.savefig('classification.png', dpi=200)
