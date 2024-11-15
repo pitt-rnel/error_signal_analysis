@@ -130,6 +130,11 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         types[idx_error] = -1
         types[idx_pre_error] = 1
         types[idx_correct] = 2
+        
+        # Removal of silent electrodes ################################################
+
+        idx_to_be_removed = np.where((frm>0).sum(axis=0)<0.05*frm.shape[0])     
+        frm = np.delete(frm,idx_to_be_removed,1)
                         
         # Batching ####################################################################
         
@@ -221,7 +226,9 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         # Classification results ######################################################
         
         accuracies[file_names_idx].append(sum_correct/sum_total)
-        chance_levels[file_names_idx].append(len(np.where(y == 2)[0])/len(y))
+        chance_level = max([(y == np.repeat(-1,len(y))).sum()/len(y),
+                            (y == np.repeat(2,len(y))).sum()/len(y)])
+        chance_levels[file_names_idx].append(chance_level)
         ang_error_detected[file_names_idx].append(np.mean(np.hstack(ang_error_detected_temp)))
         ang_error_not_detected[file_names_idx].append(np.mean(np.hstack(ang_error_not_detected_temp)))
         
