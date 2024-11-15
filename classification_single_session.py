@@ -21,7 +21,7 @@ import matplotlib.ticker as ticker
 # Parameters ##################################################################
 
 file_names = [
-     'CRS02_1883_3_data.mat',
+     'BCI03_229_3_data.mat',
  ]
 
 # Delay between data and behavior
@@ -36,7 +36,11 @@ alpha = 0.25
 # Data reading ################################################################
 
 file_name = file_names[0]
-dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+if "BCI03" in file_name:
+    dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
+else:
+    dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+
 mat = scipy.io.loadmat(dir_path.__str__())
 frm = mat["frm"]
 kin = mat["kin"]
