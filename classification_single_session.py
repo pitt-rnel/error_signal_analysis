@@ -21,7 +21,7 @@ import matplotlib.ticker as ticker
 # Parameters ##################################################################
 
 file_names = [
-     'BCI03_229_3_data.mat',
+     'CRS08_28L_11_data.mat',
  ]
 
 # Delay between data and behavior
@@ -162,7 +162,7 @@ y_test_global = []
 
 sum_total = 0
 sum_correct = 0
-kf = KFold(n_splits=K,shuffle=True)
+kf = KFold(n_splits=K,shuffle=True,random_state=10)
 for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
     X = []
 
@@ -196,10 +196,10 @@ for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
     
     gnb.fit(X_train, y_train)
     c = gnb.predict_proba(X[idx_test])
-    X_r = np.zeros(len(idx_test))
+    X_r = np.ones(len(idx_test))
     for i in range(len(idx_test)):
-        if c[i,1] > 0.02:
-            X_r[i] = 1    
+        if c[i,0] > 0.99:
+            X_r[i] = 0   
     
     y_test = y[idx_test]
     y_test[y_test==-1]=0
