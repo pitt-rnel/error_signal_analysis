@@ -80,10 +80,14 @@ fig,axs=plt.subplots()
 t = [i/50 for i in range(len(abs_distance))] 
 axs.plot(abs_distance,linewidth=2)
 
+number_failed_trials = 0
 for i in phase_change_idx:
     if phase[i] != 1:
         axs.axvline(x=i,c='k',linestyle='--')
         axs.text(i+1, 0.01, phase_name[phase[i+1]-1][0],rotation='vertical')
+    if phase_name[phase[i+1]-1][0] == 'FailSafe1':
+        number_failed_trials += 1
+print("Number of failed trials = " + str(number_failed_trials))
 
 idx_switch_green = [i for i in range(len(idx_correct)-1) if np.diff(idx_correct)[i] > 1]
 for i in range(len(idx_switch_green)-1):
