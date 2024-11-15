@@ -47,7 +47,7 @@ file_names_CRS02b_mod = [
 file_names_BCI03_no_mod = [
     'BCI03_229_3_data.mat',
   # 'BCI03_229_5_data.mat',
-    'BCI03_231_3_data.mat',
+    # 'BCI03_231_3_data.mat',
   # 'BCI03_231_5_data.mat',
     'BCI03_231_8_data.mat',
     'BCI03_231_10_data.mat',
@@ -65,7 +65,7 @@ file_names_BCI03_no_mod = [
 
 file_names_BCI03_mod = [
         'BCI03_229_4_data.mat',
-        'BCI03_231_4_data.mat',
+        # 'BCI03_231_4_data.mat',
         'BCI03_231_9_data.mat',
         'BCI03_231_11_data.mat',
         'BCI03_233_5_data.mat',
@@ -81,7 +81,7 @@ mod_success_number =    [22,17,29,27,25,17,17,17,32,12]
 
 file_names_CRS08_no_mod = [
     'CRS08_73H_3_data.mat',
-    'CRS08_73H_5_data.mat',
+    # 'CRS08_73H_5_data.mat',
     'CRS08_76H_4_data.mat',
     'CRS08_76H_6_data.mat',
     'CRS08_76H_8_data.mat',
@@ -96,7 +96,7 @@ file_names_CRS08_no_mod = [
 
 file_names_CRS08_mod = [
     'CRS08_73H_4_data.mat',
-    'CRS08_73H_6_data.mat',
+    # 'CRS08_73H_6_data.mat',
     'CRS08_76H_5_data.mat',
     'CRS08_76H_7_data.mat',
     'CRS08_76H_9_data.mat',
