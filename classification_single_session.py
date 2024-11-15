@@ -266,5 +266,8 @@ axs.hist(c_global[y_test_global==1],density = True,alpha=0.1)
 
 # Classification results ######################################################
 
+chance_level = max([(y == np.repeat(-1,len(y))).sum()/len(y),
+                    (y == np.repeat(2,len(y))).sum()/len(y)])
+
 print('Classification accuracy: ' + str(sum_correct/sum_total))
-print('Chance level: ' + str(len(np.where(y == 2)[0])/len(y)))    
+print('Chance level: ' + str(chance_level))    
