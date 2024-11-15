@@ -122,6 +122,12 @@ axs.xaxis.set_major_formatter(ticks_x)
 axs.grid()
 fig.tight_layout()
 
+# Removal of silent electrodes ################################################
+
+idx_to_be_removed = np.where((frm>0).sum(axis=0)<0.05*frm.shape[0])     
+frm = np.delete(frm,idx_to_be_removed,1)
+print(str(len(idx_to_be_removed[0]))+ " electrodes removed.")
+
 # Batching ####################################################################
 
 y = []
