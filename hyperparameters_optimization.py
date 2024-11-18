@@ -191,7 +191,7 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
         
 # Results #####################################################################
 
-fig, axs = plt.subplots(1, 4)
+fig, axs = plt.subplots(1, 4,figsize=(10,3))
 titles = ["C2","P2","P3","P4"]
 for i in range(4):
     axs[i].plot(thr_values,np.mean(accuracies[i],axis=1))
@@ -201,8 +201,10 @@ for i in range(4):
             alpha = 0.5)
     axs[i].axhline(y=1,linestyle="--",c='k')
     axs[i].title.set_text(titles[i])
+    axs[i].set_xlabel(r"$\nu$")
 axs[0].set_ylabel("Relative accuracy [-]")
 fig.tight_layout()
+plt.savefig("hyperparameters_optimization.png",dpi=200)
 
 
   
