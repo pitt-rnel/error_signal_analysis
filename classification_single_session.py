@@ -21,7 +21,7 @@ import matplotlib.ticker as ticker
 # Parameters ##################################################################
 
 file_names = [
-     'CRS08_28L_11_data.mat',
+     'BCI03_235_9_data.mat',
  ]
 
 # Delay between data and behavior
@@ -198,7 +198,7 @@ for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
     c = gnb.predict_proba(X[idx_test])
     X_r = np.ones(len(idx_test))
     for i in range(len(idx_test)):
-        if c[i,0] > 0.99:
+        if c[i,0] > 0.999:
             X_r[i] = 0   
     
     y_test = y[idx_test]
@@ -260,9 +260,14 @@ axs.xaxis.set_major_formatter(ticks_x)
 axs.grid()
 fig.tight_layout()
 
-fig,axs=plt.subplots()
-axs.hist(c_global[y_test_global==0],density = True,alpha=0.1)
-axs.hist(c_global[y_test_global==1],density = True,alpha=0.1)
+fig,axs=plt.subplots(2,1, sharey=True)
+axs[0].hist(c_global[y_test_global==1],density = True,label="Correct control epochs")
+axs[1].hist(c_global[y_test_global==0],density = True,color='tab:orange',label="Erroneous control epochs")
+axs[1].set_xlabel("Error probability [-]")
+axs[0].legend(loc='upper center')
+axs[1].legend(loc='upper center')
+fig.tight_layout()
+plt.savefig("histogram_prob_error_offline.png",dpi=200)
 
 # Classification results ######################################################
 
