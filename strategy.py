@@ -164,7 +164,7 @@ for idx_file_names, file_names in enumerate([file_names_CRS02b_mod,file_names_BC
     ax[1].set_ylabel("Error probability")
     ax[1].set_xlabel("Trial %")
     ax[2].hist(np.vstack(values_prob[idx_file_names]),density = True)
-    ax[2].set_ylabel("Error probability")
+    ax[2].set_xlabel("Error probability")
     title = ["CRS02","BCI03","CRS08"][idx_file_names]
     fig.suptitle(title)
     fig.tight_layout()
