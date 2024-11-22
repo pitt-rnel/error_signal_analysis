@@ -76,8 +76,8 @@ file_names_BCI03_mod = [
         'BCI03_235_10_data.mat',
   ]
 
-no_mod_success_number = [13,21,17,20,25,14,17,17,26,14]
-mod_success_number =    [22,17,29,27,25,17,17,17,32,12]
+no_mod_success_number = [13,17,20,25,14,17,17,26,14]
+mod_success_number =    [22,29,27,25,17,17,17,32,12]
 
 file_names_CRS08_no_mod = [
     'CRS08_73H_3_data.mat',
@@ -152,7 +152,7 @@ distance_mod = {}
 # Data reading ################################################################
 
 # for idx_part, part in enumerate([file_names_CRS02b]):
-for idx_part, part in enumerate([file_names_CRS02b,file_names_BCI03,file_names_CRS08]):
+for idx_part, part in enumerate([file_names_BCI03,file_names_CRS02b,file_names_CRS08]):
     
     percent_correct_no_mod[idx_part] = []
     acq_rate_no_mod[idx_part] = []
@@ -316,10 +316,55 @@ for idx_part, part in enumerate([file_names_CRS02b,file_names_BCI03,file_names_C
             
             distance = np.sqrt(kin[:,0]**2+kin[:,1]**2)
             if mod == 0:                
-                distance_no_mod[idx_part].append(np.max(distance))
+                distance_no_mod[idx_part].append(np.mean(distance))
             elif mod == 1:                
-                distance_mod[idx_part].append(np.max(distance))
-                
+                distance_mod[idx_part].append(np.mean(distance))
+                                
+# Automatize stat results #####################################################
+            
+def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2,alt):
+    if len(no_mod_values) == len(mod_values):
+        res_stats = stats.ttest_rel(no_mod_values, mod_values,alternative=alt)
+    else:
+        res_stats = stats.ttest_ind(no_mod_values, mod_values,alternative=alt)
+    y_max = max([np.mean(no_mod_values),np.mean(mod_values)])*1.1
+    if res_stats.pvalue < 0.001:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("***",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.01:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("**",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.05:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+        
+# Plot results ################################################################
+
+fig,axs=plt.subplots(figsize=(5.8,4.8))
+ticks = ['C2', 'P2', 'P4']
+barWidth = 0.35
+x0 = np.arange(len(ticks)) 
+x1 = [x + 0.5*barWidth for x in x0] 
+x2 = [x + 1.5*barWidth for x in x0] 
+axs.bar(x1,[np.mean(distance_no_mod[0]),np.mean(distance_no_mod[1]),np.mean(distance_no_mod[2])],
+        yerr=[np.std(distance_no_mod[0])/np.sqrt(len(distance_no_mod[0])),
+              np.std(distance_no_mod[1])/np.sqrt(len(distance_no_mod[1])),
+              np.std(distance_no_mod[2])/np.sqrt(len(distance_no_mod[2]))], width = barWidth, label = "Modulation OFF")
+axs.bar(x2,[np.mean(distance_mod[0]),np.mean(distance_mod[1]),np.mean(distance_mod[2])],
+        yerr=[np.std(distance_mod[0])/np.sqrt(len(distance_mod[0])),
+              np.std(distance_mod[1])/np.sqrt(len(distance_mod[1])),
+              np.std(distance_mod[2])/np.sqrt(len(distance_mod[2]))], width = barWidth, label = "Modulation ON")
+plt.ylabel('Mean distance to center [-]')
+axs.set_xticks([r + barWidth for r in range(len(ticks))],ticks)
+
+stat_results(distance_no_mod[0], distance_mod[0], 0.175,0.525,'greater')
+stat_results(distance_no_mod[1], distance_mod[1], 1.35-0.35*0.5,1.35+0.35*0.5,'greater')
+stat_results(distance_no_mod[2], distance_mod[2], 2.35-0.35*0.5,2.35+0.35*0.5,'greater')
+
+fig.tight_layout()
+
+plt.savefig('distance_to_center.png', dpi=200)
+
 # Automatize stat results #####################################################
             
 def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2, axis_1,axis_2,alt):
@@ -337,12 +382,14 @@ def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2, axis_1,axis_2,alt)
     elif res_stats.pvalue < 0.05:
         axs[axis_1,axis_2].plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
         axs[axis_1,axis_2].annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+        
+# Plot results ################################################################
                     
 # Plot results ################################################################
 matplotlib.rcParams.update({'font.size': 12})
 
 fig, axs = plt.subplots(2, 2,figsize=(6, 6))
-ticks = ['P2','C3', 'P4']
+ticks = ['C2', 'P2', 'P4']
 barWidth = 0.35
 x0 = np.arange(len(ticks)) 
 x1 = [x + 0.5*barWidth for x in x0] 
@@ -421,7 +468,7 @@ plt.savefig('experiment_performance.png', dpi=200)
 # Plot results ################################################################
 
 fig, axs = plt.subplots(2, 2,figsize=(6, 6))
-ticks = ['P2',"C3", 'P4']
+ticks = ['C2', 'P2', 'P4']
 barWidth = 0.35
 x0 = np.arange(len(ticks)) 
 x1 = [x + 0.5*barWidth for x in x0] 
