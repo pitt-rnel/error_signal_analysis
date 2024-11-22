@@ -64,12 +64,16 @@ number_active_electrodes = {}
 number_active_electrodes1 = {}
 number_active_electrodes2 = {}
 number_total_electrodes = {}
+mean_FR1 = {}
+mean_FR2 = {}
 
 for file_names_idx, file_names in enumerate([file_names_BCI03,file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
     number_active_electrodes[file_names_idx] = []
     number_total_electrodes[file_names_idx] = []
     number_active_electrodes1[file_names_idx] = []
     number_active_electrodes2[file_names_idx] = []
+    mean_FR1[file_names_idx] = []
+    mean_FR2[file_names_idx] = []
     
     for file_name_idx, file_name in enumerate(tqdm(file_names)):
     
@@ -84,14 +88,17 @@ for file_names_idx, file_names in enumerate([file_names_BCI03,file_names_CRS02b,
         
         # Removes electrodes for which the firing rate is above the mean
         # (on both arrays) less than 5% of the time
-        # idx_to_be_removed = np.where((frm>np.mean(frm)).sum(axis=0)<0.05*frm.shape[0])
+        idx_to_be_removed = np.where((frm>np.mean(frm)).sum(axis=0)<0.05*frm.shape[0])
         
         # Removes electrodes with a mean firing rate below a certain threshold
-        idx_to_be_removed = np.where(np.mean(frm,axis=0) < 1.5/50) 
+        # idx_to_be_removed = np.where(np.mean(frm,axis=0) < 1.5/50) 
         
         number_active_electrodes[file_names_idx].append(frm.shape[1] - len(idx_to_be_removed[0]))
         number_active_electrodes1[file_names_idx].append(frm.shape[1]/2 -  (idx_to_be_removed[0] < frm.shape[1]/2).sum())
         number_active_electrodes2[file_names_idx].append(frm.shape[1]/2 -  (idx_to_be_removed[0] > frm.shape[1]/2).sum())
+        
+        mean_FR1[file_names_idx].append(50*np.mean(frm[:,:int(frm.shape[1]/2)]))
+        mean_FR2[file_names_idx].append(50*np.mean(frm[:,int(frm.shape[1]/2):]))
         
 # Results #####################################################################
 
@@ -154,7 +161,7 @@ axs.bar(x1,[np.mean(number_active_electrodes1[0]),
               np.std(number_active_electrodes1[1])/np.sqrt(len(number_active_electrodes1[1])),
               np.std(number_active_electrodes1[2])/np.sqrt(len(number_active_electrodes1[2])),
               np.std(number_active_electrodes1[3])/np.sqrt(len(number_active_electrodes1[3]))],
-        label = "Array 1", width = barWidth)
+        label = "Medial array", width = barWidth)
 
 axs.bar(x2,[np.mean(number_active_electrodes2[0]),
            np.mean(number_active_electrodes2[1]),
@@ -164,7 +171,7 @@ axs.bar(x2,[np.mean(number_active_electrodes2[0]),
               np.std(number_active_electrodes2[1])/np.sqrt(len(number_active_electrodes2[1])),
               np.std(number_active_electrodes2[2])/np.sqrt(len(number_active_electrodes2[2])),
               np.std(number_active_electrodes2[3])/np.sqrt(len(number_active_electrodes2[3]))],
-        label = "Array 2", width = barWidth)
+        label = "Lateral array", width = barWidth)
     
 axs.set_ylabel("Number of active electrodes [-]")
 axs.set_xticks([r + barWidth for r in range(len(ticks))],ticks)
@@ -178,3 +185,44 @@ axs.legend()
 
 fig.tight_layout()
 plt.savefig('number_active_electrodes2.png', dpi=200)
+
+###############################################################################
+
+fig, axs = plt.subplots()
+barWidth = 0.35
+x0 = np.arange(len(ticks)) 
+x1 = [x + 0.5*barWidth for x in x0] 
+x2 = [x + 1.5*barWidth for x in x0]
+
+axs.bar(x1,[np.mean(mean_FR1[0]),
+           np.mean(mean_FR1[1]),
+           np.mean(mean_FR1[2]),
+           np.mean(mean_FR1[3])],
+        yerr=[np.std(mean_FR1[0])/np.sqrt(len(mean_FR1[0])),
+              np.std(mean_FR1[1])/np.sqrt(len(mean_FR1[1])),
+              np.std(mean_FR1[2])/np.sqrt(len(mean_FR1[2])),
+              np.std(mean_FR1[3])/np.sqrt(len(mean_FR1[3]))],
+        label = "Medial array", width = barWidth)
+
+axs.bar(x2,[np.mean(mean_FR2[0]),
+           np.mean(mean_FR2[1]),
+           np.mean(mean_FR2[2]),
+           np.mean(mean_FR2[3])],
+        yerr=[np.std(mean_FR2[0])/np.sqrt(len(mean_FR2[0])),
+              np.std(mean_FR2[1])/np.sqrt(len(mean_FR2[1])),
+              np.std(mean_FR2[2])/np.sqrt(len(mean_FR2[2])),
+              np.std(mean_FR2[3])/np.sqrt(len(mean_FR2[3]))],
+        label = "Lateral array", width = barWidth)
+    
+axs.set_ylabel("Average firing rates [-]")
+axs.set_xticks([r + barWidth for r in range(len(ticks))],ticks)
+
+stat_results(mean_FR1[0], mean_FR2[0], 0.175,0.525, 25)
+stat_results(mean_FR1[1], mean_FR2[1], 1.175,1.525, 80)
+stat_results(mean_FR1[2], mean_FR2[2], 2.175,2.525, 80)
+stat_results(mean_FR1[3], mean_FR2[3], 3.175,3.525, 30)
+
+axs.legend()
+
+fig.tight_layout()
+plt.savefig('mean_firing_rates.png', dpi=200)
