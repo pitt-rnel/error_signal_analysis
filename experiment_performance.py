@@ -361,6 +361,7 @@ stat_results(distance_no_mod[0], distance_mod[0], 0.175,0.525,'greater')
 stat_results(distance_no_mod[1], distance_mod[1], 1.35-0.35*0.5,1.35+0.35*0.5,'greater')
 stat_results(distance_no_mod[2], distance_mod[2], 2.35-0.35*0.5,2.35+0.35*0.5,'greater')
 
+axs.legend()
 fig.tight_layout()
 
 plt.savefig('distance_to_center.png', dpi=200)
