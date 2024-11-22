@@ -16,74 +16,54 @@ from scipy import stats
 CRS02_no_mod = [3.75,2   ,2   ,1,1.5,3,4.5,1]
 CRS02_mod =    [1.25,1.25,1.25,1,1.5,2,2.5,1]
 
-BCI03_mod =    [7  ,5,6.5,6,7.5,8,8,4  ,6]
-BCI03_no_mod = [8.5,7,8  ,6,8  ,8,8,6.5,7.5]
+BCI03_mod =    [5,6.5,6,7.5,8,8,4  ,6]
+BCI03_no_mod = [7,8  ,6,8  ,8,8,6.5,7.5]
 
 CRS08_no_mod = [4,3,4,4,2.25,7,7,5,7,4,6,4]
 CRS08_mod =    [3,3,3,3,2   ,7,5,6,4,5,5,5]
 
-# Statistical analysis ########################################################
-
-res_stats_CRS02 = stats.ttest_rel(CRS02_no_mod, CRS02_mod, alternative='greater')
-res_stats_BCI03 = stats.ttest_rel(BCI03_no_mod, BCI03_mod, alternative='greater')
-res_stats_CRS08 = stats.ttest_rel(CRS08_no_mod, CRS08_mod, alternative='greater')
-
 # Plot ########################################################################
 
 fig,axs=plt.subplots(figsize=(5.8,4.8))
-ticks = ['P2', 'C3', 'P4']
-
-no_mod_plot = plt.violinplot([CRS02_no_mod,BCI03_no_mod,CRS08_no_mod],
-                                positions=np.array(np.arange(3))-0.15, 
-                                widths=0.25)
-mod_plot = plt.violinplot([CRS02_mod,BCI03_mod,CRS08_mod],
-                                positions=np.array(np.arange(3))+0.15, 
-                                widths=0.25)
-def define_box_properties(plot_name, color_code, label):
-    for k, v in plot_name.items():
-        plt.setp(plot_name.get(k), color=color_code)         
-    # use plot function to draw a small line to name the legend.
-    plt.plot([], c=color_code, label=label)
-    plt.legend() 
-define_box_properties(no_mod_plot, 'tab:blue', 'w/o correction')
-define_box_properties(mod_plot, 'tab:orange', 'With correction')
-plt.xticks(np.arange(0, len(ticks)), ticks)
-plt.ylabel('Reported difficulty [-]')
+ticks = ['C2', 'P2', 'P4']
+barWidth = 0.35
+x0 = np.arange(len(ticks)) 
+x1 = [x + 0.5*barWidth for x in x0] 
+x2 = [x + 1.5*barWidth for x in x0] 
+axs.bar(x1,[np.mean(BCI03_no_mod),np.mean(CRS02_no_mod),np.mean(CRS08_no_mod)],
+        yerr=[np.std(BCI03_no_mod)/np.sqrt(len(BCI03_no_mod)),
+              np.std(CRS02_no_mod)/np.sqrt(len(CRS02_no_mod)),
+              np.std(CRS08_no_mod)/np.sqrt(len(CRS08_no_mod))], width = barWidth, label = "Modulation OFF")
+axs.bar(x2,[np.mean(BCI03_mod),np.mean(CRS02_mod),np.mean(CRS08_mod)],
+        yerr=[np.std(BCI03_mod)/np.sqrt(len(BCI03_mod)),
+              np.std(CRS02_mod)/np.sqrt(len(CRS02_mod)),
+              np.std(CRS08_mod)/np.sqrt(len(CRS08_mod))], width = barWidth, label = "Modulation ON")
 plt.grid()
+plt.ylabel('Reported difficulty [-]')
+axs.set_xticks([r + barWidth for r in range(len(ticks))],ticks)
 
-# Add signficance results #####################################################
+# Automatize stat results #####################################################
+            
+def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2,alt):
+    if len(no_mod_values) == len(mod_values):
+        res_stats = stats.ttest_rel(no_mod_values, mod_values,alternative=alt)
+    else:
+        res_stats = stats.ttest_ind(no_mod_values, mod_values,alternative=alt)
+    y_max = max([np.mean(no_mod_values),np.mean(mod_values)])*1.1
+    if res_stats.pvalue < 0.001:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("***",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.01:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("**",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.05:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+        
+stat_results(BCI03_no_mod, BCI03_mod, 0.175,0.525,'greater')
+stat_results(CRS02_no_mod, CRS02_mod, 1.35-0.35*0.5,1.35+0.35*0.5,'greater')
+stat_results(CRS08_no_mod, CRS08_mod, 2.35-0.35*0.5,2.35+0.35*0.5,'greater')
 
-y_max = max([max(CRS02_no_mod),max(CRS02_mod)]) + 0.1
-axs.plot([-0.15,0.15],[y_max,y_max],c='k')
-if res_stats_CRS02.pvalue < 0.001:
-    axs.annotate("***",xy = (0,y_max), ha='center')
-elif res_stats_CRS02.pvalue < 0.01:
-    axs.annotate("**",xy = (0,y_max), ha='center')
-elif res_stats_CRS02.pvalue < 0.05:
-    axs.annotate("*",xy = (0,y_max), ha='center')
-else:
-    axs.annotate("n.s.",xy = (0,y_max), ha='center')
-    
-y_max = max([max(BCI03_no_mod),max(BCI03_mod)]) + 0.1
-axs.plot([-0.15+1,0.15+1],[y_max,y_max],c='k')
-if res_stats_BCI03.pvalue < 0.001:
-    axs.annotate("***",xy = (1,y_max), ha='center')
-elif res_stats_BCI03.pvalue < 0.01:
-    axs.annotate("**",xy = (1,y_max), ha='center')
-elif res_stats_BCI03.pvalue < 0.05:
-    axs.annotate("*",xy = (1,y_max), ha='center')
-else:
-    axs.annotate("n.s.",xy = (1,y_max), ha='center')
-    
-# y_max = max([max(CRS08_no_mod),max(CRS08_mod)]) + 0.1
-# axs.plot([-0.15+1,0.15+1],[y_max,y_max],c='k')
-# if res_stats_CRS08.pvalue < 0.001:
-#     axs.annotate("***",xy = (1,y_max), ha='center')
-# elif res_stats_CRS08.pvalue < 0.01:
-#     axs.annotate("**",xy = (1,y_max), ha='center')
-# elif res_stats_CRS08.pvalue < 0.05:
-#     axs.annotate("*",xy = (1,y_max), ha='center')
-# else:
-#     axs.annotate("n.s.",xy = (1,y_max), ha='center')
+axs.legend()
     
 plt.savefig('difficulty_report.png', dpi=200)
