@@ -152,6 +152,7 @@ for idx_file_names, file_names in enumerate([file_names_CRS02b_mod,file_names_BC
     matrix = np.zeros((len(res),1000))
     for i in range(len(res)):
         matrix[i,:] = res[i]
+        
     fig, ax = plt.subplots(1,3,figsize=(10,3))
     im = ax[0].imshow(matrix)
     ax[0].set_ylabel("Trials")
@@ -170,7 +171,25 @@ for idx_file_names, file_names in enumerate([file_names_CRS02b_mod,file_names_BC
     fig.tight_layout()
 
     plt.savefig(title+".png",dpi=200)
+    
+# Results (alternative display) ###############################################
 
+    fig, ax = plt.subplots(2,1,figsize=(3,6))
+    im = ax[0].imshow(matrix, aspect='auto')
+    ax[0].set_ylabel("Trials")
+    ax[0].set_xticks([0,999], labels=["Begin","End"])
+    ax[1].plot(np.arange(0,100,0.1),np.mean(matrix,axis=0))
+    ax[1].fill_between(np.arange(0,100,0.1),
+            np.mean(matrix,axis=0) + np.std(matrix,axis=0)/np.sqrt(matrix.shape[0]),
+            np.mean(matrix,axis=0) - np.std(matrix,axis=0)/np.sqrt(matrix.shape[0]),
+            alpha = 0.5)
+    ax[1].set_ylabel("Error probability")
+    ax[1].set_xlabel("Trial %")
+    title = ["CRS02","BCI03","CRS08"][idx_file_names]
+    fig.suptitle(title)
+    fig.tight_layout()
+
+    plt.savefig(title+"_2.png",dpi=200)
 
 
 
