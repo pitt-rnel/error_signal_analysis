@@ -52,6 +52,8 @@ for file_name_idx,file_name in enumerate(file_names):
         distance_mod = np.sqrt(kin[:,0]**2+kin[:,1]**2)
    
 axs.scatter(np.array([0,2,1.4,0,-1.4,-2,-1.4,0,1.4])*0.1,np.array([0,0,1.4,2,1.4,0,-1.4,-2,-1.4])*0.1,c="k")
+circle2 = plt.Circle((0, 0), 0.2, color='r', fill=False, linewidth=2, linestyle='--')
+axs.add_patch(circle2)
 plt.xticks([], [])
 plt.yticks([], [])
 plt.title("Participant C2")
