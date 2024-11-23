@@ -185,7 +185,7 @@ for idx_file_names, file_names in enumerate([file_names_CRS02b_mod,file_names_BC
             alpha = 0.5)
     ax[1].set_ylabel("Error probability")
     ax[1].set_xlabel("Trial %")
-    title = ["CRS02","BCI03","CRS08"][idx_file_names]
+    title = ["P2","C2","P4"][idx_file_names]
     fig.suptitle(title)
     fig.tight_layout()
 
