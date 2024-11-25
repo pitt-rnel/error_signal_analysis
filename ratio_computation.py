@@ -11,11 +11,12 @@ import numpy as np
 import pathlib
 import os
 import scipy.io
+from tqdm import tqdm
 # %matplotlib qt
 
 # Parameters ##################################################################
 
-file_names = [
+file_names_CRS02b = [
      'CRS02_1809_5_data.mat',
      'CRS02_1811_3_data.mat',
      'CRS02_1816_5_data.mat',
@@ -116,6 +117,9 @@ file_names = [
 'CRS02_2017_15_data.mat',
  'CRS02_2017_17_data.mat',
 'CRS02_2017_18_data.mat',
+]
+
+file_names_CRS07 = [
    'CRS07_147L_3_data.mat',
    'CRS07_72H_5_data.mat',
    'CRS07_150L_3_data.mat',
@@ -150,6 +154,9 @@ file_names = [
    'CRS07_162H_11_data.mat',
    'CRS07_162H_12_data.mat',
    'CRS07_162H_13_data.mat',
+   ]
+
+file_names_CRS08 = [
    'CRS08_8L_4_data.mat',
    'CRS08_6H_3_data.mat',
    'CRS08_8H_3_data.mat',
@@ -220,37 +227,79 @@ file_names = [
    'CRS08_59H_13_data.mat',
  ]
 
-for file_name in file_names:
+file_names_BCI03 = [
+    'BCI03_229_3_data.mat',
+   'BCI03_229_5_data.mat',
+    'BCI03_231_3_data.mat',
+   'BCI03_231_5_data.mat',
+    'BCI03_231_8_data.mat',
+    'BCI03_231_10_data.mat',
+   'BCI03_231_12_data.mat',
+   'BCI03_233_3_data.mat',
+    'BCI03_233_4_data.mat',
+    'BCI03_233_6_data.mat',
+    'BCI03_233_13_data.mat',
+    'BCI03_233_15_data.mat',
+   'BCI03_233_17_data.mat',
+   'BCI03_235_6_data.mat',
+    'BCI03_235_7_data.mat',
+    'BCI03_235_9_data.mat',
+ ]
+
+d = 10
+
+# Initialization ##############################################################
+
+ratios = {}
+
+# Data reading ################################################################
+
+for idx_file_names, file_names in enumerate([file_names_BCI03,file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
     
-    # Data reading ################################################################
+    ratios[idx_file_names] = []
     
-    dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
-    mat = scipy.io.loadmat(dir_path.__str__())
-    kin = mat["kin"]
-    targ_pos = mat["targ_pos"]
-    phase = mat["phase"][0]
-    phase_name = mat["phase_name"][0]
-    
-    # Distance computation ########################################################
+    for file_name_idx,file_name in enumerate(tqdm(file_names)):
         
-    distance = np.zeros((kin.shape[0],2))
-    for i in range(kin.shape[0]):
-        distance[i,:] = np.array([kin[i,0] - targ_pos[i,1],kin[i,1] - targ_pos[i,0]])
-    abs_distance = np.sqrt(distance[:,0]**2 + distance[:,1]**2)
-    
-    # Epochs definition ###########################################################
-    
-    idx_error   = np.where(np.logical_and(np.diff(abs_distance)>0,np.diff(abs_distance)<0.1))[0]
-    idx_error = [i for i in idx_error if phase_name[phase[i]-1][0]=='Reach']
-    
-    idx_correct = np.where(np.diff(abs_distance)<0)[0]
-    idx_correct = [i for i in idx_correct if phase_name[phase[i]-1][0]=='Reach']
-    
-    types = np.zeros(len(abs_distance))
-    for i in range(len(abs_distance)):
-        if i in idx_error:            
-            types[i] = -1
-        elif i in idx_correct:            
-            types[i] = 2
+        if "BCI03" in  file_name:
+            dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
+            mat = scipy.io.loadmat(dir_path.__str__())
+            kin = mat["kin"]
+            targ_pos = mat["targ_pos"]
+            phase = mat["phase"][0]
+            phase_name = mat["phase_name"][0]
+        else:
+
+            dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+            mat = scipy.io.loadmat(dir_path.__str__())
+            kin = mat["kin"]
+            targ_pos = mat["targ_pos"]
+            phase = mat["phase"][0]
+            phase_name = mat["phase_name"][0]
             
-    print(len(np.where(types == -1)[0])/len(np.where(types == 2)[0]))
+        # Distance computation ################################################
+            
+        distance = np.zeros((kin.shape[0],2))
+        for i in range(kin.shape[0]):
+            distance[i,:] = np.array([kin[i,0] - targ_pos[i,1],kin[i,1] - targ_pos[i,0]])
+        abs_distance = np.sqrt(distance[:,0]**2 + distance[:,1]**2)
+    
+        # Epochs definition ###################################################
+
+        idx_error   = np.where(np.logical_and(np.diff(abs_distance)>0,np.diff(abs_distance)<0.1))[0]
+        idx_error = [i for i in idx_error if phase_name[phase[i]-1][0]=='Reach']
+
+        idx_correct = np.where(np.diff(abs_distance)<0)[0]
+        idx_correct = [i for i in idx_correct if phase_name[phase[i]-1][0]=='Reach']
+
+        idx_pre_error = [i for i in idx_correct if bool(set(idx_error) & set(range(i,i+d+1)))]
+        idx_correct = [i for i in idx_correct if i not in idx_pre_error]
+                
+        types = np.zeros(len(abs_distance))
+        types[idx_error] = -1
+        types[idx_pre_error] = 1
+        types[idx_correct] = 2
+        
+        # Results #############################################################
+        
+        ratios[idx_file_names].append(len(np.where(types == -1)[0])/len(np.where(types == 2)[0]))
+            
