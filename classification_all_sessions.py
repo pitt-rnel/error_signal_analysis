@@ -24,34 +24,29 @@ import matplotlib
 
 file_names_CRS02b = [
       'CRS02_1849_5_data.mat', 
-      #   'CRS02_1849_13_data.mat',####### XXX
-      # 'CRS02_1858_9_data.mat',#######
-      # 'CRS02_1865_3_data.mat',#######
-      # 'CRS02_1877_5_data.mat',#######
+         'CRS02_1849_13_data.mat',####### XXX
+       'CRS02_1858_9_data.mat',#######
+       'CRS02_1865_3_data.mat',#######
+       'CRS02_1877_5_data.mat',#######
         'CRS02_1883_3_data.mat',
-        # 'CRS02_1883_6_data.mat',####### XXX
+        'CRS02_1883_6_data.mat',####### XXX
         'CRS02_1906_5_data.mat',
-    #   'CRS02_1935_7_data.mat',####### XXX
-    # 'CRS02_1959_5_data.mat',####### XXX
-    # 'CRS02_1961_7_data.mat',####### EEG
-    # 'CRS02_2007_10_data.mat',#######
+      'CRS02_1935_7_data.mat',####### XXX
+    'CRS02_1959_5_data.mat',####### XXX
+    'CRS02_1961_7_data.mat',####### EEG
+    'CRS02_2007_10_data.mat',#######
     'CRS02_2028_3_data.mat',
     'CRS02_2030_8_data.mat',
-    # 'CRS02_2041_5_data.mat',####### XXX
+    'CRS02_2041_5_data.mat',####### XXX
     'CRS02_2043_15_data.mat',
     'CRS02_2051_21_data.mat',
-
  ]
 
 file_names_CRS07 = [
-    # 'CRS07_147L_3_data.mat',    #######
     'CRS07_102H_4_data.mat',#######
    'CRS07_157L_3_data.mat',
-    # 'CRS07_118H_4_data.mat',#######
-    # 'CRS07_147H_3_data.mat',#######
    'CRS07_176H_3_data.mat',
     'CRS07_179H_3_data.mat',
-
  ]
 
 file_names_CRS08 = [
@@ -64,6 +59,25 @@ file_names_CRS08 = [
    'CRS08_53H_9_data.mat',
  ]
 
+file_names_BCI03 = [
+    'BCI03_229_3_data.mat',
+   'BCI03_229_5_data.mat',
+    'BCI03_231_3_data.mat',
+   'BCI03_231_5_data.mat',
+    'BCI03_231_8_data.mat',
+    'BCI03_231_10_data.mat',
+   'BCI03_231_12_data.mat',
+   'BCI03_233_3_data.mat',
+    'BCI03_233_4_data.mat',
+    'BCI03_233_6_data.mat',
+    'BCI03_233_13_data.mat',
+    'BCI03_233_15_data.mat',
+   'BCI03_233_17_data.mat',
+   'BCI03_235_6_data.mat',
+    'BCI03_235_7_data.mat',
+    'BCI03_235_9_data.mat',
+ ]
+
 # Delay between data and behavior
 d = 10
 # Length of windows to be analyzed
@@ -72,6 +86,7 @@ D = 10
 K = 8
 # Plotting parameter
 alpha = 0.5
+nu = 0.02
 
 # Data reading ################################################################
 
@@ -80,8 +95,7 @@ chance_levels = {}
 ang_error_detected = {}
 ang_error_not_detected = {}
 
-for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
-# for file_names_idx,file_names in enumerate([file_names_CRS07]):
+for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
 
     accuracies[file_names_idx] = []
     chance_levels[file_names_idx] = []
@@ -90,7 +104,10 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
 
     for file_name_idx, file_name in enumerate(tqdm(file_names)):
     
-        dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+        if "BCI03" in file_name:
+            dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
+        else:
+            dir_path = pathlib.Path(os.getcwd(),"data",file_name)
         mat = scipy.io.loadmat(dir_path.__str__())
         frm = mat["frm"]
         kin = mat["kin"]
@@ -166,7 +183,7 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         sum_correct = 0
         ang_error_detected_temp = []
         ang_error_not_detected_temp = []
-        kf = KFold(n_splits=K,shuffle=True)
+        kf = KFold(n_splits=K,shuffle=True,random_state=2)
         
         for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
             X = []
@@ -211,7 +228,7 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
             c = gnb.predict_proba(X[idx_test])
             X_r = np.zeros(len(idx_test))
             for i in range(len(idx_test)):
-                if c[i,1] > 0.02:
+                if c[i,1] > nu:
                     X_r[i] = 1
                             
             y_test = y[idx_test]
@@ -236,31 +253,35 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
 
 matplotlib.rcParams.update({'font.size': 13})
 fig, axs = plt.subplots(1, 2)
-ticks = ['P2', 'P3', 'P4']
+ticks = ['C2','P2', 'P3', 'P4']
 barWidth = 0.35
 x0 = np.arange(len(ticks)) 
 x1 = [x + 0.5*barWidth for x in x0] 
 x2 = [x + 1.5*barWidth for x in x0] 
 
-axs[0].bar(x1,[np.mean(chance_levels[0]),np.mean(chance_levels[1]),np.mean(chance_levels[2])],
+axs[0].bar(x1,[np.mean(chance_levels[0]),np.mean(chance_levels[1]),np.mean(chance_levels[2]),np.mean(chance_levels[3])],
         yerr=[np.std(chance_levels[0])/np.sqrt(len(chance_levels[0])),
               np.std(chance_levels[1])/np.sqrt(len(chance_levels[1])),
-              np.std(chance_levels[2])/np.sqrt(len(chance_levels[2]))], width = barWidth)
-axs[0].bar(x2,[np.mean(accuracies[0]),np.mean(accuracies[1]),np.mean(accuracies[2])],
+              np.std(chance_levels[2])/np.sqrt(len(chance_levels[2])),
+              np.std(chance_levels[3])/np.sqrt(len(chance_levels[3]))], width = barWidth)
+axs[0].bar(x2,[np.mean(accuracies[0]),np.mean(accuracies[1]),np.mean(accuracies[2]),np.mean(accuracies[3])],
         yerr=[np.std(accuracies[0])/np.sqrt(len(accuracies[0])),
               np.std(accuracies[1])/np.sqrt(len(accuracies[1])),
-              np.std(accuracies[2])/np.sqrt(len(accuracies[2]))], width = barWidth)
+              np.std(accuracies[2])/np.sqrt(len(accuracies[2])),
+              np.std(accuracies[3])/np.sqrt(len(accuracies[3]))], width = barWidth)
 axs[0].set_ylabel("Classification accuracy [-]")
 axs[0].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
 
-axs[1].bar(x1,[np.mean(ang_error_not_detected[0]),np.mean(ang_error_not_detected[1]),np.mean(ang_error_not_detected[2])],
+axs[1].bar(x1,[np.mean(ang_error_not_detected[0]),np.mean(ang_error_not_detected[1]),np.mean(ang_error_not_detected[2]),np.mean(ang_error_not_detected[3])],
         yerr=[np.std(ang_error_not_detected[0])/np.sqrt(len(ang_error_not_detected[0])),
               np.std(ang_error_not_detected[1])/np.sqrt(len(ang_error_not_detected[1])),
-              np.std(ang_error_not_detected[2])/np.sqrt(len(ang_error_not_detected[2]))], width = barWidth)
-axs[1].bar(x2,[np.mean(ang_error_detected[0]),np.mean(ang_error_detected[1]),np.mean(ang_error_detected[2])],
+              np.std(ang_error_not_detected[2])/np.sqrt(len(ang_error_not_detected[2])),
+              np.std(ang_error_not_detected[3])/np.sqrt(len(ang_error_not_detected[3]))], width = barWidth)
+axs[1].bar(x2,[np.mean(ang_error_detected[0]),np.mean(ang_error_detected[1]),np.mean(ang_error_detected[2]),np.mean(ang_error_detected[3])],
         yerr=[np.std(ang_error_detected[0])/np.sqrt(len(ang_error_detected[0])),
               np.std(ang_error_detected[1])/np.sqrt(len(ang_error_detected[1])),
-              np.std(ang_error_detected[2])/np.sqrt(len(ang_error_detected[2]))], width = barWidth)
+              np.std(ang_error_detected[2])/np.sqrt(len(ang_error_detected[2])),
+              np.std(ang_error_detected[3])/np.sqrt(len(ang_error_detected[3]))], width = barWidth)
 axs[1].set_ylabel("Angular error [°]")
 axs[1].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
 
@@ -285,10 +306,12 @@ def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2, axis_1,alt):
 stat_results(chance_levels[0], accuracies[0], 0.175,0.525, 0,'less')
 stat_results(chance_levels[1], accuracies[1], 1.175,1.525, 0,'less')
 stat_results(chance_levels[2], accuracies[2], 2.175,2.525, 0,'less')
+stat_results(chance_levels[3], accuracies[3], 3.175,3.525, 0,'less')
 
 stat_results(ang_error_not_detected[0], ang_error_detected[0], 0.175,0.525, 1,'less')
 stat_results(ang_error_not_detected[1], ang_error_detected[1], 1.175,1.525, 1,'less')
 stat_results(ang_error_not_detected[2], ang_error_detected[2], 2.175,2.525, 1,'less')
+stat_results(ang_error_not_detected[3], ang_error_detected[3], 3.175,3.525, 1,'less')
 
 fig.tight_layout()
 plt.savefig('classification.png', dpi=200)
