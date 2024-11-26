@@ -295,8 +295,9 @@ t = [i/50 for i in range(len(abs_distance))]
 
 for i in phase_change_idx:
     if phase[i] != 1:
-        axs.axvline(x=i,c='k',linestyle='--')
-        axs.text(i+1, 0.01, phase_name[phase[i+1]-1][0],rotation='vertical')
+        if (phase_name[phase[i+1]-1][0]=="Presentation" or phase_name[phase[i+1]-1][0]=="Reach"):
+            axs.axvline(x=i,c='k',linestyle='--')
+            axs.text(i+1, 0.01, phase_name[phase[i+1]-1][0],rotation='vertical')
 
 idx_switch_green = [i for i in range(len(idx_correct)-1) if np.diff(idx_correct)[i] > 1]
 for i in range(len(idx_switch_green)-1):
@@ -335,6 +336,7 @@ axs.grid()
 fig.tight_layout()
 axs.set_xlim([tmin, tmax])
 axs.set_ylim([-0.01, 0.4])
+plt.savefig('visualization1.png',dpi=300)
 
 # Visualization plot 2 ########################################################
 
