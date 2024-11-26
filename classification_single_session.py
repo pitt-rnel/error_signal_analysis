@@ -269,7 +269,9 @@ axs.xaxis.set_major_formatter(ticks_x)
 axs.grid()
 fig.tight_layout()
 
-fig,axs=plt.subplots(2,1, sharey=True)
+# Histogram ###################################################################
+
+fig,axs=plt.subplots(2,1, sharey=True, figsize=(4,4))
 axs[0].hist(c_global[y_test_global==1],density = True,label="Correct control epochs")
 axs[1].hist(c_global[y_test_global==0],density = True,color='tab:orange',label="Erroneous control epochs")
 axs[1].set_xlabel("Error probability [-]")
