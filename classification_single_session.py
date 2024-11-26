@@ -21,17 +21,26 @@ import matplotlib.ticker as ticker
 # Parameters ##################################################################
 
 file_names = [
-     'BCI03_235_9_data.mat',
+     'CRS08_28L_11_data.mat',
  ]
 
 # Delay between data and behavior
-d = 10
+d = 4
 # Length of windows to be analyzed
-D = 10
+D = 4
 # K_fold
 K = 8
 # Plot parameter
 alpha = 0.25
+nu = 0.02
+
+tmax = round(50*245)
+tmin = round(50*232)
+
+import matplotlib
+font = {'family' : 'normal',
+        'size'   : 13}
+matplotlib.rc('font', **font)
 
 # Data reading ################################################################
 
@@ -196,10 +205,10 @@ for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
     
     gnb.fit(X_train, y_train)
     c = gnb.predict_proba(X[idx_test])
-    X_r = np.ones(len(idx_test))
+    X_r = np.zeros(len(idx_test))
     for i in range(len(idx_test)):
-        if c[i,0] > 0.999:
-            X_r[i] = 0   
+        if c[i,1] > nu:
+            X_r[i] = 1   
     
     y_test = y[idx_test]
     y_test[y_test==-1]=0
@@ -276,3 +285,71 @@ chance_level = max([(y == np.repeat(-1,len(y))).sum()/len(y),
 
 print('Classification accuracy: ' + str(sum_correct/sum_total))
 print('Chance level: ' + str(chance_level))    
+
+# Visualization plot 1 ########################################################
+
+fig,axs=plt.subplots(figsize=(6.4,4.2))
+axs.plot(abs_distance,linewidth=2)
+
+t = [i/50 for i in range(len(abs_distance))] 
+
+for i in phase_change_idx:
+    if phase[i] != 1:
+        axs.axvline(x=i,c='k',linestyle='--')
+        axs.text(i+1, 0.01, phase_name[phase[i+1]-1][0],rotation='vertical')
+
+idx_switch_green = [i for i in range(len(idx_correct)-1) if np.diff(idx_correct)[i] > 1]
+for i in range(len(idx_switch_green)-1):
+    if i == 0:
+        axs.axvspan(idx_correct[idx_switch_green[i]+1], idx_correct[idx_switch_green[i+1]], color='green', alpha=alpha,label='Ground-truth error increase')
+    else:
+        axs.axvspan(idx_correct[idx_switch_green[i]+1], idx_correct[idx_switch_green[i+1]], color='green', alpha=alpha)    
+axs.axvspan(idx_correct[idx_switch_green[-1]+1], idx_correct[-1], color='green', alpha=0.2)
+        
+idx_switch_red = [i for i in range(len(idx_error)-1) if np.diff(idx_error)[i] > 1]
+idx_switch_red.insert(0,0)
+for i in range(len(idx_switch_red)-1):
+    if i == 0:
+        axs.axvspan(idx_error[idx_switch_red[i]+1], idx_error[idx_switch_red[i+1]], color='red', alpha=alpha,label='Ground-truth error increase')
+    else:
+        axs.axvspan(idx_error[idx_switch_red[i]+1], idx_error[idx_switch_red[i+1]], color='red', alpha=alpha)
+axs.axvspan(idx_error[idx_switch_red[-1]+1], idx_error[-1], color='red', alpha=0.2)
+
+idx_switch_yellow = [i for i in range(len(idx_pre_error)-1) if np.diff(idx_pre_error)[i] > 1]
+idx_switch_yellow.insert(0,0)
+for i in range(len(idx_switch_yellow)-1):
+    if i == 0:
+        axs.axvspan(idx_pre_error[idx_switch_yellow[i]+1], idx_pre_error[idx_switch_yellow[i+1]], color='yellow', alpha=alpha,label='Ground-truth error increase')
+    else:
+        axs.axvspan(idx_pre_error[idx_switch_yellow[i]+1], idx_pre_error[idx_switch_yellow[i+1]], color='yellow', alpha=alpha)
+axs.axvspan(idx_pre_error[idx_switch_yellow[-1]+1], idx_pre_error[-1], color='yellow', alpha=0.2)
+    
+idx_thr = np.where(X_r_global ==0)[0]
+axs.scatter(idx_plot[idx_test_global[idx_thr]],abs_distance[idx_plot[idx_test_global[idx_thr]]],c='k',label='Error detected')    
+
+axs.set_xlabel("Time [s]")
+axs.set_ylabel("Distance [m]")
+ticks_x = ticker.FuncFormatter(lambda x, pos: '{0:g}'.format(x/50))
+axs.xaxis.set_major_formatter(ticks_x)
+axs.grid()
+fig.tight_layout()
+axs.set_xlim([tmin, tmax])
+axs.set_ylim([-0.01, 0.4])
+
+# Visualization plot 2 ########################################################
+
+fig,axs=plt.subplots(figsize=(6.4,4.2))
+idx_flags = np.intersect1d(np.array(range(tmin,tmax)),idx_plot[idx_test_global[idx_thr]])
+axs.scatter(kin[tmin:tmax,0],kin[tmin:tmax,1],marker='.')
+axs.scatter([0],[0],c='k',marker='o',s=100)
+axs.scatter([targ_pos[tmax,1]],[targ_pos[tmax,0]],c='r',marker='o',s=100)
+axs.scatter(kin[idx_flags,0],kin[idx_flags,1],c='r')
+axs.annotate("Origin", xy=(-0.062,0),c='k')
+axs.annotate("Target", xy=(-0.062,0.19),c='r')
+axs.grid()
+axs.set_xlabel(r"$x$")
+axs.set_ylabel(r"$y$")
+ax = plt.gca()
+ax.set_aspect('equal', adjustable='box')
+fig.tight_layout()
+plt.savefig('visualization2.png',dpi=300)
