@@ -191,7 +191,7 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
         
 # Results #####################################################################
 
-fig, axs = plt.subplots(1, 4,figsize=(10,3))
+fig, axs = plt.subplots(1, 4,figsize=(10,3), sharey=True)
 titles = ["C2","P2","P3","P4"]
 for i in range(4):
     axs[i].plot(thr_values,np.mean(accuracies[i],axis=1))
