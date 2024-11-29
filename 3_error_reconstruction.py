@@ -12,15 +12,9 @@ import pathlib
 import os
 import scipy.io
 import matplotlib.pyplot as plt
-from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
-from mpl_toolkits.axes_grid1 import make_axes_locatable
-import matplotlib
-from sklearn import linear_model
 from scipy import stats
 from tqdm import tqdm
 import random
-from sklearn.decomposition import PCA
-from itertools import groupby
 from sklearn.decomposition import FactorAnalysis
 from sklearn.model_selection import KFold
 
@@ -30,47 +24,65 @@ from sklearn.model_selection import KFold
 
 file_names_CRS02b = [
      'CRS02_1849_5_data.mat',
-      'CRS02_1849_13_data.mat',
-      'CRS02_1858_9_data.mat',
-      'CRS02_1865_3_data.mat',
-      'CRS02_1877_5_data.mat',
-      'CRS02_1883_3_data.mat',
-      'CRS02_1883_6_data.mat',
-      'CRS02_1906_5_data.mat',
-      'CRS02_1935_7_data.mat',
-    'CRS02_1959_5_data.mat',
-    'CRS02_1961_7_data.mat',
-    'CRS02_2007_10_data.mat',
-    'CRS02_2028_3_data.mat',
-    'CRS02_2030_8_data.mat',
-    'CRS02_2041_5_data.mat',
-    'CRS02_2043_15_data.mat',
-    'CRS02_2051_21_data.mat',
+     'CRS02_1849_13_data.mat',
+     'CRS02_1858_9_data.mat',
+     'CRS02_1865_3_data.mat',
+     'CRS02_1877_5_data.mat',
+     'CRS02_1883_3_data.mat',
+     'CRS02_1883_6_data.mat',
+     'CRS02_1906_5_data.mat',
+    'CRS02_1935_7_data.mat',
+   'CRS02_1959_5_data.mat',
+   'CRS02_1961_7_data.mat',
+   'CRS02_2007_10_data.mat',
+   'CRS02_2028_3_data.mat',
+   'CRS02_2030_8_data.mat',
+   'CRS02_2041_5_data.mat',
+   'CRS02_2043_15_data.mat',
+   'CRS02_2051_21_data.mat',
  ]
 
 file_names_CRS07 = [
-   'CRS07_147L_3_data.mat',    
-    'CRS07_102H_4_data.mat',
-    'CRS07_157L_3_data.mat',
-    'CRS07_118H_4_data.mat',
-    'CRS07_147H_3_data.mat',
-    'CRS07_176H_3_data.mat'
+    'CRS07_102H_4_data.mat',#######
+   'CRS07_157L_3_data.mat',
+   'CRS07_176H_3_data.mat',
+    'CRS07_179H_3_data.mat',
  ]
 
 file_names_CRS08 = [
     'CRS08_28L_11_data.mat',
-    'CRS08_35L_6_data.mat',
-    'CRS08_35L_10_data.mat',
-    'CRS08_22H_4_data.mat',
-    'CRS08_47H_7_data.mat',
-    'CRS08_51H_3_data.mat',
-    'CRS08_53H_9_data.mat',
+   'CRS08_35L_6_data.mat',
+   'CRS08_35L_10_data.mat',
+   'CRS08_22H_4_data.mat',
+   'CRS08_47H_7_data.mat',
+   'CRS08_51H_3_data.mat',
+   'CRS08_53H_9_data.mat',
+ ]
+
+file_names_BCI03 = [
+    'BCI03_229_3_data.mat',
+   'BCI03_229_5_data.mat',
+    'BCI03_231_3_data.mat',
+   'BCI03_231_5_data.mat',
+    'BCI03_231_8_data.mat',
+    'BCI03_231_10_data.mat',
+   'BCI03_231_12_data.mat',
+   'BCI03_233_3_data.mat',
+    'BCI03_233_4_data.mat',
+    'BCI03_233_6_data.mat',
+    'BCI03_233_13_data.mat',
+    'BCI03_233_15_data.mat',
+   'BCI03_233_17_data.mat',
+   'BCI03_235_6_data.mat',
+    'BCI03_235_7_data.mat',
+    'BCI03_235_9_data.mat',
  ]
 
 # Size of pre-error window
 d = 10
-M = 20
-K = 4
+M = 10
+K = 8
+random.seed(a=1)
 
 # Loop over recordings ########################################################
 
@@ -78,7 +90,7 @@ res_correct = {}
 res_error = {}
 res_pre_error = {}
 
-for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
+for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
 
     res_correct[file_names_idx] = []
     res_error[file_names_idx] = []
@@ -88,11 +100,12 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         
     # Data reading ############################################################
 
-        dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
-        # dir_path = pathlib.Path(os.getcwd(),"Data_causal_kernel",file_name)
+        if "BCI03" in file_name:
+            dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
+        else:
+            dir_path = pathlib.Path(os.getcwd(),"data",file_name)
         mat = scipy.io.loadmat(dir_path.__str__())
         frm = mat["frm"]
-        frs = mat["frs"]
         kin = mat["kin"]
         targ_pos = mat["targ_pos"]
         phase = mat["phase"][0]
@@ -131,6 +144,11 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
             elif i in idx_correct:            
                 types[i] = 2
                    
+        # Removal of silent electrodes ################################################
+
+        idx_to_be_removed = np.where((frm>0).sum(axis=0)<0.05*frm.shape[0])     
+        frm = np.delete(frm,idx_to_be_removed,1)
+        
         # Keep Reach phase ########################################################
     
         idx = [i for i in range(1,len(phase)) if phase[i]>1 and phase_name[phase[i]-1][0]=='Reach']
@@ -201,50 +219,50 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
             
 # Plot example ################################################################
 
-fig,axs=plt.subplots(3,1)
+# fig,axs=plt.subplots(3,1)
 
-axs[0].plot(distance_plot_correct[:,0],label='Motor intent')
-axs[0].plot(distance_recons_plot_correct[:,0],label='Reconstruction')
-axs[0].set_title('Correct')
-axs[0].grid()
-axs[0].legend()
-axs[0].set_xticklabels([])
+# axs[0].plot(distance_plot_correct[:,0],label='Motor intent')
+# axs[0].plot(distance_recons_plot_correct[:,0],label='Reconstruction')
+# axs[0].set_title('Correct')
+# axs[0].grid()
+# axs[0].legend()
+# axs[0].set_xticklabels([])
 
-axs[1].plot(distance_plot_pre_error[:,0])
-axs[1].plot(distance_recons_plot_pre_error[:,0])
-axs[1].set_title('Pre-error')
-axs[1].set_ylabel('x Position')
-axs[1].grid()
-axs[1].set_xticklabels([])
+# axs[1].plot(distance_plot_pre_error[:,0])
+# axs[1].plot(distance_recons_plot_pre_error[:,0])
+# axs[1].set_title('Pre-error')
+# axs[1].set_ylabel('x Position')
+# axs[1].grid()
+# axs[1].set_xticklabels([])
 
-axs[2].plot(distance_plot_error[:,0])
-axs[2].plot(distance_recons_plot_error[:,0])
-axs[2].set_title('Error')
-axs[2].grid()
-axs[2].set_xticklabels([])
+# axs[2].plot(distance_plot_error[:,0])
+# axs[2].plot(distance_recons_plot_error[:,0])
+# axs[2].set_title('Error')
+# axs[2].grid()
+# axs[2].set_xticklabels([])
 
-plt.tight_layout()
-plt.savefig("error_reconstruction_example.png",dpi=200)
+# plt.tight_layout()
+# plt.savefig("error_reconstruction_example.png",dpi=200)
             
 # Results #####################################################################
 
 fig,axs=plt.subplots()
-ticks = ['P2', 'P3', 'P4']
-correct_plot = plt.boxplot([res_correct[0],res_correct[1],res_correct[2]],
-                                positions=np.array(np.arange(3))-0.29, 
+ticks = ['C2','P2', 'P3', 'P4']
+correct_plot = plt.boxplot([res_correct[0],res_correct[1],res_correct[2],res_correct[3]],
+                                positions=np.array(np.arange(4))-0.29, 
                                 widths=0.25,showfliers=False)
-pre_error_plot = plt.boxplot([res_pre_error[0],res_pre_error[1],res_pre_error[2]],
-                                positions=np.array(np.arange(3)), 
+pre_error_plot = plt.boxplot([res_pre_error[0],res_pre_error[1],res_pre_error[2],res_pre_error[3]],
+                                positions=np.array(np.arange(4)), 
                                 widths=0.25,showfliers=False)
-error_plot = plt.boxplot([res_error[0],res_error[1],res_error[2]],
-                                positions=np.array(np.arange(3))+0.29, 
+error_plot = plt.boxplot([res_error[0],res_error[1],res_error[2],res_error[3]],
+                                positions=np.array(np.arange(4))+0.29, 
                                 widths=0.25,showfliers=False)
 def define_box_properties(plot_name, color_code, label):
     for k, v in plot_name.items():
         plt.setp(plot_name.get(k), color=color_code)         
     # use plot function to draw a small line to name the legend.
     plt.plot([], c=color_code, label=label)
-    plt.legend() 
+     
 define_box_properties(correct_plot, 'tab:green', 'Correct')
 define_box_properties(pre_error_plot, 'tab:orange', 'Pre-error')
 define_box_properties(error_plot, 'tab:red', 'Error')
@@ -252,44 +270,46 @@ plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Reconstruction r2 [-]')
 plt.grid()
 
-for i in range(3):
+for i in range(4):
     
     res_stats = stats.ttest_rel(res_correct[i], res_error[i])    
     y_max = max([max(res_correct[i]),max(res_error[i])]) + 0.2
-    axs.plot([-0.29+i,0.29+i],[y_max,y_max],c='k')
+    
     if res_stats.pvalue < 0.001:
+        axs.plot([-0.29+i,0.29+i],[y_max,y_max],c='k')
         axs.annotate("***",xy = (0+i,y_max), ha='center')
     elif res_stats.pvalue < 0.01:
+        axs.plot([-0.29+i,0.29+i],[y_max,y_max],c='k')
         axs.annotate("**",xy = (0+i,y_max), ha='center')
     elif res_stats.pvalue < 0.05:
+        axs.plot([-0.29+i,0.29+i],[y_max,y_max],c='k')
         axs.annotate("*",xy = (0+i,y_max), ha='center')
-    else:
-        axs.annotate("n.s.",xy = (0+i,y_max+0.02), ha='center')
         
     res_stats = stats.ttest_rel(res_correct[i], res_pre_error[i])   
     y_max = max([max(res_correct[i]),max(res_error[i])]) + 0.1
-    axs.plot([-0.29+i,-0.02+i],[y_max,y_max],c='k')
+    
     if res_stats.pvalue < 0.001:
+        axs.plot([-0.29+i,-0.02+i],[y_max,y_max],c='k')
         axs.annotate("***",xy = (-0.15+i,y_max), ha='center')
     elif res_stats.pvalue < 0.01:
+        axs.plot([-0.29+i,-0.02+i],[y_max,y_max],c='k')
         axs.annotate("**",xy = (-0.15+i,y_max), ha='center')
     elif res_stats.pvalue < 0.05:
+        axs.plot([-0.29+i,-0.02+i],[y_max,y_max],c='k')
         axs.annotate("*",xy = (-0.15+i,y_max), ha='center')
-    else:
-        axs.annotate("n.s.",xy = (-0.15+i,y_max+0.02), ha='center')
         
     res_stats = stats.ttest_rel(res_pre_error[i], res_error[i])   
     y_max = max([max(res_correct[i]),max(res_error[i])]) + 0.1
-    axs.plot([0.02+i,0.29+i],[y_max,y_max],c='k')
+    
     if res_stats.pvalue < 0.001:
+        axs.plot([0.02+i,0.29+i],[y_max,y_max],c='k')
         axs.annotate("***",xy = (0.15+i,y_max), ha='center')
     elif res_stats.pvalue < 0.01:
+        axs.plot([0.02+i,0.29+i],[y_max,y_max],c='k')
         axs.annotate("**",xy = (0.15+i,y_max), ha='center')
     elif res_stats.pvalue < 0.05:
+        axs.plot([0.02+i,0.29+i],[y_max,y_max],c='k')
         axs.annotate("*",xy = (0.15+i,y_max), ha='center')
-    else:
-        axs.annotate("n.s.",xy = (0.15+i,y_max+0.02), ha='center')
-
-
+plt.legend()
 plt.tight_layout()
-plt.savefig("error_reconstruction.png",dpi=200)
+plt.savefig("error_reconstruction.png",dpi=300)
