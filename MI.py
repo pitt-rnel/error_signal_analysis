@@ -12,59 +12,67 @@ import pathlib
 import os
 import scipy.io
 import matplotlib.pyplot as plt
-from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
-from sklearn.model_selection import KFold
 from sklearn.decomposition import FactorAnalysis
-import pomegranate as pg
-from pomegranate.bayes_classifier import BayesClassifier
-from pomegranate.distributions import *
-from sklearn.naive_bayes import GaussianNB
 from tqdm import tqdm
 from scipy import stats
-
 # %matplotlib qt
 
 # Parameters ##################################################################
 
 file_names_CRS02b = [
-      'CRS02_1849_5_data.mat',
-       'CRS02_1849_13_data.mat',
-      'CRS02_1858_9_data.mat',
-      'CRS02_1865_3_data.mat',
-      'CRS02_1877_5_data.mat',
-       'CRS02_1883_3_data.mat',
-       'CRS02_1883_6_data.mat',
-       'CRS02_1906_5_data.mat',
-      'CRS02_1935_7_data.mat',
-    'CRS02_1959_5_data.mat',
-    'CRS02_1961_7_data.mat',
-    'CRS02_2007_10_data.mat',
-    'CRS02_2028_3_data.mat',
-    'CRS02_2030_8_data.mat',
-    'CRS02_2041_5_data.mat',
-    'CRS02_2043_15_data.mat',
-    'CRS02_2051_21_data.mat',
+     'CRS02_1849_5_data.mat',
+     'CRS02_1849_13_data.mat',
+     'CRS02_1858_9_data.mat',
+     'CRS02_1865_3_data.mat',
+     'CRS02_1877_5_data.mat',
+     'CRS02_1883_3_data.mat',
+     'CRS02_1883_6_data.mat',
+     'CRS02_1906_5_data.mat',
+    'CRS02_1935_7_data.mat',
+   'CRS02_1959_5_data.mat',
+   'CRS02_1961_7_data.mat',
+   'CRS02_2007_10_data.mat',
+   'CRS02_2028_3_data.mat',
+   'CRS02_2030_8_data.mat',
+   'CRS02_2041_5_data.mat',
+   'CRS02_2043_15_data.mat',
+   'CRS02_2051_21_data.mat',
  ]
 
 file_names_CRS07 = [
-    'CRS07_147L_3_data.mat',    
-    'CRS07_102H_4_data.mat',
+    'CRS07_102H_4_data.mat',#######
    'CRS07_157L_3_data.mat',
-    'CRS07_118H_4_data.mat',
-    'CRS07_147H_3_data.mat',
    'CRS07_176H_3_data.mat',
-   'CRS07_179H_3_data.mat',
-
+    'CRS07_179H_3_data.mat',
  ]
 
 file_names_CRS08 = [
     'CRS08_28L_11_data.mat',
    'CRS08_35L_6_data.mat',
-    'CRS08_35L_10_data.mat',
-    'CRS08_22H_4_data.mat', #####
+   'CRS08_35L_10_data.mat',
+   'CRS08_22H_4_data.mat',
    'CRS08_47H_7_data.mat',
    'CRS08_51H_3_data.mat',
    'CRS08_53H_9_data.mat',
+ ]
+
+file_names_BCI03 = [
+    'BCI03_229_3_data.mat',
+   'BCI03_229_5_data.mat',
+    'BCI03_231_3_data.mat',
+   'BCI03_231_5_data.mat',
+    'BCI03_231_8_data.mat',
+    'BCI03_231_10_data.mat',
+   'BCI03_231_12_data.mat',
+   'BCI03_233_3_data.mat',
+    'BCI03_233_4_data.mat',
+    'BCI03_233_6_data.mat',
+    'BCI03_233_13_data.mat',
+    'BCI03_233_15_data.mat',
+   'BCI03_233_17_data.mat',
+   'BCI03_235_6_data.mat',
+    'BCI03_235_7_data.mat',
+    'BCI03_235_9_data.mat',
  ]
 
 # Size of pre-error window
@@ -89,7 +97,7 @@ MI_error = {}
 MI_pre_error = {}
 MI_correct = {}
 
-for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
+for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
     
     MI_error[file_names_idx] = []
     MI_pre_error[file_names_idx] = []
@@ -97,13 +105,13 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
     
     for file_name in tqdm(file_names):
     
-        
-        dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
-        # dir_path = pathlib.Path(os.getcwd(),"Data_causal_kernel",file_name)
+        if "BCI03" in file_name:
+            dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
+        else:
+            dir_path = pathlib.Path(os.getcwd(),"data",file_name)
 
         mat = scipy.io.loadmat(dir_path.__str__())
         frm = mat["frm"]
-        frs = mat["frs"]
         kin = mat["kin"]
         targ_pos = mat["targ_pos"]
         phase = mat["phase"][0]
@@ -112,14 +120,14 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         transformer = FactorAnalysis(n_components=M)
         frm = transformer.fit_transform(frm)
         
-        # Distance computation ####################################################
+        # Distance computation ################################################
             
         distance = np.zeros((kin.shape[0],2))
         for i in range(kin.shape[0]):
             distance[i,:] = np.array([kin[i,0] - targ_pos[i,1],kin[i,1] - targ_pos[i,0]])
         abs_distance = np.sqrt(distance[:,0]**2 + distance[:,1]**2)
         
-        # Epochs definition #######################################################
+        # Epochs definition ###################################################
         
         idx_error   = np.where(np.logical_and(np.diff(abs_distance)>0,np.diff(abs_distance)<0.1))[0]
         idx_error = [i for i in idx_error if phase_name[phase[i]-1][0]=='Reach']
@@ -127,15 +135,27 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         idx_correct = np.where(np.diff(abs_distance)<0)[0]
         idx_correct = [i for i in idx_correct if phase_name[phase[i]-1][0]=='Reach']
         
-        idx_pre_error = [i for i in idx_correct if bool(set(idx_error) & set(range(i,i+d+1)))]
+        idx_pre_error = []
+        for i in range(len(np.diff(abs_distance))):
+            if i in idx_correct and bool(set(idx_error) & set(range(i,i+d))):
+                idx_pre_error.append(i)
         idx_correct = [i for i in idx_correct if i not in idx_pre_error]
         
         types = np.zeros(len(abs_distance))
-        types[idx_error] = -1
-        types[idx_pre_error] = 1
-        types[idx_correct] = 2
+        for i in range(len(abs_distance)):
+            if i in idx_error:            
+                types[i] = -1
+            elif i in idx_pre_error:            
+                types[i] = 1
+            elif i in idx_correct:            
+                types[i] = 2
                 
-        # Keep Reach phase ########################################################
+        # Removal of silent electrodes ################################################
+
+        idx_to_be_removed = np.where((frm>0).sum(axis=0)<0.05*frm.shape[0])     
+        frm = np.delete(frm,idx_to_be_removed,1)
+                
+        # Keep Reach phase ####################################################
         
         idx = [i for i in range(1,len(phase)) if phase[i]>1 and phase_name[phase[i]-1][0]=='Reach']
         idx=np.sort(idx)
@@ -153,19 +173,18 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         MI_error[file_names_idx].append(compute_MI(frm[idx_error,:].T,distance[idx_error,:].T))
         MI_pre_error[file_names_idx].append(compute_MI(frm[idx_pre_error,:].T,distance[idx_pre_error,:].T))
         
-        
 # Results #####################################################################
 
 fig,axs=plt.subplots()
-ticks = ['P2', 'P3', 'P4']
-correct_plot = plt.boxplot([MI_correct[0],MI_correct[1],MI_correct[2]],
-                                positions=np.array(np.arange(3))-0.29, 
+ticks = ['C2','P2', 'P3', 'P4']
+correct_plot = plt.boxplot([MI_correct[0],MI_correct[1],MI_correct[2],MI_correct[3]],
+                                positions=np.array(np.arange(4))-0.29, 
                                 widths=0.25,showfliers=False)
-pre_error_plot = plt.boxplot([MI_pre_error[0],MI_pre_error[1],MI_pre_error[2]],
-                                positions=np.array(np.arange(3)), 
+pre_error_plot = plt.boxplot([MI_pre_error[0],MI_pre_error[1],MI_pre_error[2],MI_pre_error[3]],
+                                positions=np.array(np.arange(4)), 
                                 widths=0.25,showfliers=False)
-error_plot = plt.boxplot([MI_error[0],MI_error[1],MI_error[2]],
-                                positions=np.array(np.arange(3))+0.29, 
+error_plot = plt.boxplot([MI_error[0],MI_error[1],MI_error[2],MI_error[3]],
+                                positions=np.array(np.arange(4))+0.29, 
                                 widths=0.25,showfliers=False)
 def define_box_properties(plot_name, color_code, label):
     for k, v in plot_name.items():
@@ -180,47 +199,52 @@ plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Mutual Information [bits]')
 plt.grid()
 
-for i in range(3):
+for i in range(4):
     
     res_stats = stats.ttest_rel(MI_correct[i], MI_error[i],alternative='greater')    
     y_max = max([max(MI_correct[i]),max(MI_error[i])]) + 0.2
-    axs.plot([-0.29+i,0.29+i],[y_max,y_max],c='k')
+    
     if res_stats.pvalue < 0.001:
+        axs.plot([-0.29+i,0.29+i],[y_max,y_max],c='k')
         axs.annotate("***",xy = (0+i,y_max), ha='center')
     elif res_stats.pvalue < 0.01:
+        axs.plot([-0.29+i,0.29+i],[y_max,y_max],c='k')
         axs.annotate("**",xy = (0+i,y_max), ha='center')
     elif res_stats.pvalue < 0.05:
+        axs.plot([-0.29+i,0.29+i],[y_max,y_max],c='k')
         axs.annotate("*",xy = (0+i,y_max), ha='center')
-    else:
-        axs.annotate("n.s.",xy = (0+i,y_max+0.02), ha='center')
+    # else:
+    #     axs.annotate("n.s.",xy = (0+i,y_max+0.02), ha='center')
         
     res_stats = stats.ttest_rel(MI_correct[i], MI_pre_error[i],alternative='greater')   
     y_max = max([max(MI_correct[i]),max(MI_error[i])]) + 0.1
-    axs.plot([-0.29+i,-0.02+i],[y_max,y_max],c='k')
+    
     if res_stats.pvalue < 0.001:
+        axs.plot([-0.29+i,-0.02+i],[y_max,y_max],c='k')
         axs.annotate("***",xy = (-0.15+i,y_max), ha='center')
     elif res_stats.pvalue < 0.01:
+        axs.plot([-0.29+i,-0.02+i],[y_max,y_max],c='k')
         axs.annotate("**",xy = (-0.15+i,y_max), ha='center')
     elif res_stats.pvalue < 0.05:
+        axs.plot([-0.29+i,-0.02+i],[y_max,y_max],c='k')
         axs.annotate("*",xy = (-0.15+i,y_max), ha='center')
-    else:
-        axs.annotate("n.s.",xy = (-0.15+i,y_max+0.02), ha='center')
+    # else:
+    #     axs.annotate("n.s.",xy = (-0.15+i,y_max+0.02), ha='center')
         
-    res_stats = stats.ttest_rel(MI_pre_error[i], MI_error[i])   
-    y_max = max([max(MI_correct[i]),max(MI_error[i])]) + 0.1
-    axs.plot([0.02+i,0.29+i],[y_max,y_max],c='k')
-    if res_stats.pvalue < 0.001:
-        axs.annotate("***",xy = (0.15+i,y_max), ha='center')
-    elif res_stats.pvalue < 0.01:
-        axs.annotate("**",xy = (0.15+i,y_max), ha='center')
-    elif res_stats.pvalue < 0.05:
-        axs.annotate("*",xy = (0.15+i,y_max), ha='center')
-    else:
-        axs.annotate("n.s.",xy = (0.15+i,y_max+0.02), ha='center')
-
+    # res_stats = stats.ttest_rel(MI_pre_error[i], MI_error[i])   
+    # y_max = max([max(MI_correct[i]),max(MI_error[i])]) + 0.1
+    # axs.plot([0.02+i,0.29+i],[y_max,y_max],c='k')
+    # if res_stats.pvalue < 0.001:
+    #     axs.annotate("***",xy = (0.15+i,y_max), ha='center')
+    # elif res_stats.pvalue < 0.01:
+    #     axs.annotate("**",xy = (0.15+i,y_max), ha='center')
+    # elif res_stats.pvalue < 0.05:
+    #     axs.annotate("*",xy = (0.15+i,y_max), ha='center')
+    # else:
+    #     axs.annotate("n.s.",xy = (0.15+i,y_max+0.02), ha='center')
 
 plt.tight_layout()
-plt.savefig("MI_causal.png",dpi=200)
+plt.savefig("MI.png",dpi=200)
 
 
                 
