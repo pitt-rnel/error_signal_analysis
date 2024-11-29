@@ -233,6 +233,24 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
         lambd = scipy.linalg.eigh(C, eigvals_only=True)
         res_pre_error_pr[file_names_idx].append((sum(lambd))**2/sum(lambd**2))
         
+# Automatize stat results #####################################################
+            
+def stat_results(values1, values2, x_pos_1, x_pos_2,alt):
+    if len(values1) == len(values2):
+        res_stats = stats.ttest_rel(values1, values2,alternative=alt)
+    else:
+        res_stats = stats.ttest_ind(values1, values2,alternative=alt)
+    y_max = min([max(values1),max(values2)])*1.1
+    if res_stats.pvalue < 0.001:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("***",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.01:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("**",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.05:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+        
 # Results #####################################################################
 
 dist = 0.29
@@ -260,6 +278,21 @@ plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Estimated dimensionality [-]')
 plt.grid()
 
+stat_results(res_correct_pca[0], res_pre_error_pca[0], 0-dist,0,'greater')
+stat_results(res_correct_pca[0], res_error_pca[0], 0-dist,0+dist,'greater')
+
+stat_results(res_correct_pca[1], res_pre_error_pca[1], 1-dist,1,'greater')
+stat_results(res_correct_pca[1], res_error_pca[1], 1-dist,1+dist,'greater')
+
+stat_results(res_correct_pca[2], res_pre_error_pca[2], 2-dist,2,'greater')
+stat_results(res_correct_pca[2], res_error_pca[2], 2-dist,2+dist,'greater')
+
+stat_results(res_correct_pca[3], res_pre_error_pca[3], 3-dist,3,'greater')
+stat_results(res_correct_pca[3], res_error_pca[3], 3-dist,3+dist,'greater')
+
+plt.tight_layout()
+plt.savefig("PCA.png",dpi=200)
+
 fig,axs=plt.subplots()
 ticks = ['C2','P2', 'P3', 'P4']
 correct_plot = plt.boxplot([res_correct_pr[0],res_correct_pr[1],res_correct_pr[2],res_correct_pr[3]],
@@ -284,24 +317,18 @@ plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Participation ratio [-]')
 plt.grid()
 
-     
+stat_results(res_correct_pr[0], res_pre_error_pr[0], 0-dist,0,'greater')
+stat_results(res_correct_pr[0], res_error_pr[0], 0-dist,0+dist,'greater')
+
+stat_results(res_correct_pr[1], res_pre_error_pr[1], 1-dist,1,'greater')
+stat_results(res_correct_pr[1], res_error_pr[1], 1-dist,1+dist,'greater')
+
+stat_results(res_correct_pr[2], res_pre_error_pr[2], 2-dist,2,'greater')
+stat_results(res_correct_pr[2], res_error_pr[2], 2-dist,2+dist,'greater')
+
+stat_results(res_correct_pr[3], res_pre_error_pr[3], 3-dist,3,'greater')
+stat_results(res_correct_pr[3], res_error_pr[3], 3-dist,3+dist,'greater')
+
+plt.tight_layout()
+plt.savefig("PR.png",dpi=200)
         
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-  
