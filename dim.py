@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 from scipy import stats
 from tqdm import tqdm
 from sklearn.decomposition import PCA
-from itertools import groupby
+# from itertools import groupby
 import random
 # %matplotlib qt
 
@@ -39,38 +39,13 @@ file_names_CRS02b = [
    'CRS02_2041_5_data.mat',
    'CRS02_2043_15_data.mat',
    'CRS02_2051_21_data.mat',
-   # 'CRS02_2037_4_data.mat',
-   # 'CRS02_2037_5_data.mat',
-   # 'CRS02_2037_13_data.mat',
-   # 'CRS02_2038_8_data.mat',
-   # 'CRS02_2038_11_data.mat',
-   # 'CRS02_2038_12_data.mat',
-   # 'CRS02_2038_15_data.mat',
-   # 'CRS02_2038_16_data.mat',
-   # 'CRS02_2040_14_data.mat',
-   # 'CRS02_2060_8_data.mat',
-   # 'CRS02_2060_10_data.mat',
-   # 'CRS02_2060_11_data.mat',
-   # 'CRS02_2060_12_data.mat',
-   # 'CRS02_2060_13_data.mat',
-   # 'CRS02_2010_15_data.mat',
-   # 'CRS02_2010_16_data.mat',
-   # 'CRS02_2014_21_data.mat',
-   # 'CRS02_2014_22_data.mat',
-   # 'CRS02_2014_23_data.mat',
-   # 'CRS02_2017_8_data.mat',
-   # 'CRS02_2017_9_data.mat',
-   # 'CRS02_2017_17_data.mat',
-   # 'CRS02_2017_18_data.mat'
  ]
 
 file_names_CRS07 = [
-   'CRS07_147L_3_data.mat',    
-   'CRS07_102H_4_data.mat',
+    'CRS07_102H_4_data.mat',#######
    'CRS07_157L_3_data.mat',
-   'CRS07_118H_4_data.mat',
-   'CRS07_147H_3_data.mat',
-   'CRS07_176H_3_data.mat'
+   'CRS07_176H_3_data.mat',
+    'CRS07_179H_3_data.mat',
  ]
 
 file_names_CRS08 = [
@@ -83,9 +58,29 @@ file_names_CRS08 = [
    'CRS08_53H_9_data.mat',
  ]
 
+file_names_BCI03 = [
+    'BCI03_229_3_data.mat',
+   'BCI03_229_5_data.mat',
+    'BCI03_231_3_data.mat',
+   'BCI03_231_5_data.mat',
+    'BCI03_231_8_data.mat',
+    'BCI03_231_10_data.mat',
+   'BCI03_231_12_data.mat',
+   'BCI03_233_3_data.mat',
+    'BCI03_233_4_data.mat',
+    'BCI03_233_6_data.mat',
+    'BCI03_233_13_data.mat',
+    'BCI03_233_15_data.mat',
+   'BCI03_233_17_data.mat',
+   'BCI03_235_6_data.mat',
+    'BCI03_235_7_data.mat',
+    'BCI03_235_9_data.mat',
+ ]
+
 # Size of pre-error window
 d = 10
 threshold = 0.8
+random.seed(a=1)
 
 # Loop over recordings ########################################################
 
@@ -98,7 +93,7 @@ res_error_pr = {}
 res_pre_error_pr = {}
 
 
-for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
+for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
 
     res_correct_pca[file_names_idx] = []
     res_error_pca[file_names_idx] = []
@@ -108,15 +103,14 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
     res_error_pr[file_names_idx] = []
     res_pre_error_pr[file_names_idx] = []
 
-
     for file_name in tqdm(file_names):    
-    # Data reading ############################################################
 
-        dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
-        # dir_path = pathlib.Path(os.getcwd(),"Data_causal_kernel",file_name)
+        if "BCI03" in file_name:
+            dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
+        else:
+            dir_path = pathlib.Path(os.getcwd(),"data",file_name)
         mat = scipy.io.loadmat(dir_path.__str__())
         frm = mat["frm"]
-        frs = mat["frs"]
         kin = mat["kin"]
         targ_pos = mat["targ_pos"]
         phase = mat["phase"][0]
@@ -151,10 +145,14 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
                 types[i] = 1
             elif i in idx_correct:            
                 types[i] = 2
-    
+               
+        # Removal of silent electrodes ################################################
+
+        idx_to_be_removed = np.where((frm>0).sum(axis=0)<0.05*frm.shape[0])     
+        frm = np.delete(frm,idx_to_be_removed,1)
                 
-        # Keep Reach phase ########################################################
-    
+        # Keep Reach phase ####################################################
+        
         idx = [i for i in range(1,len(phase)) if phase[i]>1 and phase_name[phase[i]-1][0]=='Reach']
         idx=np.sort(idx)
         frm = frm[idx,:]
@@ -237,16 +235,17 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         
 # Results #####################################################################
 
+dist = 0.29
 fig,axs=plt.subplots()
-ticks = ['P2', 'P3', 'P4']
-correct_plot = plt.boxplot([res_correct_pca[0],res_correct_pca[1],res_correct_pca[2]],
-                               positions=np.array(np.arange(3))-0.29, 
+ticks = ['C2','P2', 'P3', 'P4']
+correct_plot = plt.boxplot([res_correct_pca[0],res_correct_pca[1],res_correct_pca[2],res_correct_pca[3]],
+                               positions=np.array(np.arange(4))-dist, 
                                widths=0.25,showfliers=False)
-pre_error_plot = plt.boxplot([res_pre_error_pca[0],res_pre_error_pca[1],res_pre_error_pca[2]],
-                               positions=np.array(np.arange(3)), 
+pre_error_plot = plt.boxplot([res_pre_error_pca[0],res_pre_error_pca[1],res_pre_error_pca[2],res_pre_error_pca[3]],
+                               positions=np.array(np.arange(4)), 
                                widths=0.25,showfliers=False)
-error_plot = plt.boxplot([res_error_pca[0],res_error_pca[1],res_error_pca[2]],
-                               positions=np.array(np.arange(3))+0.29, 
+error_plot = plt.boxplot([res_error_pca[0],res_error_pca[1],res_error_pca[2],res_error_pca[3]],
+                               positions=np.array(np.arange(4))+dist, 
                                widths=0.25,showfliers=False)
 def define_box_properties(plot_name, color_code, label):
     for k, v in plot_name.items():
@@ -261,43 +260,16 @@ plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Estimated dimensionality [-]')
 plt.grid()
 
-plt.plot([-0.29,0.29],[39,39],c='k')
-plt.annotate("***",xy = (0,39), ha='center')
-plt.plot([-0.29,-0.05],[37,37],c='k')
-plt.annotate("***",xy = (-0.125,37), ha='center')
-
-plt.plot([-0.29+1,0.29+1],[33,33],c='k')
-plt.annotate("**",xy = (0+1,33), ha='center')
-plt.plot([-0.29+1,-0.05+1],[31,31],c='k')
-plt.annotate("**",xy = (-0.125+1,31), ha='center')
-plt.plot([0.05+1,0.29+1],[31,31],c='k')
-plt.annotate("*",xy = (0.125+1,31), ha='center')
-
-plt.plot([-0.29+2,0.29+2],[35,35],c='k')
-plt.annotate("***",xy = (0+2,35), ha='center')
-plt.plot([-0.29+2,-0.05+2],[33,33],c='k')
-plt.annotate("**",xy = (-0.125+2,33), ha='center')
-plt.plot([0.05+2,0.29+2],[33,33],c='k')
-plt.annotate("**",xy = (0.125+2,33), ha='center')
-
-plt.savefig("PCA_causal.png",dpi=200)
-
-
-idx = 2
-res_stats = stats.ttest_rel(res_correct_pca[idx], res_pre_error_pca[idx],alternative='greater')
-res_stats = stats.ttest_rel(res_correct_pca[idx], res_error_pca[idx],alternative='greater')
-res_stats = stats.ttest_rel(res_pre_error_pca[idx], res_error_pca[idx])
-
 fig,axs=plt.subplots()
-ticks = ['P2', 'P3', 'P4']
-correct_plot = plt.boxplot([res_correct_pr[0],res_correct_pr[1],res_correct_pr[2]],
-                               positions=np.array(np.arange(3))-0.29, 
+ticks = ['C2','P2', 'P3', 'P4']
+correct_plot = plt.boxplot([res_correct_pr[0],res_correct_pr[1],res_correct_pr[2],res_correct_pr[3]],
+                               positions=np.array(np.arange(4))-dist, 
                                widths=0.25,showfliers=False)
-pre_error_plot = plt.boxplot([res_pre_error_pr[0],res_pre_error_pr[1],res_pre_error_pr[2]],
-                               positions=np.array(np.arange(3)), 
+pre_error_plot = plt.boxplot([res_pre_error_pr[0],res_pre_error_pr[1],res_pre_error_pr[2],res_pre_error_pr[3]],
+                               positions=np.array(np.arange(4)), 
                                widths=0.25,showfliers=False)
-error_plot = plt.boxplot([res_error_pr[0],res_error_pr[1],res_error_pr[2]],
-                               positions=np.array(np.arange(3))+0.29, 
+error_plot = plt.boxplot([res_error_pr[0],res_error_pr[1],res_error_pr[2],res_error_pr[3]],
+                               positions=np.array(np.arange(4))+dist, 
                                widths=0.25,showfliers=False)
 def define_box_properties(plot_name, color_code, label):
     for k, v in plot_name.items():
@@ -311,30 +283,6 @@ define_box_properties(error_plot, 'tab:red', 'Error')
 plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Participation ratio [-]')
 plt.grid()
-
-plt.plot([-0.29,0.29],[20,20],c='k')
-plt.annotate("***",xy = (0,20), ha='center')
-plt.plot([-0.29,-0.05],[19,19],c='k')
-plt.annotate("***",xy = (-0.125,19), ha='center')
-
-plt.plot([-0.29+1,0.29+1],[21,21],c='k')
-plt.annotate("**",xy = (0+1,21), ha='center')
-plt.plot([-0.29+1,-0.05+1],[20,20],c='k')
-plt.annotate("*",xy = (-0.125+1,20), ha='center')
-
-
-plt.plot([-0.29+2,0.29+2],[20,20],c='k')
-plt.annotate("***",xy = (0+2,20), ha='center')
-plt.plot([-0.29+2,-0.05+2],[19,19],c='k')
-plt.annotate("*",xy = (-0.125+2,19), ha='center')
-
-
-idx = 2
-res_stats = stats.ttest_rel(res_correct_pr[idx], res_pre_error_pr[idx],alternative='greater')
-res_stats = stats.ttest_rel(res_correct_pr[idx], res_error_pr[idx],alternative='greater')
-res_stats = stats.ttest_rel(res_pre_error_pr[idx], res_error_pr[idx])
-
-plt.savefig("PR_causal.png",dpi=200)
 
      
         
