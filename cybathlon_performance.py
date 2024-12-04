@@ -8,14 +8,9 @@ Created on Wed Jun 26 10:20:56 2024
 # Packages ####################################################################
 
 import numpy as np
-import scipy.stats
 import pandas as pd
-import re
 import matplotlib.pyplot as plt
-import random
 import os
-import dateutil.parser as dparser
-import matplotlib.dates as mdates
 import matplotlib
 from scipy import stats
 
