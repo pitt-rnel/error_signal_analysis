@@ -21,62 +21,57 @@ from tqdm import tqdm
 file_names_CRS02b = [
      'CRS02_1849_5_data.mat',
      'CRS02_1849_13_data.mat',
-      'CRS02_1858_9_data.mat',
-      'CRS02_1865_3_data.mat',
-      'CRS02_1877_5_data.mat',
-      'CRS02_1883_3_data.mat',
-      'CRS02_1883_6_data.mat',
-      'CRS02_1906_5_data.mat',
-     'CRS02_1935_7_data.mat',
-    'CRS02_1959_5_data.mat',
-    'CRS02_1961_7_data.mat',
-    'CRS02_2007_10_data.mat',
-    'CRS02_2028_3_data.mat',
-    'CRS02_2030_8_data.mat',
-    'CRS02_2041_5_data.mat',
-    'CRS02_2043_15_data.mat',
-    'CRS02_2051_21_data.mat',
-    'CRS02_2037_4_data.mat',
-    'CRS02_2037_5_data.mat',
-    'CRS02_2037_13_data.mat',
-    'CRS02_2038_8_data.mat',
-    'CRS02_2038_11_data.mat',
-    'CRS02_2038_12_data.mat',
-    'CRS02_2038_15_data.mat',
-    'CRS02_2038_16_data.mat',
-    'CRS02_2040_14_data.mat',
-    'CRS02_2060_8_data.mat',
-    'CRS02_2060_10_data.mat',
-    'CRS02_2060_11_data.mat',
-    'CRS02_2060_12_data.mat',
-    'CRS02_2060_13_data.mat',
-    'CRS02_2010_15_data.mat',
-    'CRS02_2010_16_data.mat',
-    'CRS02_2014_21_data.mat',
-    'CRS02_2014_22_data.mat',
-    'CRS02_2014_23_data.mat',
-    'CRS02_2017_8_data.mat',
-    'CRS02_2017_9_data.mat',
-    'CRS02_2017_17_data.mat',
-    'CRS02_2017_18_data.mat'
+     'CRS02_1858_9_data.mat',
+     'CRS02_1865_3_data.mat',
+     'CRS02_1877_5_data.mat',
+     'CRS02_1883_3_data.mat',
+     'CRS02_1883_6_data.mat',
+     'CRS02_1906_5_data.mat',
+    'CRS02_1935_7_data.mat',
+   'CRS02_1959_5_data.mat',
+   'CRS02_1961_7_data.mat',
+   'CRS02_2007_10_data.mat',
+   'CRS02_2028_3_data.mat',
+   'CRS02_2030_8_data.mat',
+   'CRS02_2041_5_data.mat',
+   'CRS02_2043_15_data.mat',
+   'CRS02_2051_21_data.mat',
  ]
 
 file_names_CRS07 = [
-   'CRS07_147L_3_data.mat',    
-   'CRS07_102H_4_data.mat',
-    'CRS07_157L_3_data.mat',
-    'CRS07_118H_4_data.mat',
-    'CRS07_147H_3_data.mat',
+    'CRS07_102H_4_data.mat',#######
+   'CRS07_157L_3_data.mat',
+   'CRS07_176H_3_data.mat',
+    'CRS07_179H_3_data.mat',
  ]
 
 file_names_CRS08 = [
     'CRS08_28L_11_data.mat',
    'CRS08_35L_6_data.mat',
-    'CRS08_35L_10_data.mat',
-    'CRS08_22H_4_data.mat',
-    'CRS08_47H_7_data.mat',
-    'CRS08_51H_3_data.mat',
-    'CRS08_53H_9_data.mat',
+   'CRS08_35L_10_data.mat',
+   'CRS08_22H_4_data.mat',
+   'CRS08_47H_7_data.mat',
+   'CRS08_51H_3_data.mat',
+   'CRS08_53H_9_data.mat',
+ ]
+
+file_names_BCI03 = [
+    'BCI03_229_3_data.mat',
+   'BCI03_229_5_data.mat',
+    'BCI03_231_3_data.mat',
+   'BCI03_231_5_data.mat',
+    'BCI03_231_8_data.mat',
+    'BCI03_231_10_data.mat',
+   'BCI03_231_12_data.mat',
+   'BCI03_233_3_data.mat',
+    'BCI03_233_4_data.mat',
+    'BCI03_233_6_data.mat',
+    'BCI03_233_13_data.mat',
+    'BCI03_233_15_data.mat',
+   'BCI03_233_17_data.mat',
+   'BCI03_235_6_data.mat',
+    'BCI03_235_7_data.mat',
+    'BCI03_235_9_data.mat',
  ]
 
 # Size of pre-error window
@@ -88,22 +83,22 @@ FR_correct = {}
 FR_error = {}
 FR_pre_error = {}
 
-for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
+for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
 
     FR_correct[file_names_idx] = []
     FR_error[file_names_idx] = []
     FR_pre_error[file_names_idx] = []
 
-
     for file_name in tqdm(file_names):
         
         # Data reading ############################################################
     
-        # dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
-        dir_path = pathlib.Path(os.getcwd(),"Data_causal_kernel",file_name)   
+        if "BCI03" in file_name:
+            dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
+        else:
+            dir_path = pathlib.Path(os.getcwd(),"data",file_name)
         mat = scipy.io.loadmat(dir_path.__str__())
         frm = mat["frm"]
-        frs = mat["frs"]
         kin = mat["kin"]
         targ_pos = mat["targ_pos"]
         phase = mat["phase"][0]
@@ -145,17 +140,36 @@ for file_names_idx,file_names in enumerate([file_names_CRS02b,file_names_CRS07,f
         FR_error[file_names_idx].append(np.mean(frm[idx_error,:]))
         FR_pre_error[file_names_idx].append(np.mean(frm[idx_pre_error,:]))
         
+# Automatize stat results #####################################################
+            
+def stat_results(values1, values2, x_pos_1, x_pos_2,y_max,alt):
+    if len(values1) == len(values2):
+        res_stats = stats.ttest_rel(values1, values2,alternative=alt)
+    else:
+        res_stats = stats.ttest_ind(values1, values2,alternative=alt)
+    if res_stats.pvalue < 0.001:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("***",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.01:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("**",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.05:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+        
 # Results #####################################################################
 
-ticks = ['P2', 'P3', 'P4']
-correct_plot = plt.boxplot([FR_correct[0],FR_correct[1],FR_correct[2]],
-                               positions=np.array(np.arange(3))-0.29, 
+dist = 0.29
+fig,axs=plt.subplots()
+ticks = ['C2', 'P2', 'P3', 'P4']
+correct_plot = plt.boxplot([FR_correct[0],FR_correct[1],FR_correct[2],FR_correct[3]],
+                               positions=np.array(np.arange(4))-0.29, 
                                widths=0.25,showfliers=False)
-pre_error_plot = plt.boxplot([FR_pre_error[0],FR_pre_error[1],FR_pre_error[2]],
-                               positions=np.array(np.arange(3)), 
+pre_error_plot = plt.boxplot([FR_pre_error[0],FR_pre_error[1],FR_pre_error[2],FR_pre_error[3]],
+                               positions=np.array(np.arange(4)), 
                                widths=0.25,showfliers=False)
-error_plot = plt.boxplot([FR_error[0],FR_error[1],FR_error[2]],
-                               positions=np.array(np.arange(3))+0.29, 
+error_plot = plt.boxplot([FR_error[0],FR_error[1],FR_error[2],FR_error[3]],
+                               positions=np.array(np.arange(4))+0.29, 
                                widths=0.25,showfliers=False)
 def define_box_properties(plot_name, color_code, label):
     for k, v in plot_name.items():
@@ -174,20 +188,10 @@ plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Firing rate [-/s]')
 plt.grid()
 
-idx = 0
-np.mean(FR_correct[idx])
-np.mean(FR_pre_error[idx])
-np.mean(FR_error[idx])
-res_stats = stats.ttest_rel(FR_correct[idx], FR_pre_error[idx])
-res_stats = stats.ttest_rel(FR_correct[idx], FR_error[idx])
-res_stats = stats.ttest_rel(FR_pre_error[idx], FR_error[idx])
+for i in range(4):
 
-plt.plot([-0.29,0.29],[0.25,0.25],c='k')
-plt.annotate("**",xy = (0,0.25), ha='center')
-plt.plot([-0.29,-0.05],[0.23,0.23],c='k')
-plt.annotate("**",xy = (-0.125,0.23), ha='center')
-plt.plot([0.05,0.29],[0.23,0.23],c='k')
-plt.annotate("*",xy = (0.125,0.23), ha='center')
+    stat_results(FR_correct[i], FR_pre_error[i], i-dist,i, 0.3,'two-sided')
+    stat_results(FR_correct[i], FR_error[i], i-dist,i+dist, 0.33,'two-sided')
+    stat_results(FR_pre_error[i], FR_error[i], i,i+dist, 0.3,'two-sided')
 
-plt.savefig("FR_causal.png",dpi=200)
-
+plt.savefig("FR.png",dpi=300)
