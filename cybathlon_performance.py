@@ -24,7 +24,15 @@ time_total_mod      = []
 time_cup_mod        = []
 time_total_no_mod   = []
 time_cup_no_mod     = []
+score_no_mod        = []
+score_mod           = []
 
+# Score computation ###########################################################
+
+def score_computation(file_name):
+    df = pd.read_csv(file_name)
+    return len(np.where(df.iloc[:,1].to_numpy() == 'TaskCompleted')[0])
+    
 # Function time reading all ###################################################
 
 def time_reading_all(file_name):
@@ -93,7 +101,19 @@ for set_name in os.listdir('Data_Cybathlon/Heats_CRS08_cup_no_mod'):
     for file_name in os.listdir('Data_Cybathlon/Heats_CRS08_cup_no_mod/' + set_name):
         if "GameEvents" in file_name:
             time_cup_no_mod.append(time_reading_cup('Data_Cybathlon/Heats_CRS08_cup_no_mod/'+ set_name+'/'+file_name))
+  
+# Score computation ###########################################################           
+  
+for set_name in os.listdir('Data_Cybathlon/Heats_CRS08_score_mod'):
+    for file_name in os.listdir('Data_Cybathlon/Heats_CRS08_score_mod/' + set_name):
+        if "GameEvents" in file_name:
+            score_mod.append(score_computation('Data_Cybathlon/Heats_CRS08_score_mod/'+ set_name+'/'+file_name))
             
+for set_name in os.listdir('Data_Cybathlon/Heats_CRS08_score_no_mod'):
+    for file_name in os.listdir('Data_Cybathlon/Heats_CRS08_score_no_mod/' + set_name):
+        if "GameEvents" in file_name:
+            score_no_mod.append(score_computation('Data_Cybathlon/Heats_CRS08_score_no_mod/'+ set_name+'/'+file_name))
+  
 # Automatize stat results #####################################################
             
 def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2, axis_1,alt):
@@ -116,6 +136,8 @@ def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2, axis_1,alt):
 
 time_cup_mod = np.hstack(time_cup_mod)
 time_cup_no_mod = np.hstack(time_cup_no_mod)
+score_mod = np.hstack(score_mod)
+score_no_mod = np.hstack(score_no_mod)
 
 matplotlib.rcParams.update({'font.size': 12})
 
@@ -134,15 +156,23 @@ axs[0].set_ylabel("Idle task completion [s]")
 axs[0].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
 axs[0].legend()
 
-axs[1].bar(x1,[np.mean(time_total_no_mod)],
-        yerr=[np.std(time_total_no_mod)/np.sqrt(len(time_total_no_mod))], width = barWidth)
-axs[1].bar(x2,[np.mean(time_total_mod)],
-        yerr=[np.std(time_total_mod)/np.sqrt(len(time_total_mod))], width = barWidth)
-axs[1].set_ylabel("Total task completion [s]")
+# axs[1].bar(x1,[np.mean(time_total_no_mod)],
+#         yerr=[np.std(time_total_no_mod)/np.sqrt(len(time_total_no_mod))], width = barWidth)
+# axs[1].bar(x2,[np.mean(time_total_mod)],
+#         yerr=[np.std(time_total_mod)/np.sqrt(len(time_total_mod))], width = barWidth)
+# axs[1].set_ylabel("Total task completion [s]")
+# axs[1].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
+
+axs[1].bar(x1,[np.mean(score_no_mod)],
+        yerr=[np.std(score_no_mod)/np.sqrt(len(score_no_mod))], width = barWidth)
+axs[1].bar(x2,[np.mean(score_mod)],
+        yerr=[np.std(score_mod)/np.sqrt(len(score_mod))], width = barWidth)
+axs[1].set_ylabel("Total score [-]")
 axs[1].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
 
 stat_results(time_cup_no_mod, time_cup_mod, 0.175,0.525, 0,'greater')
-stat_results(time_total_no_mod, time_total_mod, 0.175,0.525, 1,'greater')
+# stat_results(time_total_no_mod, time_total_mod, 0.175,0.525, 1,'greater')
+stat_results(score_no_mod, score_mod, 0.175,0.525, 1,'less')
 
 fig.tight_layout()
 
