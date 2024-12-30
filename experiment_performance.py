@@ -61,6 +61,12 @@ file_names_BCI03_no_mod = [
   # 'BCI03_235_6_data.mat',
     'BCI03_235_7_data.mat',
     'BCI03_235_9_data.mat',
+    
+    'BCI03_277_8_data.mat',
+    'BCI03_277_10_data.mat',
+    'BCI03_277_12_data.mat',
+    'BCI03_277_16_data.mat',
+    'BCI03_277_18_data.mat',
  ]
 
 file_names_BCI03_mod = [
@@ -74,10 +80,16 @@ file_names_BCI03_mod = [
         'BCI03_233_16_data.mat', #
         'BCI03_235_8_data.mat',
         'BCI03_235_10_data.mat',
+        
+        'BCI03_277_7_data.mat',
+        'BCI03_277_9_data.mat',
+        'BCI03_277_11_data.mat',
+        'BCI03_277_17_data.mat',
+        'BCI03_277_19_data.mat',
   ]
 
-no_mod_success_number = [13,17,20,25,14,17,17,26,14]
-mod_success_number =    [22,29,27,25,17,17,17,32,12]
+no_mod_success_number = [13,17,20,25,14,17,17,26,14,   20 ,10,12,6,3]
+mod_success_number =    [22,29,27,25,17,17,17,32,12,   26, 7 ,8, 6,4]
 
 file_names_CRS08_no_mod = [
     'CRS08_73H_3_data.mat',
