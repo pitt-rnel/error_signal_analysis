@@ -121,7 +121,7 @@ def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2, axis_1,alt):
         res_stats = stats.ttest_rel(no_mod_values, mod_values,alternative=alt)
     else:
         res_stats = stats.ttest_ind(no_mod_values, mod_values,alternative=alt)
-    y_max = max([np.mean(no_mod_values),np.mean(mod_values)])*1.1
+    y_max = max([np.mean(no_mod_values),np.mean(mod_values)])*1.2
     if res_stats.pvalue < 0.001:
         axs[axis_1].plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
         axs[axis_1].annotate("***",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
@@ -173,6 +173,9 @@ axs[1].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
 stat_results(time_cup_no_mod, time_cup_mod, 0.175,0.525, 0,'greater')
 # stat_results(time_total_no_mod, time_total_mod, 0.175,0.525, 1,'greater')
 stat_results(score_no_mod, score_mod, 0.175,0.525, 1,'less')
+
+axs[0].spines[['right', 'top']].set_visible(False)
+axs[1].spines[['right', 'top']].set_visible(False)
 
 fig.tight_layout()
 
