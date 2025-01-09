@@ -188,10 +188,30 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
         
         gnb = GaussianNB(priors=[len(np.where(y == -1)[0])/len(y),len(np.where(y == 2)[0])/len(y)])
         
-        # kf = KFold(n_splits=K,shuffle=True,random_state=2)
-        kf = KFold(n_splits=K)
+        kf = KFold(n_splits=K,shuffle=True,random_state=2)
+        # kf = KFold(n_splits=K)
         
         for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
+            
+            # Normal ########################################################
+            X_train = X_normal[idx_train]
+            y_train = y[idx_train]
+            y_train[y_train==-1]=0
+            y_train[y_train==2]=1
+            
+            gnb.fit(X_train, y_train)
+            c = gnb.predict_proba(X_normal[idx_test])
+            X_r = np.zeros(len(idx_test))
+            for i in range(len(idx_test)):
+                if c[i,1] > nu:
+                    X_r[i] = 1
+                            
+            y_test = y[idx_test]
+            y_test[y_test==-1]=0
+            y_test[y_test==2]=1
+            
+            X_r_global_normal = np.hstack((X_r_global_normal,X_r)) 
+            idx_test_global_normal = np.hstack((idx_test_global_normal,idx_test)) 
  
             # Improved ########################################################
             X_train = X_improved[idx_train]
@@ -213,25 +233,7 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
             X_r_global_improved = np.hstack((X_r_global_improved,X_r)) 
             idx_test_global_improved = np.hstack((idx_test_global_improved,idx_test)) 
             
-            # Normal ########################################################
-            X_train = X_normal[idx_train]
-            y_train = y[idx_train]
-            y_train[y_train==-1]=0
-            y_train[y_train==2]=1
             
-            gnb.fit(X_train, y_train)
-            c = gnb.predict_proba(X_normal[idx_test])
-            X_r = np.zeros(len(idx_test))
-            for i in range(len(idx_test)):
-                if c[i,1] > nu:
-                    X_r[i] = 1
-                            
-            y_test = y[idx_test]
-            y_test[y_test==-1]=0
-            y_test[y_test==2]=1
-            
-            X_r_global_normal = np.hstack((X_r_global_normal,X_r)) 
-            idx_test_global_normal = np.hstack((idx_test_global_normal,idx_test)) 
             
         idx_thr_normal = np.where(X_r_global_normal ==0)[0]
         idx_thr_improved = np.where(X_r_global_improved ==0)[0]
@@ -249,20 +251,57 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
                                                  (idx_plot[idx_test_global_improved[idx_thr_improved]] <= idx_error[idx_switch_red[i+1]]))[0]
                 if len(correct_detection_idx) > 0:
                     delay.append(idx_plot[idx_test_global_improved[idx_thr_improved]][correct_detection_idx[0]]/50 - idx_error[idx_switch_red[i]+1]/50)
-        delay_improved[file_names_idx].append(np.mean(delay))
+        delay_improved[file_names_idx].append(np.mean(delay))            
                 
-                
-idx = 2
-delay_normal[idx]   
-delay_improved[idx]  
-np.mean(delay_normal[idx])  
-np.mean(delay_improved[idx])  
-
-stats.ttest_rel(delay_improved[idx]  , delay_normal[idx]   ,alternative='less')      
-            # Normal ##########################################################
+# Automatize stat results #####################################################
             
-                
-        # Classification results ######################################################
-
+def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2,alt):
+    if len(no_mod_values) == len(mod_values):
+        res_stats = stats.ttest_rel(no_mod_values, mod_values,alternative=alt)
+    else:
+        res_stats = stats.ttest_ind(no_mod_values, mod_values,alternative=alt)
+    y_max = max([max(no_mod_values),max(mod_values)])*1.1
+    if res_stats.pvalue < 0.001:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("***",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.01:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("**",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.05:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+        
+def define_box_properties(plot_name, color_code, label):
+    for k, v in plot_name.items():
+        plt.setp(plot_name.get(k), color=color_code)         
+    # use plot function to draw a small line to name the legend.
+    plt.plot([], c=color_code, label=label)
+    # plt.legend()
         
 # Plot results ################################################################
+
+matplotlib.rcParams.update({'font.size': 13})
+dist = 0.15
+fig,axs=plt.subplots()
+
+ticks = ['C2','P2', 'P3', 'P4']
+plot1 = plt.boxplot([delay_normal[0],delay_normal[1],delay_normal[2],delay_normal[3]],
+                               positions=np.array(np.arange(4))-dist, 
+                               widths=0.25,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
+plot2 = plt.boxplot([delay_improved[0],delay_improved[1],delay_improved[2],delay_improved[3]],
+                               positions=np.array(np.arange(4))+dist,  
+                               widths=0.25,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
+define_box_properties(plot1, 'tab:blue', 'Correct')
+define_box_properties(plot2, 'tab:orange', 'Pre-error')
+plt.xticks(np.arange(0, len(ticks)), ticks)
+plt.ylabel('Detection delay (s)')
+# plt.grid()
+axs.legend([plot1["boxes"][0], plot2["boxes"][0]], ['Normal', 'Improved'], loc='lower left')
+axs.spines[['right', 'top']].set_visible(False)
+stat_results(delay_normal[0], delay_improved[0], 0-dist,0+dist, 'greater')
+stat_results(delay_normal[1], delay_improved[1], 1-dist,1+dist, 'greater')
+stat_results(delay_normal[2], delay_improved[2], 2-dist,2+dist, 'greater')
+stat_results(delay_normal[3], delay_improved[3], 3-dist,3+dist, 'greater')
+axs.spines[['right', 'top']].set_visible(False)
+fig.tight_layout()
+plt.savefig('detection_delay.png', dpi=300)
