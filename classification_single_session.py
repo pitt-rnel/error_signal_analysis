@@ -37,10 +37,10 @@ nu = 0.02
 tmax = round(50*245)
 tmin = round(50*232)
 
-import matplotlib
-font = {'family' : 'normal',
-        'size'   : 13}
-matplotlib.rc('font', **font)
+# import matplotlib
+# font = {'family' : 'normal',
+#         'size'   : 13}
+# matplotlib.rc('font', **font)
 
 # Data reading ################################################################
 
@@ -162,6 +162,14 @@ transformer = FactorAnalysis(n_components=20)
 transformer.fit(frm)
 frm_ = transformer.transform(frm)
 
+X = []
+for i in range(round(len(types)/D)):
+    if np.all(types[(i*D):((i+1)*D)] == -1):
+        X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
+    elif np.all(types[(i*D):((i+1)*D)] == 2):
+        X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
+X = np.array(X)
+
 # CV Bayes ####################################################################
 
 X_r_global = []
@@ -171,31 +179,11 @@ y_test_global = []
 
 sum_total = 0
 sum_correct = 0
-kf = KFold(n_splits=K,shuffle=True,random_state=10)
-for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
-    X = []
+# kf = KFold(n_splits=K,shuffle=True,random_state=10)
+kf = KFold(n_splits=K)
 
-    # Dim reduction ###########################################################
-    
-    # idx_test_lda = np.arange(idx_plot[idx_test][0],idx_plot[idx_test][-1]+D)
-    # idx_train_lda = [i for i in range(frm.shape[0]) if i not in idx_test_lda]
-  
-    # transformer = FactorAnalysis(n_components=20)
-    # transformer.fit(frm[idx_train_lda,:])
-    # frm_ = transformer.transform(frm)
-    
-    ###########################################################################
-        
-    for i in range(round(len(types)/D)):
-        if np.all(types[(i*D):((i+1)*D)] == -1):
-            X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
-        elif np.all(types[(i*D):((i+1)*D)] == 2):
-            X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
-    # for i in range(len(idx_switch_yellow)):
-    #     X.append((frm_[idx_pre_error[idx_switch_yellow[i]+1]:idx_pre_error[idx_switch_yellow[i]+1]+D,:]).reshape(D*frm_.shape[1]))
-        
-    X = np.array(X)
-    
+for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
+
     gnb = GaussianNB(priors=[len(np.where(y == -1)[0])/len(y),len(np.where(y == 2)[0])/len(y)])
     
     X_train = X[idx_train]
@@ -357,3 +345,6 @@ ax = plt.gca()
 ax.set_aspect('equal', adjustable='box')
 fig.tight_layout()
 plt.savefig('visualization2.png',dpi=300)
+
+    
+
