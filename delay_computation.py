@@ -81,7 +81,7 @@ file_names_BCI03 = [
 # Pre-error window length
 d = 4
 # Delay between data and behavior
-dd = 4
+dd = d
 # Length of windows to be analyzed
 D = 4
 # K_fold
