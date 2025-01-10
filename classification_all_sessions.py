@@ -243,7 +243,7 @@ def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2,alt):
         res_stats = stats.ttest_rel(no_mod_values, mod_values,alternative=alt)
     else:
         res_stats = stats.ttest_ind(no_mod_values, mod_values,alternative=alt)
-    y_max = max([max(no_mod_values),max(mod_values)])*1.01
+    y_max = max([max(no_mod_values),max(mod_values)])*1.03
     if res_stats.pvalue < 0.001:
         axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
         axs.annotate("***",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
@@ -253,13 +253,6 @@ def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2,alt):
     elif res_stats.pvalue < 0.05:
         axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
         axs.annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
-        
-def define_box_properties(plot_name, color_code, label):
-    for k, v in plot_name.items():
-        plt.setp(plot_name.get(k), color=color_code)         
-    # use plot function to draw a small line to name the legend.
-    plt.plot([], c=color_code, label=label)
-    # plt.legend()
         
 # Plot results ################################################################
 
@@ -274,8 +267,12 @@ plot1 = plt.boxplot([chance_levels[0],chance_levels[1],chance_levels[2],chance_l
 plot2 = plt.boxplot([accuracies[0],accuracies[1],accuracies[2],accuracies[3]],
                                positions=np.array(np.arange(4))+dist,  
                                widths=0.25,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
-define_box_properties(plot1, 'tab:blue', 'Correct')
-define_box_properties(plot2, 'tab:orange', 'Pre-error')
+
+for patch in plot1['boxes']:
+    patch.set_facecolor("gainsboro")
+for patch in plot2['boxes']:
+    patch.set_facecolor("dimgrey")
+
 plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Classification accuracy (-)')
 # plt.grid()
@@ -286,6 +283,9 @@ stat_results(chance_levels[1], accuracies[1], 1-dist,1+dist, 'less')
 stat_results(chance_levels[2], accuracies[2], 2-dist,2+dist, 'less')
 stat_results(chance_levels[3], accuracies[3], 3-dist,3+dist, 'less')
 axs.spines[['right', 'top']].set_visible(False)
+plt.axvline(x=0.5,linestyle='--',c='k')
+plt.axvline(x=1.5,linestyle='--',c='k')
+plt.axvline(x=2.5,linestyle='--',c='k')
 fig.tight_layout()
 plt.savefig('classification_d' + str(d) + '.png', dpi=300)
 
@@ -296,8 +296,10 @@ plot1 = plt.boxplot([ang_error_not_detected[0],ang_error_not_detected[1],ang_err
 plot2 = plt.boxplot([ang_error_detected[0],ang_error_detected[1],ang_error_detected[2],ang_error_detected[3]],
                                positions=np.array(np.arange(4))+dist,  
                                widths=0.25,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
-define_box_properties(plot1, 'tab:blue', 'Correct')
-define_box_properties(plot2, 'tab:orange', 'Pre-error')
+for patch in plot1['boxes']:
+    patch.set_facecolor("tab:green")
+for patch in plot2['boxes']:
+    patch.set_facecolor("tab:red")
 plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Angular error (°)')
 # plt.grid()
@@ -308,6 +310,9 @@ stat_results(ang_error_not_detected[1], ang_error_detected[1], 1-dist,1+dist, 'l
 stat_results(ang_error_not_detected[2], ang_error_detected[2], 2-dist,2+dist, 'less')
 stat_results(ang_error_not_detected[3], ang_error_detected[3], 3-dist,3+dist, 'less')
 axs.spines[['right', 'top']].set_visible(False)
+plt.axvline(x=0.5,linestyle='--',c='k')
+plt.axvline(x=1.5,linestyle='--',c='k')
+plt.axvline(x=2.5,linestyle='--',c='k')
 fig.tight_layout()
 plt.savefig('angular_error_d' + str(d) + '.png', dpi=300)
 
