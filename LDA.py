@@ -98,13 +98,15 @@ X_r = lda.fit(X, y).transform(X)
 # Results plots ###############################################################
 
 fig, axs = plt.subplots()
-for c, i, label in zip("ryg", [-1, 1, 2], ["Error","Pre-error","Correct"]):
+for c, i, label in zip(["tab:red","tab:green","tab:olive"], [-1, 2, 1], ["Error","Correct","Pre-error"]):
     axs.scatter(X_r[y == i, 0], X_r[y == i, 1], c=c,label = label)
 axs.set_xlabel("LDA axis 1 [-]")
 axs.set_ylabel("LDA axis 2 [-]")
-axs.grid()
+# axs.grid()
 plt.legend()
+axs.spines[['right', 'top']].set_visible(False)
+
 fig.tight_layout()
-plt.savefig('LDA.png', dpi=200)
+plt.savefig('LDA.png', dpi=300)
 
 
