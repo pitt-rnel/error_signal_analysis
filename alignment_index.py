@@ -203,30 +203,35 @@ def stat_results(values1, values2, x_pos_1, x_pos_2,y_max,alt):
         
 # Results #####################################################################
 
-dist = 0.29
+dist = 0.25
 fig,axs=plt.subplots()
 ticks = ['C2','P2', 'P3', 'P4']
 correct_vs_error_plot = plt.boxplot([correct_vs_error[0],correct_vs_error[1],correct_vs_error[2],correct_vs_error[3]],
                                 positions=np.array(np.arange(4))-dist, 
-                                widths=0.25,showfliers=False)
+                                widths=0.2,showfliers=False,patch_artist=True)
 correct_vs_pre_error_plot = plt.boxplot([correct_vs_pre_error[0],correct_vs_pre_error[1],correct_vs_pre_error[2],correct_vs_pre_error[3]],
                                 positions=np.array(np.arange(4)), 
-                                widths=0.25,showfliers=False)
+                                widths=0.2,showfliers=False,patch_artist=True)
 control_plot = plt.boxplot([control[0],control[1],control[2],control[3]],
                                 positions=np.array(np.arange(4))+dist, 
-                                widths=0.25,showfliers=False)
-def define_box_properties(plot_name, color_code, label):
-    for k, v in plot_name.items():
-        plt.setp(plot_name.get(k), color=color_code)         
-    # use plot function to draw a small line to name the legend.
-    plt.plot([], c=color_code, label=label)
-    plt.legend() 
-define_box_properties(correct_vs_error_plot, 'tab:red', 'Correct vs. Error')
-define_box_properties(correct_vs_pre_error_plot, 'tab:orange', 'Correct vs. Pre-error')
-define_box_properties(control_plot, 'tab:blue', 'Control')
+                                widths=0.2,showfliers=False,patch_artist=True)
+
+for patch in correct_vs_error_plot['boxes']:
+    patch.set_facecolor("tab:red")
+for patch in correct_vs_pre_error_plot['boxes']:
+    patch.set_facecolor("tab:orange")
+for patch in control_plot['boxes']:
+    patch.set_facecolor("tab:blue")
+    
+axs.legend([correct_vs_error_plot["boxes"][0], 
+            correct_vs_pre_error_plot["boxes"][0],
+            control_plot["boxes"][0]], 
+           ['Correct vs. Error', 'Correct vs. Pre-error', 'Control'], 
+           loc='lower left')
+
 plt.xticks(np.arange(0, len(ticks)), ticks)
-plt.ylabel('Alignment index [-]')
-plt.grid()
+plt.ylabel('Alignment index (-)')
+# plt.grid()
 
 stat_results(correct_vs_error[0], control[0], 0-dist,0+dist, 1.03,'less')
 stat_results(correct_vs_pre_error[0], control[0], 0,0+dist, 1,'less')
@@ -240,7 +245,12 @@ stat_results(correct_vs_pre_error[2], control[2], 2,2+dist, 0.93,'less')
 stat_results(correct_vs_error[3], control[3], 3-dist,3+dist, 0.99,'less')
 stat_results(correct_vs_pre_error[3], control[3], 3,3+dist, 0.96,'less')
 
+plt.axvline(x=0.5,linestyle='--',c='k')
+plt.axvline(x=1.5,linestyle='--',c='k')
+plt.axvline(x=2.5,linestyle='--',c='k')
+axs.spines[['right', 'top']].set_visible(False)
+axs.set_xlim(-0.5, 3.5)
 plt.tight_layout()
-plt.savefig("alignment_index.png",dpi=200)
+plt.savefig("alignment_index.png",dpi=300)
 
 
