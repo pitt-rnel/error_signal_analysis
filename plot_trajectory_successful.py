@@ -111,7 +111,6 @@ for file_name_idx,file_name in enumerate(file_names):
 axs[2].scatter(np.array([0,2,1.4,0,-1.4,-2,-1.4,0,1.4])*0.1,np.array([0,0,1.4,2,1.4,0,-1.4,-2,-1.4])*0.1,c="k")
 axs[3].scatter(np.array([0,2,1.4,0,-1.4,-2,-1.4,0,1.4])*0.1,np.array([0,0,1.4,2,1.4,0,-1.4,-2,-1.4])*0.1,c="k")
 
-
 axs[0].spines[['right', 'top','left','bottom']].set_visible(False)
 axs[1].spines[['right', 'top','left','bottom']].set_visible(False)
 axs[2].spines[['right', 'top','left','bottom']].set_visible(False)
@@ -131,3 +130,6 @@ for ax in axs:
     for x,y in zip(np.array([0,2,1.4,0,-1.4,-2,-1.4,0,1.4])*0.1,np.array([0,0,1.4,2,1.4,0,-1.4,-2,-1.4])*0.1):
         circle2 = plt.Circle((x, y), 0.03, color='k', fill=False)
         ax.add_patch(circle2)
+        
+plt.savefig('plot_trajectory_successful.png', dpi=300)
+
