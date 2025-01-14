@@ -243,73 +243,69 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
 
 # plt.tight_layout()
 # plt.savefig("error_reconstruction_example.png",dpi=200)
+
+# Automatize stat results #####################################################
+
+def stat_results(values1, values2, x_pos_1, x_pos_2,y_max,alt):
+    if len(values1) == len(values2):
+        res_stats = stats.ttest_rel(values1, values2,alternative=alt)
+    else:
+        res_stats = stats.ttest_ind(values1, values2,alternative=alt)
+    if res_stats.pvalue < 0.001:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("***",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.01:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("**",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.05:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
             
 # Results #####################################################################
 
+dist = 0.25
 fig,axs=plt.subplots()
 ticks = ['C2','P2', 'P3', 'P4']
 correct_plot = plt.boxplot([res_correct[0],res_correct[1],res_correct[2],res_correct[3]],
-                                positions=np.array(np.arange(4))-0.29, 
-                                widths=0.25,showfliers=False)
+                                positions=np.array(np.arange(4))-dist, 
+                                widths=0.2,showfliers=True,patch_artist=True)
 pre_error_plot = plt.boxplot([res_pre_error[0],res_pre_error[1],res_pre_error[2],res_pre_error[3]],
                                 positions=np.array(np.arange(4)), 
-                                widths=0.25,showfliers=False)
+                                widths=0.2,showfliers=True,patch_artist=True)
 error_plot = plt.boxplot([res_error[0],res_error[1],res_error[2],res_error[3]],
-                                positions=np.array(np.arange(4))+0.29, 
-                                widths=0.25,showfliers=False)
-def define_box_properties(plot_name, color_code, label):
-    for k, v in plot_name.items():
-        plt.setp(plot_name.get(k), color=color_code)         
-    # use plot function to draw a small line to name the legend.
-    plt.plot([], c=color_code, label=label)
-     
-define_box_properties(correct_plot, 'tab:green', 'Correct')
-define_box_properties(pre_error_plot, 'tab:orange', 'Pre-error')
-define_box_properties(error_plot, 'tab:red', 'Error')
+                                positions=np.array(np.arange(4))+dist, 
+                                widths=0.2,showfliers=True,patch_artist=True)
+for patch in error_plot['boxes']:
+    patch.set_facecolor("tab:red")
+for patch in pre_error_plot['boxes']:
+    patch.set_facecolor("tab:orange")
+for patch in correct_plot['boxes']:
+    patch.set_facecolor("tab:green")
+    
+axs.legend([correct_plot["boxes"][0], 
+            pre_error_plot["boxes"][0],
+            error_plot["boxes"][0]], 
+           ['Correct', 'Pre-error', 'Error'], 
+           loc='upper left')
 plt.xticks(np.arange(0, len(ticks)), ticks)
-plt.ylabel('Reconstruction r2 [-]')
-plt.grid()
+plt.ylabel('Reconstruction r2 (-)]')
 
-for i in range(4):
-    
-    res_stats = stats.ttest_rel(res_correct[i], res_error[i])    
-    y_max = max([max(res_correct[i]),max(res_error[i])]) + 0.2
-    
-    if res_stats.pvalue < 0.001:
-        axs.plot([-0.29+i,0.29+i],[y_max,y_max],c='k')
-        axs.annotate("***",xy = (0+i,y_max), ha='center')
-    elif res_stats.pvalue < 0.01:
-        axs.plot([-0.29+i,0.29+i],[y_max,y_max],c='k')
-        axs.annotate("**",xy = (0+i,y_max), ha='center')
-    elif res_stats.pvalue < 0.05:
-        axs.plot([-0.29+i,0.29+i],[y_max,y_max],c='k')
-        axs.annotate("*",xy = (0+i,y_max), ha='center')
-        
-    res_stats = stats.ttest_rel(res_correct[i], res_pre_error[i])   
-    y_max = max([max(res_correct[i]),max(res_error[i])]) + 0.1
-    
-    if res_stats.pvalue < 0.001:
-        axs.plot([-0.29+i,-0.02+i],[y_max,y_max],c='k')
-        axs.annotate("***",xy = (-0.15+i,y_max), ha='center')
-    elif res_stats.pvalue < 0.01:
-        axs.plot([-0.29+i,-0.02+i],[y_max,y_max],c='k')
-        axs.annotate("**",xy = (-0.15+i,y_max), ha='center')
-    elif res_stats.pvalue < 0.05:
-        axs.plot([-0.29+i,-0.02+i],[y_max,y_max],c='k')
-        axs.annotate("*",xy = (-0.15+i,y_max), ha='center')
-        
-    res_stats = stats.ttest_rel(res_pre_error[i], res_error[i])   
-    y_max = max([max(res_correct[i]),max(res_error[i])]) + 0.1
-    
-    if res_stats.pvalue < 0.001:
-        axs.plot([0.02+i,0.29+i],[y_max,y_max],c='k')
-        axs.annotate("***",xy = (0.15+i,y_max), ha='center')
-    elif res_stats.pvalue < 0.01:
-        axs.plot([0.02+i,0.29+i],[y_max,y_max],c='k')
-        axs.annotate("**",xy = (0.15+i,y_max), ha='center')
-    elif res_stats.pvalue < 0.05:
-        axs.plot([0.02+i,0.29+i],[y_max,y_max],c='k')
-        axs.annotate("*",xy = (0.15+i,y_max), ha='center')
-plt.legend()
+stat_results(res_correct[0], res_pre_error[0], 0-dist,0,max(res_error[0])*1.1,'greater')
+stat_results(res_correct[0], res_error[0], 0-dist,0+dist,max(res_error[0])*1.2,'greater')
+
+stat_results(res_correct[1], res_pre_error[1], 1-dist,1,max(res_pre_error[1])*1.1,'greater')
+stat_results(res_correct[1], res_error[1], 1-dist,1+dist,max(res_pre_error[1])*1.2,'greater')
+
+stat_results(res_correct[2], res_pre_error[2], 2-dist,2,max(res_correct[2])*1.1,'greater')
+stat_results(res_correct[2], res_error[2], 2-dist,2+dist,max(res_correct[2])*1.2,'greater')
+
+stat_results(res_correct[3], res_pre_error[3], 3-dist,3,max(res_pre_error[3])*1.1,'greater')
+stat_results(res_correct[3], res_error[3], 3-dist,3+dist,max(res_pre_error[3])*1.2,'greater')
+
+plt.axvline(x=0.5,linestyle='--',c='k')
+plt.axvline(x=1.5,linestyle='--',c='k')
+plt.axvline(x=2.5,linestyle='--',c='k')
+axs.spines[['right', 'top']].set_visible(False)
+axs.set_xlim(-0.5, 3.5)
 plt.tight_layout()
 plt.savefig("error_reconstruction.png",dpi=300)
