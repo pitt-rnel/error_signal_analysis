@@ -15,8 +15,12 @@ import os
 import scipy.io
 from scipy import stats
 import matplotlib.pyplot as plt
-import matplotlib
 # %matplotlib qt
+
+# import matplotlib
+# font = {'family' : 'normal',
+#         'size'   : 17}
+# matplotlib.rc('font', **font)
 
 # Parameters ##################################################################
 
@@ -143,9 +147,9 @@ for idx_part, part in enumerate([file_names_CRS02b]):
             t = t + len(idx_center_start)
             
             if mod == 0:                
-                acq_rate_no_mod[idx_part].append(t/T)
+                acq_rate_no_mod[idx_part].append(T/t)
             elif mod == 1:                
-                acq_rate_mod[idx_part].append(t/T)
+                acq_rate_mod[idx_part].append(T/t)
             
             # Path efficiency #####################################################
             
@@ -225,59 +229,76 @@ diff_mod = [1,1.5,1.5]
                            
 # Plot results ################################################################
 
-matplotlib.rcParams.update({'font.size': 12})
+# Automatize stat results #####################################################
+            
+def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2,y_max,axis,alt):
+    if len(no_mod_values) == len(mod_values):
+        res_stats = stats.ttest_rel(no_mod_values, mod_values,alternative=alt)
+    else:
+        res_stats = stats.ttest_ind(no_mod_values, mod_values,alternative=alt)
+    # y_max = max([np.mean(no_mod_values),np.mean(mod_values)])*1.1
+    if res_stats.pvalue < 0.001:
+        axs[axis].plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs[axis].annotate("***",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.01:
+        axs[axis].plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs[axis].annotate("**",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.05:
+        axs[axis].plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs[axis].annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+
+# matplotlib.rcParams.update({'font.size': 12})
 
 fig, axs = plt.subplots(1, 2,figsize=(6, 3))
 ticks = ['P2']
 barWidth = 0.35
-x0 = np.arange(len(ticks)) 
-x1 = [x + 0.5*barWidth for x in x0] 
-x2 = [x + 1.5*barWidth for x in x0] 
+dist = 0.25
 
-axs[0].bar(x1,[np.mean(acq_rate_no_mod[0])],
-        yerr=[np.std(acq_rate_no_mod[0])/np.sqrt(len(acq_rate_no_mod[0]))], width = barWidth, label = "Modulation OFF")
-axs[0].bar(x2,[np.mean(acq_rate_mod[0])],
-        yerr=[np.std(acq_rate_mod[0])/np.sqrt(len(acq_rate_mod[0]))], width = barWidth, label = "Modulation ON")
-axs[0].set_ylabel("Acquisition rate [-/s]")
-axs[0].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
-axs[0].legend()
-axs[0].set_ylim([0, 0.6])
+no_mod_plot = axs[0].boxplot(acq_rate_no_mod[0],
+                               positions=[0-dist], 
+                               widths=barWidth,showfliers=True,patch_artist=True)
+mod_plot = axs[0].boxplot(acq_rate_mod[0],
+                               positions=[0+dist], 
+                               widths=barWidth,showfliers=True,patch_artist=True)
+for patch in no_mod_plot['boxes']:
+    patch.set_facecolor("tab:blue")
+for patch in mod_plot['boxes']:
+    patch.set_facecolor("tab:orange")
+# axs[0].legend([no_mod_plot["boxes"][0], 
+#             mod_plot["boxes"][0]], 
+#             ['Mod. OFF', 'Mod. ON'], 
+#             loc='upper left')
+axs[0].set_ylabel("Completion time (s)")
+stat_results(acq_rate_no_mod[0], acq_rate_mod[0], 0-dist,0+dist,max(acq_rate_no_mod[0])*1.05,0,'greater')
+axs[0].spines[['right', 'top']].set_visible(False)
+axs[0].set_xticks(np.arange(0, len(ticks)), ticks)
 
-axs[1].bar(x1,[np.mean(diff_no_mod)],
-        yerr=[np.std(diff_no_mod)/np.sqrt(len(diff_no_mod))], width = barWidth)
-axs[1].bar(x2,[np.mean(diff_mod)],
-        yerr=[np.std(diff_mod)/np.sqrt(len(diff_mod))], width = barWidth)
-axs[1].set_ylabel("Reported difficulty [-]")
-axs[1].set_xticks([r + barWidth for r in range(len(ticks))],ticks)
-axs[1].set_ylim([0, 3.0])
+no_mod_plot = axs[1].boxplot(diff_no_mod,
+                               positions=[0-dist], 
+                               widths=barWidth,showfliers=True,patch_artist=True)
+mod_plot = axs[1].boxplot(diff_mod,
+                               positions=[0+dist], 
+                               widths=barWidth,showfliers=True,patch_artist=True)
+for patch in no_mod_plot['boxes']:
+    patch.set_facecolor("tab:blue")
+for patch in mod_plot['boxes']:
+    patch.set_facecolor("tab:orange")
+# axs[0].legend([no_mod_plot["boxes"][0], 
+#             mod_plot["boxes"][0]], 
+#             ['Mod. OFF', 'Mod. ON'], 
+#             loc='upper left')
+axs[1].set_ylabel("Reported difficulty (-)")
+stat_results(diff_no_mod, diff_mod, 0-dist,0+dist,max(diff_no_mod)*1.05,1,'greater')
+axs[1].spines[['right', 'top']].set_visible(False)
+axs[1].set_xticks(np.arange(0, len(ticks)), ticks)
 
 fig.tight_layout()
-
-res_stats_CRS02 = stats.ttest_ind(acq_rate_no_mod[0], acq_rate_mod[0],alternative='less')
-y_max = max([np.mean(acq_rate_no_mod[0]),np.mean(acq_rate_mod[0])]) + 0.1
-axs[0].plot([0.175,0.525],[y_max,y_max],c='k')
-if res_stats_CRS02.pvalue < 0.001:
-    axs[0].annotate("***",xy = (0.35,y_max), ha='center')
-elif res_stats_CRS02.pvalue < 0.01:
-    axs[0].annotate("**",xy = (0.35,y_max), ha='center')
-elif res_stats_CRS02.pvalue < 0.05:
-    axs[0].annotate("*",xy = (0.35,y_max), ha='center')
-  
-res_stats_CRS02 = stats.ttest_ind(diff_no_mod, diff_mod,alternative='greater')
-y_max = max([np.mean(diff_no_mod),np.mean(diff_mod)]) + 0.5
-axs[1].plot([0.175,0.525],[y_max,y_max],c='k')
-if res_stats_CRS02.pvalue < 0.001:
-    axs[1].annotate("***",xy = (0.35,y_max), ha='center')
-elif res_stats_CRS02.pvalue < 0.01:
-    axs[1].annotate("**",xy = (0.35,y_max), ha='center')
-elif res_stats_CRS02.pvalue < 0.05:
-    axs[1].annotate("*",xy = (0.35,y_max), ha='center')
 
 plt.savefig('experiment_performanceHR.png', dpi=200)
 
 # Plot results ################################################################
 
-matplotlib.rcParams.update({'font.size': 12})
+# matplotlib.rcParams.update({'font.size': 12})
 
 fig, axs = plt.subplots(1, 8,figsize=(15, 3))
 ticks = ['P2']
