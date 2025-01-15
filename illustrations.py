@@ -80,29 +80,32 @@ for i in phase_change_idx:
 idx_switch_green = [i for i in range(len(idx_correct)-1) if np.diff(idx_correct)[i] > 1]
 for i in range(len(idx_switch_green)-1):
     if i == 0:
-        axs.axvspan(idx_correct[idx_switch_green[i]+1], idx_correct[idx_switch_green[i+1]], color='green', alpha=alpha,label='Ground-truth error increase')
+        axs.axvspan(idx_correct[idx_switch_green[i]+1], idx_correct[idx_switch_green[i+1]], color='green', alpha=alpha,label='Correct control')
     else:
         axs.axvspan(idx_correct[idx_switch_green[i]+1], idx_correct[idx_switch_green[i+1]], color='green', alpha=alpha)    
 axs.axvspan(idx_correct[idx_switch_green[-1]+1], idx_correct[-1], color='green', alpha=0.2)
-        
-idx_switch_red = [i for i in range(len(idx_error)-1) if np.diff(idx_error)[i] > 1]
-idx_switch_red.insert(0,0)
-for i in range(len(idx_switch_red)-1):
-    if i == 0:
-        axs.axvspan(idx_error[idx_switch_red[i]+1], idx_error[idx_switch_red[i+1]], color='red', alpha=alpha,label='Ground-truth error increase')
-    else:
-        axs.axvspan(idx_error[idx_switch_red[i]+1], idx_error[idx_switch_red[i+1]], color='red', alpha=alpha)
-axs.axvspan(idx_error[idx_switch_red[-1]+1], idx_error[-1], color='red', alpha=0.2)
 
 idx_switch_yellow = [i for i in range(len(idx_pre_error)-1) if np.diff(idx_pre_error)[i] > 1]
 idx_switch_yellow.insert(0,0)
 for i in range(len(idx_switch_yellow)-1):
     if i == 0:
-        axs.axvspan(idx_pre_error[idx_switch_yellow[i]+1], idx_pre_error[idx_switch_yellow[i+1]], color='yellow', alpha=alpha,label='Ground-truth error increase')
+        axs.axvspan(idx_pre_error[idx_switch_yellow[i]+1], idx_pre_error[idx_switch_yellow[i+1]], color='yellow', alpha=alpha,label='Pre-error window')
     else:
         axs.axvspan(idx_pre_error[idx_switch_yellow[i]+1], idx_pre_error[idx_switch_yellow[i+1]], color='yellow', alpha=alpha)
 axs.axvspan(idx_pre_error[idx_switch_yellow[-1]+1], idx_pre_error[-1], color='yellow', alpha=0.2)
+        
+idx_switch_red = [i for i in range(len(idx_error)-1) if np.diff(idx_error)[i] > 1]
+idx_switch_red.insert(0,0)
+for i in range(len(idx_switch_red)-1):
+    if i == 0:
+        axs.axvspan(idx_error[idx_switch_red[i]+1], idx_error[idx_switch_red[i+1]], color='red', alpha=alpha,label='Erroneous control')
+    else:
+        axs.axvspan(idx_error[idx_switch_red[i]+1], idx_error[idx_switch_red[i+1]], color='red', alpha=alpha)
+axs.axvspan(idx_error[idx_switch_red[-1]+1], idx_error[-1], color='red', alpha=0.2)
 
+
+
+axs.legend()
 axs.set_xlabel("Time (s)")
 axs.set_ylabel("Distance (m)")
 axs.set_xlim([tmin, tmax])

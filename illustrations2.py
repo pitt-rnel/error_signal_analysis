@@ -100,8 +100,9 @@ axs.annotate('Error \n detected', xy=(66.22*50, 0.13), xytext=(66.22*50, 0.16),
 
 axs.set_xlim([tmin, tmax])
 axs.set_ylim([0.05, 0.21])
-fig.tight_layout()
 plt.axis('off')
+plt.title(r'$d=0$ ms')
+fig.tight_layout()
 plt.savefig('example_traj3.png',dpi=300)
 
 # Plots #######################################################################
@@ -145,6 +146,7 @@ axs.annotate('Error \n detected', xy=(65.67*50, 0.11), xytext=(65.67*50, 0.14),
 
 axs.set_xlim([tmin, tmax])
 axs.set_ylim([0.05, 0.21])
-fig.tight_layout()
 plt.axis('off')
+plt.title(r'$d=$'+str(4*20)+' ms')
+fig.tight_layout()
 plt.savefig('example_traj4.png',dpi=300)
