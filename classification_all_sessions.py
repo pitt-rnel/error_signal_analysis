@@ -128,9 +128,28 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
         alpha = np.diff(kin,axis=0)
         beta = -np.array([kin[:,0] - targ_pos[:,1],kin[:,1] - targ_pos[:,0]])[:,1:].T
         for j in range(alpha.shape[0]):
-            angular_error.append(np.arccos((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))*180/np.pi)
+                if np.all(alpha[j] == [0., 0.]) or np.all(beta[j] == [-0., -0.]):
+                    angular_error.append(0)
+                elif np.any(np.isnan(kin[j+1,:])):
+                    angular_error.append(0)
+                elif np.abs(((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))) > 1:
+                    angular_error.append(0)
+                else:
+                    angular_error.append(np.arccos((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))*180/np.pi)
         angular_error = np.array(angular_error)
         
+        # Verification ########################################################
+        
+        # tmin = round(5100)
+        # tmax = round(5200)
+        # t = range(tmin,tmax)
+        # fig,axs=plt.subplots(figsize=(6,6))
+        # axs.scatter(-kin[tmin:tmax,0],kin[tmin:tmax,1],marker='.',c=t)
+        # axs.scatter([-targ_pos[tmin:tmax,1]],[targ_pos[tmin:tmax,0]],marker='o',s=100)
+        # axs.set_aspect('equal', adjustable='box')
+        # plt.figure()
+        # plt.plot(angular_error[tmin:tmax])
+
         # Epochs definition ###########################################################
         
         idx_error   = np.where(np.logical_and(np.diff(abs_distance)>0,np.diff(abs_distance)<0.1))[0]
