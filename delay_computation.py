@@ -20,6 +20,11 @@ from scipy import stats
 import matplotlib
 # %matplotlib qt
 
+import matplotlib
+font = {'family' : 'normal',
+        'size'   : 12}
+matplotlib.rc('font', **font)
+
 # Parameters ##################################################################
 
 file_names_CRS02b = [
@@ -291,7 +296,7 @@ for patch in plot2['boxes']:
 plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Detection delay (s)')
 # plt.grid()
-axs.legend([plot1["boxes"][0], plot2["boxes"][0]], [r'$d=0$', r'$d=N$'], loc='lower left')
+axs.legend([plot1["boxes"][0], plot2["boxes"][0]], [r'$d=0$ ms', r'$d=$'+str(D*20)+' ms'], loc='lower left')
 axs.spines[['right', 'top']].set_visible(False)
 stat_results(delay_normal[0], delay_improved[0], 0-dist,0+dist, 'greater')
 stat_results(delay_normal[1], delay_improved[1], 1-dist,1+dist, 'greater')
