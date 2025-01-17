@@ -249,9 +249,9 @@ for idx_part, part in enumerate([file_names_BCI03,file_names_CRS02b,file_names_C
             t = t + len(idx_center_start)
             
             if mod == 0:                
-                acq_rate_no_mod[idx_part].append(t/T)
+                acq_rate_no_mod[idx_part].append(T/t)
             elif mod == 1:                
-                acq_rate_mod[idx_part].append(t/T)
+                acq_rate_mod[idx_part].append(T/t)
             
             # Path efficiency #####################################################
             
@@ -276,12 +276,26 @@ for idx_part, part in enumerate([file_names_BCI03,file_names_CRS02b,file_names_C
                 alpha = np.diff(kin[idx_reach_start[i]:idx_reach_end[i],:],axis=0)
                 beta = -np.array([kin[idx_reach_start[i]:idx_reach_end[i],0] - targ_pos[idx_reach_start[i]:idx_reach_end[i],1],kin[idx_reach_start[i]:idx_reach_end[i],1] - targ_pos[idx_reach_start[i]:idx_reach_end[i],0]])[:,1:].T
                 for j in range(alpha.shape[0]):
-                    angular_error_temp.append(np.arccos((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))*180/np.pi)
+                    if np.all(alpha[j] == [0., 0.]) or np.all(beta[j] == [-0., -0.]):
+                        angular_error_temp.append(0)
+                    elif np.any(np.isnan(kin[j+1,:])):
+                        angular_error_temp.append(0)
+                    elif np.abs(((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))) > 1:
+                        angular_error_temp.append(0)
+                    else:
+                        angular_error_temp.append(np.arccos((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))*180/np.pi)
             for i in range(len(idx_center_start)):
                 alpha = np.diff(kin[idx_center_start[i]:idx_center_end[i],:],axis=0)
                 beta = -np.array([kin[idx_center_start[i]:idx_center_end[i],0] - targ_pos[idx_center_start[i]:idx_center_end[i],1],kin[idx_center_start[i]:idx_center_end[i],1] - targ_pos[idx_center_start[i]:idx_center_end[i],0]])[:,1:].T
                 for j in range(alpha.shape[0]):
-                    angular_error_temp.append(np.arccos((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))*180/np.pi)
+                    if np.all(alpha[j] == [0., 0.]) or np.all(beta[j] == [-0., -0.]):
+                        angular_error_temp.append(0)
+                    elif np.any(np.isnan(kin[j+1,:])):
+                        angular_error_temp.append(0)
+                    elif np.abs(((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))) > 1:
+                        angular_error_temp.append(0)
+                    else:
+                        angular_error_temp.append(np.arccos((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))*180/np.pi)
                                 
             if mod == 0:                
                 angular_error_no_mod[idx_part].append(np.nanmean(angular_error_temp))
@@ -373,7 +387,7 @@ for patch in mod_plot['boxes']:
 #             mod_plot["boxes"][0]], 
 #            ['Mod. OFF', 'Mod. ON'], 
 #            loc='upper left')
-axs[0].set_ylabel('Precent correct (%)')
+axs[0].set_ylabel('Percent correct (%)')
 stat_results(percent_correct_no_mod[0], percent_correct_mod[0], 0-dist,0+dist,max(percent_correct_mod[0])*1.05,0,'less')
 stat_results(percent_correct_no_mod[1], percent_correct_mod[1], 1-dist,1+dist,max(percent_correct_mod[1])*1.05,0,'less')
 stat_results(percent_correct_no_mod[2], percent_correct_mod[2], 2-dist,2+dist,max(percent_correct_mod[2])*1.05,0,'less')
