@@ -294,7 +294,7 @@ axs[1].set_xticks(np.arange(0, len(ticks)), ticks)
 
 fig.tight_layout()
 
-plt.savefig('experiment_performanceHR.png', dpi=200)
+plt.savefig('experiment_performanceHR.png', dpi=300)
 
 # Plot results ################################################################
 
