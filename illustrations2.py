@@ -61,27 +61,31 @@ phase_change_idx = np.where(np.diff(phase) != 0)[0]
 
 # Plots #######################################################################
 
-tmin = round(64.615*50)
-tmax = round(66.85*50)
+tmin = round(3228.49)
+tmax = round(3340.49)
 fig,axs=plt.subplots(figsize=(6.4,2.5))
 t = [i/50 for i in range(len(abs_distance))] 
 
-idx_switch_green = [i for i in range(len(idx_correct)-1) if np.diff(idx_correct)[i] > 1]
-for i in range(len(idx_switch_green)-1):
-    if i == 0:
-        axs.axvspan(idx_correct[idx_switch_green[i]+1], idx_correct[idx_switch_green[i+1]], color='green', alpha=alpha,label='Ground-truth error increase')
-    else:
-        axs.axvspan(idx_correct[idx_switch_green[i]+1], idx_correct[idx_switch_green[i+1]], color='green', alpha=alpha)    
-axs.axvspan(idx_correct[idx_switch_green[-1]+1], idx_correct[-1], color='green', alpha=0.2)
+# idx_switch_green = [i for i in range(len(idx_correct)-1) if np.diff(idx_correct)[i] > 1]
+# for i in range(len(idx_switch_green)-1):
+#     if i == 0:
+#         axs.axvspan(idx_correct[idx_switch_green[i]+1], idx_correct[idx_switch_green[i+1]], color='green', alpha=alpha,label='Ground-truth error increase')
+#     else:
+#         axs.axvspan(idx_correct[idx_switch_green[i]+1], idx_correct[idx_switch_green[i+1]], color='green', alpha=alpha)    
+# axs.axvspan(idx_correct[idx_switch_green[-1]+1], idx_correct[-1], color='green', alpha=0.2)
         
-idx_switch_red = [i for i in range(len(idx_error)-1) if np.diff(idx_error)[i] > 1]
-idx_switch_red.insert(0,0)
-for i in range(len(idx_switch_red)-1):
-    if i == 0:
-        axs.axvspan(idx_error[idx_switch_red[i]+1], idx_error[idx_switch_red[i+1]], color='red', alpha=alpha,label='Ground-truth error increase')
-    else:
-        axs.axvspan(idx_error[idx_switch_red[i]+1], idx_error[idx_switch_red[i+1]], color='red', alpha=alpha)
-axs.axvspan(idx_error[idx_switch_red[-1]+1], idx_error[-1], color='red', alpha=0.2)
+# idx_switch_red = [i for i in range(len(idx_error)-1) if np.diff(idx_error)[i] > 1]
+# idx_switch_red.insert(0,0)
+# for i in range(len(idx_switch_red)-1):
+#     if i == 0:
+#         axs.axvspan(idx_error[idx_switch_red[i]+1], idx_error[idx_switch_red[i+1]], color='red', alpha=alpha,label='Ground-truth error increase')
+#     else:
+#         axs.axvspan(idx_error[idx_switch_red[i]+1], idx_error[idx_switch_red[i+1]], color='red', alpha=alpha)
+# axs.axvspan(idx_error[idx_switch_red[-1]+1], idx_error[-1], color='red', alpha=0.2)
+
+axs.axvspan(0, 3284.5, color='green', alpha=0.2)
+axs.axvspan(3284.5, 3312.5, color='red', alpha=0.2)
+axs.axvspan(3312.5, 5000, color='green', alpha=0.2)
 
 axs.plot(abs_distance,linewidth=2)
 
@@ -91,7 +95,7 @@ for i in range(len(abs_distance)):
     # if i%28 == 0 :
     #     axs.axvline(x=i+8.27,c='k',linestyle='--')
         
-axs.annotate('Error \n detected', xy=(66.22*50, 0.13), xytext=(66.22*50, 0.16),
+axs.annotate('Error \n detected', xy=(3312.5, 0.13), xytext=(3312.5, 0.16),
             arrowprops=dict(facecolor='black', shrink=0.05),
             bbox = dict(boxstyle="round", fc="0.8"))
 # axs.annotate('Error \n detected', xy=(65.67*50, 0.11), xytext=(65.67*50, 0.14),
@@ -107,27 +111,32 @@ plt.savefig('example_traj3.png',dpi=300)
 
 # Plots #######################################################################
 
-tmin = round(64.615*50)
-tmax = round(66.85*50)
+tmin = round(3228.49)
+tmax = round(3340.49)
 fig,axs=plt.subplots(figsize=(6.4,2.5))
 t = [i/50 for i in range(len(abs_distance))] 
 
-idx_switch_green = [i for i in range(len(idx_correct)-1) if np.diff(idx_correct)[i] > 1]
-for i in range(len(idx_switch_green)-1):
-    if i == 0:
-        axs.axvspan(idx_correct[idx_switch_green[i]+1], idx_correct[idx_switch_green[i+1]], color='green', alpha=alpha,label='Ground-truth error increase')
-    else:
-        axs.axvspan(idx_correct[idx_switch_green[i]+1], idx_correct[idx_switch_green[i+1]], color='green', alpha=alpha)    
-axs.axvspan(idx_correct[idx_switch_green[-1]+1], idx_correct[-1], color='green', alpha=0.2)
+# idx_switch_green = [i for i in range(len(idx_correct)-1) if np.diff(idx_correct)[i] > 1]
+# for i in range(len(idx_switch_green)-1):
+#     if i == 0:
+#         axs.axvspan(idx_correct[idx_switch_green[i]+1], idx_correct[idx_switch_green[i+1]], color='green', alpha=alpha,label='Ground-truth error increase')
+#     else:
+#         axs.axvspan(idx_correct[idx_switch_green[i]+1], idx_correct[idx_switch_green[i+1]], color='green', alpha=alpha)    
+# axs.axvspan(idx_correct[idx_switch_green[-1]+1], idx_correct[-1], color='green', alpha=0.2)
         
-idx_switch_red = [i for i in range(len(idx_error)-1) if np.diff(idx_error)[i] > 1]
-idx_switch_red.insert(0,0)
-for i in range(len(idx_switch_red)-1):
-    if i == 0:
-        axs.axvspan(idx_error[idx_switch_red[i]+1], idx_error[idx_switch_red[i+1]], color='red', alpha=alpha,label='Ground-truth error increase')
-    else:
-        axs.axvspan(idx_error[idx_switch_red[i]+1], idx_error[idx_switch_red[i+1]], color='red', alpha=alpha)
-axs.axvspan(idx_error[idx_switch_red[-1]+1], idx_error[-1], color='red', alpha=0.2)
+# idx_switch_red = [i for i in range(len(idx_error)-1) if np.diff(idx_error)[i] > 1]
+# idx_switch_red.insert(0,0)
+# for i in range(len(idx_switch_red)-1):
+#     if i == 0:
+#         axs.axvspan(idx_error[idx_switch_red[i]+1], idx_error[idx_switch_red[i+1]], color='red', alpha=alpha,label='Ground-truth error increase')
+#     else:
+#         axs.axvspan(idx_error[idx_switch_red[i]+1], idx_error[idx_switch_red[i+1]], color='red', alpha=alpha)
+# axs.axvspan(idx_error[idx_switch_red[-1]+1], idx_error[-1], color='red', alpha=0.2)
+
+axs.axvspan(0, 3284.5-28, color='green', alpha=0.2)
+axs.axvspan(3284.5-28, 3284.5, color='yellow', alpha=0.2)
+axs.axvspan(3284.5, 3312.5, color='red', alpha=0.2)
+axs.axvspan(3312.5, 5000, color='green', alpha=0.2)
 
 axs.plot(abs_distance,linewidth=2)
 
@@ -140,7 +149,7 @@ for i in range(len(abs_distance)):
 # axs.annotate('Error \n detected', xy=(66.22*50, 0.13), xytext=(66.22*50, 0.16),
 #             arrowprops=dict(facecolor='black', shrink=0.05),
 #             bbox = dict(boxstyle="round", fc="0.8"))
-axs.annotate('Error \n detected', xy=(65.67*50, 0.11), xytext=(65.67*50, 0.14),
+axs.annotate('Error \n detected', xy=(3284.5, 0.11), xytext=(3284.5, 0.14),
             arrowprops=dict(facecolor='orange', shrink=0.05),
             bbox = dict(boxstyle="round", fc="0.8"))
 
