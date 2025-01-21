@@ -124,8 +124,8 @@ axs.axvspan(idx_error[idx_switch_red[-1]+1], idx_error[-1], color='red', alpha=0
 #         axs.axvspan(idx_pre_error[idx_switch_yellow[i]+1], idx_pre_error[idx_switch_yellow[i+1]], color='yellow', alpha=alpha)
 # axs.axvspan(idx_pre_error[idx_switch_yellow[-1]+1], idx_pre_error[-1], color='yellow', alpha=0.2)
 
-axs.set_xlabel("Time [s]")
-axs.set_ylabel("Distance [m]")
+axs.set_xlabel("Time (s)")
+axs.set_ylabel("Distance (-)")
 ticks_x = ticker.FuncFormatter(lambda x, pos: '{0:g}'.format(x/50))
 axs.xaxis.set_major_formatter(ticks_x)
 axs.grid()
@@ -315,7 +315,7 @@ idx_thr = np.where(X_r_global ==0)[0]
 axs.scatter(idx_plot[idx_test_global[idx_thr]],abs_distance[idx_plot[idx_test_global[idx_thr]]],c='r',label='Error detected', marker='x',zorder=2)    
 
 axs.set_xlabel("Time (s)")
-axs.set_ylabel("Distance (m)")
+axs.set_ylabel("Distance (-)")
 ticks_x = ticker.FuncFormatter(lambda x, pos: '{0:g}'.format(x/50))
 axs.xaxis.set_major_formatter(ticks_x)
 fig.tight_layout()
@@ -343,8 +343,8 @@ axs.annotate('Target', xy=(targ_pos[tmax,1], targ_pos[tmax,0]),
             bbox = dict(boxstyle="round", fc="0.8"))
 
 # axs.grid()
-axs.set_xlabel(r"$x$ (m)")
-axs.set_ylabel(r"$y$ (m)")
+axs.set_xlabel(r"$x$ (-)")
+axs.set_ylabel(r"$y$ (-)")
 ax = plt.gca()
 ax.set_aspect('equal', adjustable='box')
 fig.tight_layout()

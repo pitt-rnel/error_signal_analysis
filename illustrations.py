@@ -107,7 +107,7 @@ axs.axvspan(idx_error[idx_switch_red[-1]+1], idx_error[-1], color='red', alpha=0
 
 axs.legend()
 axs.set_xlabel("Time (s)")
-axs.set_ylabel("Distance (m)")
+axs.set_ylabel("Distance (-)")
 axs.set_xlim([tmin, tmax])
 axs.set_ylim([-0.007, 0.23])
 ticks_x = ticker.FuncFormatter(lambda x, pos: '{0:g}'.format(x/50 - 64.65))
