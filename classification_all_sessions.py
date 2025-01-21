@@ -332,6 +332,9 @@ axs.spines[['right', 'top']].set_visible(False)
 plt.axvline(x=0.5,linestyle='--',c='k')
 plt.axvline(x=1.5,linestyle='--',c='k')
 plt.axvline(x=2.5,linestyle='--',c='k')
+plt.axhline(y=90,linestyle='--',c='r',linewidth=2)
+plt.annotate("90°",(-0.6,91),c='r')
+
 fig.tight_layout()
 plt.savefig('angular_error_d' + str(d) + '.png', dpi=300)
 
