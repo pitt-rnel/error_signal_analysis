@@ -487,3 +487,127 @@ for ax in axs:
 
 fig.tight_layout()
 plt.savefig('experiment_performance.png', dpi=300)
+
+# Scatter plots ###############################################################
+
+fig,axs=plt.subplots()
+for idx_part,part in enumerate(['C2','P2','P4']):
+    axs.scatter(percent_correct_no_mod[idx_part],percent_correct_mod[idx_part],label=part)
+    axs.axline((0, 0), slope=1, color='black')
+    axs.set_aspect('equal', adjustable='box')
+axs.set_xlabel('Precent correct (no modulation)')
+axs.set_ylabel('Precent correct (modulation)')
+fig.legend()
+fig.tight_layout()
+
+fig,axs=plt.subplots()
+axs.scatter(BCI03_no_mod,BCI03_mod)
+axs.scatter(CRS02_no_mod,CRS02_mod)
+axs.scatter(CRS08_no_mod,CRS08_mod)
+axs.axline((1, 1), slope=1, color='black')
+axs.set_aspect('equal', adjustable='box')
+fig.tight_layout()
+
+fig,axs=plt.subplots()
+for idx_part,part in enumerate(['C2','P2','P4']):
+    axs.scatter(acq_rate_no_mod[idx_part],acq_rate_mod[idx_part],label=part)
+    axs.axline((1, 1), slope=1, color='black')
+    axs.set_aspect('equal', adjustable='box')
+fig.legend()
+fig.tight_layout()
+
+fig,axs=plt.subplots()
+for idx_part,part in enumerate(['C2','P2','P4']):
+    axs.scatter(path_efficiency_no_mod[idx_part],path_efficiency_mod[idx_part],label=part)
+    axs.axline((1, 1), slope=1, color='black')
+    axs.set_aspect('equal', adjustable='box')
+fig.tight_layout()
+
+fig,axs=plt.subplots()
+for idx_part,part in enumerate(['C2','P2','P4']):
+    axs.scatter(angular_error_no_mod[idx_part],angular_error_mod[idx_part],label=part)
+    axs.axline((30, 30), slope=1, color='black')
+    axs.set_aspect('equal', adjustable='box')
+fig.tight_layout()
+
+fig,axs=plt.subplots()
+for idx_part,part in enumerate(['C2','P2','P4']):
+    axs.scatter(variance_deviation_no_mod[idx_part],variance_deviation_mod[idx_part],label=part)
+    axs.axline((0, 0), slope=1, color='black')
+    axs.set_aspect('equal', adjustable='box')
+fig.tight_layout()
+
+# Swarm plots #################################################################
+
+def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2,y_max,alt):
+    if len(no_mod_values) == len(mod_values):
+        res_stats = stats.ttest_rel(no_mod_values, mod_values,alternative=alt)
+    else:
+        res_stats = stats.ttest_ind(no_mod_values, mod_values,alternative=alt)
+    # y_max = max([np.mean(no_mod_values),np.mean(mod_values)])*1.1
+    if res_stats.pvalue < 0.001:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("***",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.01:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("**",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.05:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+
+dist = 0.3
+ticks = ["C2","P2","P4"]
+
+fig,axs=plt.subplots()
+for idx_part,part in enumerate(['C2','P2','P4']):
+    axs.scatter(idx_part*np.ones(len(percent_correct_no_mod[idx_part]))-dist,percent_correct_no_mod[idx_part],c='tab:blue')
+    axs.scatter(idx_part*np.ones(len(percent_correct_mod[idx_part]))+dist,percent_correct_mod[idx_part],c='tab:orange')
+    for i in range(len(percent_correct_no_mod[idx_part])):
+        axs.plot([idx_part-dist,idx_part+dist],[percent_correct_no_mod[idx_part][i],percent_correct_mod[idx_part][i]],c='k')
+    stat_results(percent_correct_no_mod[idx_part], percent_correct_mod[idx_part], 
+                 idx_part-dist,idx_part+dist,110,'less')
+plt.xticks(np.arange(0, len(ticks)), ticks)
+axs.set_ylabel('Precent correct')
+fig.tight_layout()
+
+fig,axs=plt.subplots()
+axs.scatter(BCI03_no_mod,BCI03_mod)
+axs.scatter(CRS02_no_mod,CRS02_mod)
+axs.scatter(CRS08_no_mod,CRS08_mod)
+axs.axline((1, 1), slope=1, color='black')
+axs.set_aspect('equal', adjustable='box')
+fig.tight_layout()
+
+fig,axs=plt.subplots()
+for idx_part,part in enumerate(['C2','P2','P4']):
+    axs.scatter(idx_part*np.ones(len(acq_rate_no_mod[idx_part]))-dist,acq_rate_no_mod[idx_part],c='tab:blue')
+    axs.scatter(idx_part*np.ones(len(acq_rate_mod[idx_part]))+dist,acq_rate_mod[idx_part],c='tab:orange')
+    for i in range(len(acq_rate_no_mod[idx_part])):
+        axs.plot([idx_part-dist,idx_part+dist],[acq_rate_no_mod[idx_part][i],acq_rate_mod[idx_part][i]],c='k')
+fig.tight_layout()
+
+fig,axs=plt.subplots()
+for idx_part,part in enumerate(['C2','P2','P4']):
+    axs.scatter(idx_part*np.ones(len(path_efficiency_no_mod[idx_part]))-dist,path_efficiency_no_mod[idx_part],c='tab:blue')
+    axs.scatter(idx_part*np.ones(len(path_efficiency_mod[idx_part]))+dist,path_efficiency_mod[idx_part],c='tab:orange')
+    for i in range(len(path_efficiency_no_mod[idx_part])):
+        axs.plot([idx_part-dist,idx_part+dist],[path_efficiency_no_mod[idx_part][i],path_efficiency_mod[idx_part][i]],c='k')
+fig.tight_layout()
+
+fig,axs=plt.subplots()
+for idx_part,part in enumerate(['C2','P2','P4']):
+    axs.scatter(idx_part*np.ones(len(angular_error_no_mod[idx_part]))-dist,angular_error_no_mod[idx_part],c='tab:blue')
+    axs.scatter(idx_part*np.ones(len(angular_error_mod[idx_part]))+dist,angular_error_mod[idx_part],c='tab:orange')
+    for i in range(len(angular_error_no_mod[idx_part])):
+        axs.plot([idx_part-dist,idx_part+dist],[angular_error_no_mod[idx_part][i],angular_error_mod[idx_part][i]],c='k')
+fig.tight_layout()
+
+fig,axs=plt.subplots()
+for idx_part,part in enumerate(['C2','P2','P4']):
+    axs.scatter(idx_part*np.ones(len(variance_deviation_no_mod[idx_part]))-dist,variance_deviation_no_mod[idx_part],c='tab:blue')
+    axs.scatter(idx_part*np.ones(len(variance_deviation_mod[idx_part]))+dist,variance_deviation_mod[idx_part],c='tab:orange')
+    for i in range(len(variance_deviation_no_mod[idx_part])):
+        axs.plot([idx_part-dist,idx_part+dist],[variance_deviation_no_mod[idx_part][i],variance_deviation_mod[idx_part][i]],c='k')
+fig.tight_layout()
+
+
