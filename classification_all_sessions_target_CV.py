@@ -24,26 +24,26 @@ import matplotlib
 
 file_names_CRS02b = [
     'CRS02_1849_5_data.mat', 
-    'CRS02_1849_13_data.mat',####### XXX
-    'CRS02_1858_9_data.mat',#######
-    'CRS02_1865_3_data.mat',#######
-    'CRS02_1877_5_data.mat',#######
+    'CRS02_1849_13_data.mat',
+    'CRS02_1858_9_data.mat',
+    'CRS02_1865_3_data.mat',
+    'CRS02_1877_5_data.mat',
     'CRS02_1883_3_data.mat',
-    'CRS02_1883_6_data.mat',####### XXX
+    'CRS02_1883_6_data.mat',
     'CRS02_1906_5_data.mat',
-    'CRS02_1935_7_data.mat',####### XXX
-    'CRS02_1959_5_data.mat',####### XXX
-    'CRS02_1961_7_data.mat',####### EEG
-    'CRS02_2007_10_data.mat',#######
+    'CRS02_1935_7_data.mat',
+    'CRS02_1959_5_data.mat',
+    'CRS02_1961_7_data.mat',
+    'CRS02_2007_10_data.mat',
     'CRS02_2028_3_data.mat',
     'CRS02_2030_8_data.mat',
-    'CRS02_2041_5_data.mat',####### XXX
+    'CRS02_2041_5_data.mat',
     'CRS02_2043_15_data.mat',
     'CRS02_2051_21_data.mat',
  ]
 
 file_names_CRS07 = [
-    'CRS07_102H_4_data.mat',#######
+    'CRS07_102H_4_data.mat',
     'CRS07_157L_3_data.mat',
     'CRS07_176H_3_data.mat',
     'CRS07_179H_3_data.mat',
@@ -53,7 +53,7 @@ file_names_CRS08 = [
     'CRS08_28L_11_data.mat',
     'CRS08_35L_6_data.mat',
     'CRS08_35L_10_data.mat',
-    'CRS08_22H_4_data.mat', #####
+    'CRS08_22H_4_data.mat', 
     'CRS08_47H_7_data.mat',
     'CRS08_51H_3_data.mat',
     'CRS08_53H_9_data.mat',
@@ -109,6 +109,8 @@ accuracies = {}
 chance_levels = {}
 ang_error_detected = {}
 ang_error_not_detected = {}
+ang_error_detected_all = {}
+ang_error_not_detected_all = {}
 
 for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
 
@@ -116,6 +118,8 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
     chance_levels[file_names_idx] = []
     ang_error_detected[file_names_idx] = []
     ang_error_not_detected[file_names_idx] = []
+    ang_error_detected_all[file_names_idx] = []
+    ang_error_not_detected_all[file_names_idx] = []
 
     for file_name_idx, file_name in enumerate(tqdm(file_names)):
     
@@ -144,7 +148,14 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
         alpha = np.diff(kin,axis=0)
         beta = -np.array([kin[:,0] - targ_pos[:,1],kin[:,1] - targ_pos[:,0]])[:,1:].T
         for j in range(alpha.shape[0]):
-            angular_error.append(np.arccos((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))*180/np.pi)
+                if np.all(alpha[j] == [0., 0.]) or np.all(beta[j] == [-0., -0.]):
+                    angular_error.append(0)
+                elif np.any(np.isnan(kin[j+1,:])):
+                    angular_error.append(0)
+                elif np.abs(((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))) > 1:
+                    angular_error.append(0)
+                else:
+                    angular_error.append(np.arccos((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))*180/np.pi)
         angular_error = np.array(angular_error)
         
         # Epochs definition ###########################################################
@@ -254,6 +265,9 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
         ang_error_detected[file_names_idx].append(np.mean(np.hstack(ang_error_detected_temp)))
         ang_error_not_detected[file_names_idx].append(np.mean(np.hstack(ang_error_not_detected_temp)))
         
+        ang_error_detected_all[file_names_idx].append(np.hstack(ang_error_detected_temp))
+        ang_error_not_detected_all[file_names_idx].append(np.hstack(ang_error_not_detected_temp))
+        
 # Automatize stat results #####################################################
             
 def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2,alt):
@@ -261,7 +275,7 @@ def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2,alt):
         res_stats = stats.ttest_rel(no_mod_values, mod_values,alternative=alt)
     else:
         res_stats = stats.ttest_ind(no_mod_values, mod_values,alternative=alt)
-    y_max = max([max(no_mod_values),max(mod_values)])*1.01
+    y_max = max([max(no_mod_values),max(mod_values)])*1.03
     if res_stats.pvalue < 0.001:
         axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
         axs.annotate("***",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
@@ -271,32 +285,25 @@ def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2,alt):
     elif res_stats.pvalue < 0.05:
         axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
         axs.annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
-        
-def define_box_properties(plot_name, color_code, label):
-    for k, v in plot_name.items():
-        plt.setp(plot_name.get(k), color=color_code)         
-    # use plot function to draw a small line to name the legend.
-    plt.plot([], c=color_code, label=label)
-    # plt.legend()
 
 # Plot results ################################################################
 
-matplotlib.rcParams.update({'font.size': 13})
 dist = 0.15
-fig,axs=plt.subplots()
-
 ticks = ['C2','P2', 'P3', 'P4']
+
+fig,axs=plt.subplots()
 plot1 = plt.boxplot([chance_levels[0],chance_levels[1],chance_levels[2],chance_levels[3]],
                                positions=np.array(np.arange(4))-dist, 
                                widths=0.25,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
 plot2 = plt.boxplot([accuracies[0],accuracies[1],accuracies[2],accuracies[3]],
                                positions=np.array(np.arange(4))+dist,  
                                widths=0.25,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
-define_box_properties(plot1, 'tab:blue', 'Correct')
-define_box_properties(plot2, 'tab:orange', 'Pre-error')
+for patch in plot1['boxes']:
+    patch.set_facecolor("gainsboro")
+for patch in plot2['boxes']:
+    patch.set_facecolor("dimgrey")
 plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Classification accuracy (-)')
-# plt.grid()
 axs.legend([plot1["boxes"][0], plot2["boxes"][0]], ['Chance level', 'Accuracy'], loc='lower right')
 axs.spines[['right', 'top']].set_visible(False)
 stat_results(chance_levels[0], accuracies[0], 0-dist,0+dist, 'less')
@@ -304,29 +311,38 @@ stat_results(chance_levels[1], accuracies[1], 1-dist,1+dist, 'less')
 stat_results(chance_levels[2], accuracies[2], 2-dist,2+dist, 'less')
 stat_results(chance_levels[3], accuracies[3], 3-dist,3+dist, 'less')
 axs.spines[['right', 'top']].set_visible(False)
+plt.axvline(x=0.5,linestyle='--',c='k')
+plt.axvline(x=1.5,linestyle='--',c='k')
+plt.axvline(x=2.5,linestyle='--',c='k')
 fig.tight_layout()
 plt.savefig('classification_d' + str(d) + '_targetCV.png', dpi=300)
 
 fig,axs=plt.subplots()
-plot1 = plt.boxplot([ang_error_not_detected[0],ang_error_not_detected[1],ang_error_not_detected[2],ang_error_not_detected[3]],
+plot1 = plt.boxplot([np.hstack(ang_error_not_detected_all[0]),np.hstack(ang_error_not_detected_all[1]),np.hstack(ang_error_not_detected_all[2]),np.hstack(ang_error_not_detected_all[3])],
                                positions=np.array(np.arange(4))-dist, 
                                widths=0.25,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
-plot2 = plt.boxplot([ang_error_detected[0],ang_error_detected[1],ang_error_detected[2],ang_error_detected[3]],
+plot2 = plt.boxplot([np.hstack(ang_error_detected_all[0]),np.hstack(ang_error_detected_all[1]),np.hstack(ang_error_detected_all[2]),np.hstack(ang_error_detected_all[3])],
                                positions=np.array(np.arange(4))+dist,  
                                widths=0.25,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
-define_box_properties(plot1, 'tab:blue', 'Correct')
-define_box_properties(plot2, 'tab:orange', 'Pre-error')
+for patch in plot1['boxes']:
+    patch.set_facecolor("tab:green")
+for patch in plot2['boxes']:
+    patch.set_facecolor("tab:red")
 plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Angular error (°)')
-# plt.grid()
 axs.legend([plot1["boxes"][0], plot2["boxes"][0]], ['No error detected', 'Error detected'], loc='lower left')
 axs.spines[['right', 'top']].set_visible(False)
-stat_results(ang_error_not_detected[0], ang_error_detected[0], 0-dist,0+dist, 'less')
-stat_results(ang_error_not_detected[1], ang_error_detected[1], 1-dist,1+dist, 'less')
-stat_results(ang_error_not_detected[2], ang_error_detected[2], 2-dist,2+dist, 'less')
-stat_results(ang_error_not_detected[3], ang_error_detected[3], 3-dist,3+dist, 'less')
+axs.set_ylim([-5, 200])
+stat_results(np.hstack(ang_error_not_detected_all[0]), np.hstack(ang_error_detected_all[0]), 0-dist,0+dist, 'less')
+stat_results(np.hstack(ang_error_not_detected_all[1]), np.hstack(ang_error_detected_all[1]), 1-dist,1+dist, 'less')
+stat_results(np.hstack(ang_error_not_detected_all[2]), np.hstack(ang_error_detected_all[2]), 2-dist,2+dist, 'less')
+stat_results(np.hstack(ang_error_not_detected_all[3]), np.hstack(ang_error_detected_all[3]), 3-dist,3+dist, 'less')
 axs.spines[['right', 'top']].set_visible(False)
+plt.axvline(x=0.5,linestyle='--',c='k')
+plt.axvline(x=1.5,linestyle='--',c='k')
+plt.axvline(x=2.5,linestyle='--',c='k')
+plt.axhline(y=90,linestyle='--',c='r',linewidth=2)
+plt.annotate("90°",(-0.6,92),c='r')
 fig.tight_layout()
 plt.savefig('angular_error_d' + str(d) + '_targetCV.png', dpi=300)
-
 
