@@ -174,8 +174,12 @@ for idx_file_names, file_names in enumerate([file_names_CRS02b_mod,file_names_BC
     
 # Results (alternative display) ###############################################
 
+    timemax = np.zeros(matrix.shape[0])
+    for i in range(matrix.shape[0]):
+        timemax[i] = np.argmax(matrix[i,:])
+        
     fig, ax = plt.subplots(2,1,figsize=(3,6))
-    im = ax[0].imshow(matrix, aspect='auto')
+    im = ax[0].imshow(matrix[np.argsort(timemax),:], aspect='auto')
     ax[0].set_ylabel("Trials")
     ax[0].set_xticks([0,999], labels=["Begin","End"])
     ax[1].plot(np.arange(0,100,0.1),np.mean(matrix,axis=0))
