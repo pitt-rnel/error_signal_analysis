@@ -191,18 +191,21 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
         
 # Results #####################################################################
 
-fig, axs = plt.subplots(1, 4,figsize=(10,3), sharey=True)
+# fig, axs = plt.subplots(1, 4,figsize=(10,3), sharey=True)
+fig, axs = plt.subplots(2, 2, sharey=True)
+
 titles = ["C2","P2","P3","P4"]
-for i in range(4):
-    axs[i].plot(thr_values,np.mean(accuracies[i],axis=1))
-    axs[i].fill_between(thr_values,
+for i,ax in enumerate(axs.reshape(-1)):
+# for i in range(4):
+    ax.plot(thr_values,np.mean(accuracies[i],axis=1))
+    ax.fill_between(thr_values,
             np.mean(accuracies[i],axis=1) + np.std(accuracies[i],axis=1)/np.sqrt(accuracies[i].shape[1]),
             np.mean(accuracies[i],axis=1) - np.std(accuracies[i],axis=1)/np.sqrt(accuracies[i].shape[1]),
             alpha = 0.5)
-    axs[i].axhline(y=1,linestyle="--",c='k')
-    axs[i].title.set_text(titles[i])
-    axs[i].set_xlabel(r"$\nu$")
-axs[0].set_ylabel("Relative accuracy [-]")
+    ax.axhline(y=1,linestyle="--",c='k')
+    ax.title.set_text(titles[i])
+    ax.set_xlabel(r"$\nu$")
+    ax.set_ylabel("Relative accuracy [-]")
 fig.tight_layout()
 plt.savefig("hyperparameters_optimization.png",dpi=200)
 
