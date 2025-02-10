@@ -15,62 +15,64 @@ import matplotlib.pyplot as plt
 from sklearn.decomposition import FactorAnalysis
 from tqdm import tqdm
 from scipy import stats
+import random
+
 # %matplotlib qt
 
 # Parameters ##################################################################
 
 file_names_CRS02b = [
-     'CRS02_1849_5_data.mat',
-     'CRS02_1849_13_data.mat',
-     'CRS02_1858_9_data.mat',
-     'CRS02_1865_3_data.mat',
-     'CRS02_1877_5_data.mat',
-     'CRS02_1883_3_data.mat',
-     'CRS02_1883_6_data.mat',
-     'CRS02_1906_5_data.mat',
+    'CRS02_1849_5_data.mat', 
+    'CRS02_1849_13_data.mat',
+    'CRS02_1858_9_data.mat',
+    'CRS02_1865_3_data.mat',
+    'CRS02_1877_5_data.mat',
+    'CRS02_1883_3_data.mat',
+    'CRS02_1883_6_data.mat',
+    'CRS02_1906_5_data.mat',
     'CRS02_1935_7_data.mat',
-   'CRS02_1959_5_data.mat',
-   'CRS02_1961_7_data.mat',
-   'CRS02_2007_10_data.mat',
-   'CRS02_2028_3_data.mat',
-   'CRS02_2030_8_data.mat',
-   'CRS02_2041_5_data.mat',
-   'CRS02_2043_15_data.mat',
-   'CRS02_2051_21_data.mat',
+    'CRS02_1959_5_data.mat',
+    'CRS02_1961_7_data.mat',
+    'CRS02_2007_10_data.mat',
+    'CRS02_2028_3_data.mat',
+    'CRS02_2030_8_data.mat',
+    'CRS02_2041_5_data.mat',
+    'CRS02_2043_15_data.mat',
+    'CRS02_2051_21_data.mat',
  ]
 
 file_names_CRS07 = [
-    'CRS07_102H_4_data.mat',#######
-   'CRS07_157L_3_data.mat',
-   'CRS07_176H_3_data.mat',
+    'CRS07_102H_4_data.mat',
+    'CRS07_157L_3_data.mat',
+    'CRS07_176H_3_data.mat',
     'CRS07_179H_3_data.mat',
  ]
 
 file_names_CRS08 = [
     'CRS08_28L_11_data.mat',
-   'CRS08_35L_6_data.mat',
-   'CRS08_35L_10_data.mat',
-   'CRS08_22H_4_data.mat',
-   'CRS08_47H_7_data.mat',
-   'CRS08_51H_3_data.mat',
-   'CRS08_53H_9_data.mat',
+    'CRS08_35L_6_data.mat',
+    'CRS08_35L_10_data.mat',
+    'CRS08_22H_4_data.mat', 
+    'CRS08_47H_7_data.mat',
+    'CRS08_51H_3_data.mat',
+    'CRS08_53H_9_data.mat',
  ]
 
 file_names_BCI03 = [
     'BCI03_229_3_data.mat',
-   'BCI03_229_5_data.mat',
+    'BCI03_229_5_data.mat',
     'BCI03_231_3_data.mat',
-   'BCI03_231_5_data.mat',
+    'BCI03_231_5_data.mat',
     'BCI03_231_8_data.mat',
     'BCI03_231_10_data.mat',
-   'BCI03_231_12_data.mat',
-   'BCI03_233_3_data.mat',
+    'BCI03_231_12_data.mat',
+    'BCI03_233_3_data.mat',
     'BCI03_233_4_data.mat',
     'BCI03_233_6_data.mat',
     'BCI03_233_13_data.mat',
     'BCI03_233_15_data.mat',
-   'BCI03_233_17_data.mat',
-   'BCI03_235_6_data.mat',
+    'BCI03_233_17_data.mat',
+    'BCI03_235_6_data.mat',
     'BCI03_235_7_data.mat',
     'BCI03_235_9_data.mat',
  ]
@@ -135,37 +137,30 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
         idx_correct = np.where(np.diff(abs_distance)<0)[0]
         idx_correct = [i for i in idx_correct if phase_name[phase[i]-1][0]=='Reach']
         
-        idx_pre_error = []
-        for i in range(len(np.diff(abs_distance))):
-            if i in idx_correct and bool(set(idx_error) & set(range(i,i+d))):
-                idx_pre_error.append(i)
+        idx_pre_error = [i for i in idx_correct if bool(set(idx_error) & set(range(i,i+d+1)))]
         idx_correct = [i for i in idx_correct if i not in idx_pre_error]
-        
+                
         types = np.zeros(len(abs_distance))
-        for i in range(len(abs_distance)):
-            if i in idx_error:            
-                types[i] = -1
-            elif i in idx_pre_error:            
-                types[i] = 1
-            elif i in idx_correct:            
-                types[i] = 2
+        types[idx_error] = -1
+        types[idx_pre_error] = 1
+        types[idx_correct] = 2
+        
+        idx_error = np.array(idx_error)
+        idx_pre_error = np.array(idx_pre_error)
+        idx_correct = np.array(idx_correct)
                 
         # Removal of silent electrodes ################################################
 
         idx_to_be_removed = np.where((frm>0).sum(axis=0)<0.05*frm.shape[0])     
         frm = np.delete(frm,idx_to_be_removed,1)
-                
-        # Keep Reach phase ####################################################
         
-        idx = [i for i in range(1,len(phase)) if phase[i]>1 and phase_name[phase[i]-1][0]=='Reach']
-        idx=np.sort(idx)
-        frm = frm[idx,:]
-        abs_distance = abs_distance[idx]
-        distance = distance[idx,:]    
-        types = types[idx]    
-        idx_correct = np.where(types == 2)[0]
-        idx_pre_error = np.where(types == 1)[0]
-        idx_error = np.where(types == -1)[0]
+        # Control for the number of observations ##################################
+        
+        min_idx = min([len(idx_error),len(idx_correct),len(idx_pre_error)])
+                
+        idx_error = idx_error[random.sample(range(len(idx_error)),min_idx)]
+        idx_correct = idx_correct[random.sample(range(len(idx_correct)),min_idx)]
+        idx_pre_error = idx_pre_error[random.sample(range(len(idx_pre_error)),min_idx)]
         
         # MI computation #############################################################
         
@@ -191,6 +186,11 @@ def stat_results(values1, values2, x_pos_1, x_pos_2,y_max,alt):
         axs.annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
         
 # Results #####################################################################
+
+import matplotlib
+font = {
+        'size'   : 17}
+matplotlib.rc('font', **font)
 
 dist = 0.25
 fig,axs=plt.subplots()
@@ -218,19 +218,19 @@ axs.legend([correct_plot["boxes"][0],
            ['Correct', 'Pre-error', 'Error'], 
            loc='upper left')
 plt.xticks(np.arange(0, len(ticks)), ticks)
-plt.ylabel('Mutual Information [bits]')
+plt.ylabel('Mutual Information (nats)')
 
-stat_results(MI_correct[0], MI_pre_error[0], 0-dist,0,max(MI_correct[0])*1.1,'greater')
-stat_results(MI_correct[0], MI_error[0], 0-dist,0+dist,max(MI_correct[0])*1.2,'greater')
+stat_results(MI_correct[0], MI_pre_error[0], 0-dist,0,max(MI_correct[0])*1.2,'greater')
+stat_results(MI_correct[0], MI_error[0], 0-dist,0+dist,max(MI_correct[0])*1.4,'greater')
 
-stat_results(MI_correct[1], MI_pre_error[1], 1-dist,1,max(MI_correct[1])*1.1,'greater')
-stat_results(MI_correct[1], MI_error[1], 1-dist,1+dist,max(MI_correct[1])*1.2,'greater')
+stat_results(MI_correct[1], MI_pre_error[1], 1-dist,1,max(MI_correct[1])*1.2,'greater')
+stat_results(MI_correct[1], MI_error[1], 1-dist,1+dist,max(MI_correct[1])*1.4,'greater')
 
-stat_results(MI_correct[2], MI_pre_error[2], 2-dist,2,max(MI_correct[2])*1.1,'greater')
-stat_results(MI_correct[2], MI_error[2], 2-dist,2+dist,max(MI_correct[2])*1.2,'greater')
+stat_results(MI_correct[2], MI_pre_error[2], 2-dist,2,max(MI_correct[2])*1.2,'greater')
+stat_results(MI_correct[2], MI_error[2], 2-dist,2+dist,max(MI_correct[2])*1.4,'greater')
 
-stat_results(MI_correct[3], MI_pre_error[3], 3-dist,3,max(MI_correct[3])*1.1,'greater')
-stat_results(MI_correct[3], MI_error[3], 3-dist,3+dist,max(MI_correct[3])*1.2,'greater')
+stat_results(MI_correct[3], MI_pre_error[3], 3-dist,3,max(MI_correct[3])*1.2,'greater')
+stat_results(MI_correct[3], MI_error[3], 3-dist,3+dist,max(MI_correct[3])*1.4,'greater')
 
 plt.axvline(x=0.5,linestyle='--',c='k')
 plt.axvline(x=1.5,linestyle='--',c='k')
@@ -238,7 +238,7 @@ plt.axvline(x=2.5,linestyle='--',c='k')
 axs.spines[['right', 'top']].set_visible(False)
 axs.set_xlim(-0.5, 3.5)
 plt.tight_layout()
-plt.savefig("MI.png",dpi=200)
+plt.savefig("MI.png",dpi=300)
 
 
                 
