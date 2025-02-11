@@ -230,9 +230,9 @@ for i in range(4):
         values_pre_error_vs_error[i,j,1] = np.std(pre_error_vs_error[i,j])
 
 for i in range(4):
-    axs[i].plot(np.array(d_values)*50,values_correct_vs_error[i,:,0],label="Correct vs. Error",c='tab:green')
-    axs[i].plot(np.array(d_values)*50,values_correct_vs_pre_error[i,:,0],label="Correct vs. Pre-error",c='tab:orange')
-    axs[i].plot(np.array(d_values)*50,values_pre_error_vs_error[i,:,0],label="Pre-error vs. Error",c='tab:red')
+    axs[i].plot(np.array(d_values)*20,values_correct_vs_error[i,:,0],label="Correct vs. Error",c='tab:green')
+    axs[i].plot(np.array(d_values)*20,values_correct_vs_pre_error[i,:,0],label="Correct vs. Pre-error",c='tab:orange')
+    axs[i].plot(np.array(d_values)*20,values_pre_error_vs_error[i,:,0],label="Pre-error vs. Error",c='tab:red')
     axs[i].spines[['right', 'top']].set_visible(False)
     axs[i].axhline(y=1,linestyle='--',c='r')
     axs[i].set_xlabel('d (ms)')

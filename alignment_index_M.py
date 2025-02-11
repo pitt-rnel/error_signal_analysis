@@ -77,7 +77,7 @@ file_names_BCI03 = [
 
 # Size of pre-error window
 d = 10
-M_values = range(10,35,3)
+M_values = range(5,50,5)
 
 # Data reading ################################################################
 

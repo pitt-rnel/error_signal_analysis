@@ -191,9 +191,9 @@ for i in range(4):
         values_pre_error[i,j,0] = np.mean(MI_pre_error[i,j])        
         values_error[i,j,0] = np.mean(MI_error[i,j])
 for i in range(4):
-    axs[i].plot(np.array(d_values)*50,values_correct[i,:,0],label="Correct",c='tab:green')
-    axs[i].plot(np.array(d_values)*50,values_pre_error[i,:,0],label="Pre-error",c='tab:orange')
-    axs[i].plot(np.array(d_values)*50,values_error[i,:,0],label="Error",c='tab:red')
+    axs[i].plot(np.array(d_values)*20,values_correct[i,:,0],label="Correct",c='tab:green')
+    axs[i].plot(np.array(d_values)*20,values_pre_error[i,:,0],label="Pre-error",c='tab:orange')
+    axs[i].plot(np.array(d_values)*20,values_error[i,:,0],label="Error",c='tab:red')
     axs[i].spines[['right', 'top']].set_visible(False)
     axs[i].set_xlabel('d (ms)')
 axs[0].set_title("C2")
