@@ -95,7 +95,7 @@ for i in range(len(abs_distance)):
     # if i%28 == 0 :
     #     axs.axvline(x=i+8.27,c='k',linestyle='--')
         
-axs.annotate('Error \n detected', xy=(3312.5, 0.13), xytext=(3312.5, 0.16),
+axs.annotate('Error detected \nGain damping', xy=(3312.5, 0.13), xytext=(3312.5, 0.16),
             arrowprops=dict(facecolor='black', shrink=0.05),
             bbox = dict(boxstyle="round", fc="0.8"))
 # axs.annotate('Error \n detected', xy=(65.67*50, 0.11), xytext=(65.67*50, 0.14),
@@ -149,7 +149,7 @@ for i in range(len(abs_distance)):
 # axs.annotate('Error \n detected', xy=(66.22*50, 0.13), xytext=(66.22*50, 0.16),
 #             arrowprops=dict(facecolor='black', shrink=0.05),
 #             bbox = dict(boxstyle="round", fc="0.8"))
-axs.annotate('Error \n detected', xy=(3284.5, 0.11), xytext=(3284.5, 0.14),
+axs.annotate('Error detected \nGain damping', xy=(3284.5, 0.11), xytext=(3284.5, 0.14),
             arrowprops=dict(facecolor='orange', shrink=0.05),
             bbox = dict(boxstyle="round", fc="0.8"))
 
