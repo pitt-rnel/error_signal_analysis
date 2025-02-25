@@ -82,8 +82,14 @@ d = 10
 
 # Data reading ################################################################
 
-# for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
-for file_names_idx,file_names in enumerate([file_names_CRS07]):
+import matplotlib
+font = {
+        'size'   : 17}
+matplotlib.rc('font', **font)
+fig, axs = plt.subplots(2,2,sharex=True,sharey=True)
+
+for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
+# for file_names_idx,file_names in enumerate([file_names_CRS07]):
     
     dist = []
     
@@ -131,14 +137,14 @@ for file_names_idx,file_names in enumerate([file_names_CRS07]):
         
         # Results #############################################################
         
-    import matplotlib
-    font = {
-            'size'   : 17}
-    matplotlib.rc('font', **font)
-    fig, axs = plt.subplots(figsize=(6,2))
-    axs.hist(np.hstack(dist), density = True, bins=60)
-    axs.spines[['right', 'top']].set_visible(False)
-    plt.xlabel('Distance (-)')
-    plt.yticks([], [])
-    plt.tight_layout()
-    plt.savefig("histogram_distances.png",dpi=300)
+    ax = axs.reshape(-1)[file_names_idx]
+    
+    ax.hist(np.hstack(dist), density = True, bins=60)
+    ax.spines[['right', 'top']].set_visible(False)
+    ax.set_title(["C2","P2","P3","P4"][file_names_idx])
+    ax.axvline(x=0.2,linestyle='--',linewidth=2,c='r')
+    
+fig.supxlabel('Distance (-)')
+plt.yticks([], [])
+plt.tight_layout()
+plt.savefig("histogram_distances.png",dpi=300)
