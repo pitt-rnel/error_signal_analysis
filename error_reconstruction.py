@@ -277,7 +277,7 @@ axs.legend([correct_plot["boxes"][0],
            ['Correct', 'Pre-error', 'Error'], 
            loc='upper left')
 plt.xticks(np.arange(0, len(ticks)), ticks)
-plt.ylabel('Reconstruction r2 (-)')
+plt.ylabel('Reconstruction r² (-)')
 
 stat_results(res_correct[0], res_pre_error[0], 0-dist,0,max(res_correct[0])*1.1,'greater')
 stat_results(res_correct[0], res_error[0], 0-dist,0+dist,max(res_correct[0])*1.2,'greater')
