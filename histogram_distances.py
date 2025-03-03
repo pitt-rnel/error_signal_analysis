@@ -144,7 +144,7 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
     ax.set_title(["C2","P2","P3","P4"][file_names_idx])
     ax.axvline(x=0.2,linestyle='--',linewidth=2,c='r')
     
-fig.supxlabel('Distance (-)')
+fig.supxlabel('Distance (a.u.)')
 plt.yticks([], [])
 plt.tight_layout()
 plt.savefig("histogram_distances.png",dpi=300)
