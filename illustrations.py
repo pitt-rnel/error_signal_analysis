@@ -16,8 +16,7 @@ import matplotlib.ticker as ticker
 # %matplotlib qt
 
 import matplotlib
-font = {'family' : 'normal',
-        'size'   : 12}
+font = {'size'   : 12}
 matplotlib.rc('font', **font)
 
 # Parameters ##################################################################
@@ -25,6 +24,37 @@ matplotlib.rc('font', **font)
 file_names = [ 
         'CRS02_2010_16_data.mat',
               ]
+tmin = round(64.65*50)
+tmax = round(67.54*50)
+name = 0
+
+file_names = [
+      'CRS02_2010_16_data.mat',
+  ]
+tmax = round(50*87.25)
+tmin = round(50*83.3)
+name = 1
+
+file_names = [
+      'CRS02_2010_16_data.mat',
+  ]
+tmax = round(50*41.53)
+tmin = round(50*36.65)
+name = 2
+
+file_names = [
+      'CRS08_28L_11_data.mat',
+  ]
+tmax = round(50*64.15)
+tmin = round(50*62.49)
+name = 3
+
+file_names = [
+      'CRS08_28L_11_data.mat',
+  ]
+tmax = round(50*245.5)
+tmin = round(50*233)
+name = 4
 
 d = 10
 f = 0.05
@@ -64,8 +94,7 @@ phase_change_idx = np.where(np.diff(phase) != 0)[0]
 
 # Plots #######################################################################
 
-tmin = round(64.65*50)
-tmax = round(67.5*50)
+
 fig,axs=plt.subplots(figsize=(6.4,3.5))
 t = [i/50 for i in range(len(abs_distance))] 
 axs.plot(abs_distance,linewidth=2)
@@ -113,41 +142,64 @@ axs.set_ylim([-0.007, 0.23])
 ticks_x = ticker.FuncFormatter(lambda x, pos: '{0:g}'.format(x/50 - 64.65))
 axs.xaxis.set_major_formatter(ticks_x)
 fig.tight_layout()
-plt.savefig('example_traj2.png',dpi=300)
+if name == 0:
+    plt.savefig('example_traj2.png',dpi=300)
 
 # Single trajectory ###########################################################
 
-font = {'family' : 'normal',
+fig,axs=plt.subplots(figsize=(6.4,2.2))
+
+if [targ_pos[tmax,1],targ_pos[tmax,0]] == [0.0,0.2]:
+    alpha = -90
+elif [targ_pos[tmax,1],targ_pos[tmax,0]] == [0.14,0.14]:
+    alpha = 45
+elif [targ_pos[tmax,1],targ_pos[tmax,0]] == [0.2,0.0]:
+    alpha = 0
+elif [targ_pos[tmax,1],targ_pos[tmax,0]] == [-0.14,0.14]:
+    alpha = 135
+elif [targ_pos[tmax,1],targ_pos[tmax,0]] == [-0.2,0.0]:
+    alpha = 180
+elif [targ_pos[tmax,1],targ_pos[tmax,0]] == [-0.14,-0.14]:
+    alpha = 225
+elif [targ_pos[tmax,1],targ_pos[tmax,0]] == [0.0,-0.2]:
+    alpha = 90
+elif [targ_pos[tmax,1],targ_pos[tmax,0]] == [0.14,-0.14]:
+    alpha = 45
+    
+from matplotlib import  transforms
+base = plt.gca().transData
+rot = transforms.Affine2D().rotate_deg(alpha)
+
+font = {
         'size'   : 12}
 matplotlib.rc('font', **font)
 
-tmin = round(64.62*50)
-tmax = round(67.54*50)
-fig,axs=plt.subplots(figsize=(6,6))
 idx_flags_red = np.intersect1d(np.array(range(tmin,tmax)),np.array(idx_error,dtype=int))
 idx_flags_green = np.intersect1d(np.array(range(tmin,tmax)),np.array(idx_correct))
 idx_flags_yellow = np.intersect1d(np.array(range(tmin,tmax)),np.array(idx_pre_error))
-axs.scatter(-kin[tmin:tmax,1],kin[tmin:tmax,0],marker='.')
-axs.scatter([-targ_pos[tmin:tmax,0]],[targ_pos[tmin:tmax,1]],c='r',marker='o',s=100)
-axs.scatter(-kin[idx_flags_red,1],kin[idx_flags_red,0],c='r')
-axs.scatter(-kin[idx_flags_yellow,1],kin[idx_flags_yellow,0],c='y')
-axs.scatter(-kin[idx_flags_green,1],kin[idx_flags_green,0],c='g')
+axs.scatter(kin[tmin:tmax,0],kin[tmin:tmax,1],marker='.',transform= rot + base)
+axs.scatter([targ_pos[tmin:tmax,1]],[targ_pos[tmin:tmax,0]],c='r',marker='o',s=100,transform= rot + base)
+axs.scatter(kin[idx_flags_red,0],kin[idx_flags_red,1],c='r',transform= rot + base)
+axs.scatter(kin[idx_flags_yellow,0],kin[idx_flags_yellow,1],c='y',transform= rot + base)
+axs.scatter(kin[idx_flags_green,0],kin[idx_flags_green,1],c='g',transform= rot + base)
 axs.scatter([0],[0],c='k',marker='o',s=100)
-axs.grid()
-axs.set_xlabel(r"$y$")
-axs.set_ylabel(r"$x$")
+
+
 axs.get_xaxis().set_ticks([])
 axs.get_yaxis().set_ticks([])
 
-axs.annotate('Start', xy=(0, 0), xytext=(0, -0.05),
-            arrowprops=dict(facecolor='black', shrink=0.05),
-            bbox = dict(boxstyle="round", fc="0.8"))
-axs.annotate('Target', xy=(-targ_pos[tmin,0], targ_pos[tmin,1]), 
-             xytext=(-targ_pos[tmin,0], targ_pos[tmin,1]-0.03),
-            arrowprops=dict(facecolor='orange', shrink=0.05),
-            bbox = dict(boxstyle="round", fc="0.8"))
 
-ax = plt.gca()
-ax.set_aspect('equal', adjustable='box')
-plt.savefig('example_traj1.png',dpi=300)
+circle2 = plt.Circle((0.2, 0), 0.032, color='r', fill=False,zorder=0,linestyle='--')
+axs.add_patch(circle2)
+if name == 0:
+    axs.annotate('Start', xy=(0, 0), xytext=(0, -0.05),
+                arrowprops=dict(facecolor='black', shrink=0.05),
+                bbox = dict(boxstyle="round", fc="0.8"))
+    axs.annotate('Target', xy=(0.2, 0), 
+                 xytext=(0.2, 0-0.03),
+                arrowprops=dict(facecolor='orange', shrink=0.05),
+                bbox = dict(boxstyle="round", fc="0.8"))
+
+fig.tight_layout()
+plt.savefig(str(name) + '_example_traj1.png',dpi=300)
 
