@@ -444,7 +444,8 @@ for index, row in df.iterrows():
 fig = sns.catplot(
     data=df_norm, kind="box",
     x="Participant", y="Value", col="Metric",
-    aspect=0.5, sharey=False,color="tab:orange"
+    aspect=0.6, sharey=False,color="tab:orange", showfliers=False,
+    whis = (10,90)
 )
 
 fig.refline(y=1, color='red',linewidth=3)
@@ -456,19 +457,25 @@ alt = ['greater','greater','less','less','less','less']
 parts = ['C2', 'P2', 'P4']
 for i in range(6):
     ax = fig.axes.flat[i]
+    min_y = 10
+    max_y = 0
     for part_idx,part in enumerate(parts):
         
         v = df_norm.loc[(df_norm['Participant'] == part) & (df_norm['Metric'] == met[i])]["Value"]
         # if i > 0 and i<5:
         #     ax.set_ylim(top=max(v)*1.1)
-        
+        if max_y < np.quantile(v,0.9):
+            max_y = np.quantile(v,0.9)
+        if min_y > np.quantile(v,0.1):
+            min_y = np.quantile(v,0.1)
         res_stats = stats.ttest_1samp(v, 1,alternative=alt[i])
         if res_stats.pvalue < 0.001:
-            ax.annotate('***',xy=(part_idx,max(v)*1.01), ha='center')
+            ax.annotate('***',xy=(part_idx,np.quantile(v,0.9)*1.0), ha='center')
         elif res_stats.pvalue < 0.01:
-            ax.annotate('**',xy=(part_idx,max(v)*1.01), ha='center')
+            ax.annotate('**',xy=(part_idx,np.quantile(v,0.9)*1.0), ha='center')
         elif res_stats.pvalue < 0.05:
-            ax.annotate('*',xy=(part_idx,max(v)*1.01), ha='center')
+            ax.annotate('*',xy=(part_idx,np.quantile(v,0.9)*1.0), ha='center')
+    ax.set(ylim=(min_y*0.95, max_y*1.1))
 fig.tight_layout()
 plt.savefig('perf.png',dpi=300)
 
