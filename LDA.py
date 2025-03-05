@@ -101,7 +101,7 @@ font = {
         'size'   : 17}
 matplotlib.rc('font', **font)
 fig, axs = plt.subplots()
-for c, i, label in zip(["tab:red","tab:green","tab:olive"], [-1, 2, 1], ["Error","Correct","Pre-error"]):
+for c, i, label in zip(["tab:green","tab:orange","tab:red"], [2, 1,-1], ["Correct","Pre-error","Error"]):
     axs.scatter(X_r[y == i, 0], X_r[y == i, 1], c=c,label = label)
 axs.set_xlabel("LDA axis 1 (-)")
 axs.set_ylabel("LDA axis 2 (-)")
