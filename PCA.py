@@ -19,8 +19,7 @@ import matplotlib.pyplot as plt
 # Parameters ##################################################################
 
 file_names = [
-      # 'CRS08_28L_11_data.mat',
-      'CRS07_179H_3_data.mat',
+       'CRS08_28L_11_data.mat',
  ]
 
 # Delay between data and behavior
@@ -114,6 +113,11 @@ angle = angle[idx]
 
     
 # Plot ########################################################################
+
+import matplotlib
+font = {
+        'size'   : 12}
+matplotlib.rc('font', **font)
 
 bin_size = 20
 fig,axes = plt.subplots(1,3, sharex=True, sharey=True,figsize=(6,2.1),subplot_kw={'projection': 'polar'})
