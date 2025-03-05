@@ -142,65 +142,41 @@ for idx_file_names, file_names in enumerate([file_names_CRS02b_mod,file_names_BC
                 
 # Results #####################################################################
 
-    if idx_file_names == 0:                
+fig, ax = plt.subplots(2,3,figsize=(10,6))
+for ix in range(3):
+    if ix == 1:                
         res = res_CRS02
-    elif idx_file_names == 1:                
+    elif ix == 0:                
         res = res_BCI03
-    elif idx_file_names == 2:
+    elif ix == 2:
         res = res_CRS08
         
     matrix = np.zeros((len(res),1000))
     for i in range(len(res)):
         matrix[i,:] = res[i]
         
-    fig, ax = plt.subplots(1,3,figsize=(10,3))
-    im = ax[0].imshow(matrix)
-    ax[0].set_ylabel("Trials")
-    ax[0].set_xticks([0,999], labels=["Begin","End"])
-    ax[1].plot(np.arange(0,100,0.1),np.mean(matrix,axis=0))
-    ax[1].fill_between(np.arange(0,100,0.1),
-            np.mean(matrix,axis=0) + np.std(matrix,axis=0)/np.sqrt(matrix.shape[0]),
-            np.mean(matrix,axis=0) - np.std(matrix,axis=0)/np.sqrt(matrix.shape[0]),
-            alpha = 0.5)
-    ax[1].set_ylabel("Error probability")
-    ax[1].set_xlabel("Trial %")
-    ax[2].hist(np.vstack(values_prob[idx_file_names]),density = True)
-    ax[2].set_xlabel("Error probability")
-    title = ["CRS02","BCI03","CRS08"][idx_file_names]
-    fig.suptitle(title)
-    fig.tight_layout()
-
-    plt.savefig(title+".png",dpi=200)
-    
-# Results (alternative display) ###############################################
-
     timemax = np.zeros(matrix.shape[0])
     for i in range(matrix.shape[0]):
         timemax[i] = np.argmax(matrix[i,:])
         
-    fig, ax = plt.subplots(2,1,figsize=(3,6))
-    im = ax[0].imshow(matrix[np.argsort(timemax),:], aspect='auto')
-    ax[0].set_ylabel("Trials")
-    ax[0].set_xticks([0,999], labels=["Begin","End"])
-    ax[1].plot(np.arange(0,100,0.1),np.mean(matrix,axis=0))
-    ax[1].fill_between(np.arange(0,100,0.1),
+    im = ax[0,ix].imshow(matrix[np.argsort(timemax),:], aspect='auto', vmin=0, vmax=1)
+    cbar_ax = fig.add_axes([1, 0.561, 0.02, 0.37])
+    fig.colorbar(im, cax=cbar_ax)
+    
+    ax[0,ix].set_xticks([0,999], labels=["Begin","End"])
+    ax[1,ix].plot(np.arange(0,100,0.1),np.mean(matrix,axis=0))
+    ax[1,ix].fill_between(np.arange(0,100,0.1),
             np.mean(matrix,axis=0) + np.std(matrix,axis=0)/np.sqrt(matrix.shape[0]),
             np.mean(matrix,axis=0) - np.std(matrix,axis=0)/np.sqrt(matrix.shape[0]),
             alpha = 0.5)
-    ax[1].set_ylabel("Error probability")
-    ax[1].set_xlabel("Trial %")
-    title = ["P2","C2","P4"][idx_file_names]
-    fig.suptitle(title)
-    fig.tight_layout()
+    ax[0,ix].title.set_text(["C2","P2","P4"][ix])
+    ax[1,ix].set_ylim(0.05,0.45)
 
-    plt.savefig(title+"_2.png",dpi=200)
+ax[1,0].set_ylabel("Error probability")
+ax[1,1].set_xlabel("Trial %")
+ax[0,0].set_ylabel("Trials")
 
+fig.tight_layout()
 
-
-
-
-
-
-
-
+plt.savefig("strategy.png",dpi=300, bbox_inches='tight', pad_inches=0)
 
