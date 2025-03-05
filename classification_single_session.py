@@ -20,9 +20,40 @@ import matplotlib.ticker as ticker
 
 # Parameters ##################################################################
 
+file_names = [ 
+        'CRS02_2010_16_data.mat',
+              ]
+tmin = round(64.65*50)
+tmax = round(67.54*50)
+name = 0
+
 file_names = [
-     'CRS08_28L_11_data.mat',
- ]
+      'CRS02_2010_16_data.mat',
+  ]
+tmax = round(50*87.25)
+tmin = round(50*83.3)
+name = 1
+
+file_names = [
+      'CRS02_2010_16_data.mat',
+  ]
+tmax = round(50*41.53)
+tmin = round(50*36.65)
+name = 2
+
+file_names = [
+      'CRS08_28L_11_data.mat',
+  ]
+tmax = round(50*64.15)
+tmin = round(50*62.5)
+name = 3
+
+# file_names = [
+#       'CRS08_28L_11_data.mat',
+#   ]
+# tmax = round(50*245.5)
+# tmin = round(50*233)
+# name = 4
 
 # Delay between data and behavior
 d = 4
@@ -33,14 +64,6 @@ K = 8
 # Plot parameter
 alpha = 0.25
 nu = 0.02
-
-tmax = round(50*245)
-tmin = round(50*233)
-
-# import matplotlib
-# font = {'family' : 'normal',
-#         'size'   : 13}
-# matplotlib.rc('font', **font)
 
 # Data reading ################################################################
 
@@ -274,7 +297,7 @@ print('Chance level: ' + str(chance_level))
 
 # Visualization plot 1 ########################################################
 
-fig,axs=plt.subplots(figsize=(6.4,4.2))
+fig,axs=plt.subplots(figsize=(6.4,2.2))
 axs.plot(abs_distance,linewidth=2,zorder=1)
 
 t = [i/50 for i in range(len(abs_distance))] 
@@ -316,39 +339,66 @@ axs.scatter(idx_plot[idx_test_global[idx_thr]],abs_distance[idx_plot[idx_test_gl
 
 axs.set_xlabel("Time (s)")
 axs.set_ylabel("Distance (-)")
-ticks_x = ticker.FuncFormatter(lambda x, pos: '{0:g}'.format(x/50))
+ticks_x = ticker.FuncFormatter(lambda x, pos: '{0:g}'.format(x/50-tmin/50))
 axs.xaxis.set_major_formatter(ticks_x)
 fig.tight_layout()
 axs.set_xlim([tmin, tmax])
 axs.set_ylim([-0.01, 0.4])
-plt.savefig('visualization1.png',dpi=300)
+plt.savefig(str(name) + '_visualization1.png',dpi=300)
 
 # Visualization plot 2 ########################################################
 
-fig,axs=plt.subplots(figsize=(6.4,4.2))
+fig,axs=plt.subplots(figsize=(6.4,2.2))
 t = np.arange(len(kin[tmin:tmax,0]))
-plt.set_cmap('YlGnBu')
+plt.set_cmap('viridis')
+
+if [targ_pos[tmax,1],targ_pos[tmax,0]] == [0.0,0.2]:
+    alpha = -90
+elif [targ_pos[tmax,1],targ_pos[tmax,0]] == [0.14,0.14]:
+    alpha = 45
+elif [targ_pos[tmax,1],targ_pos[tmax,0]] == [0.2,0.0]:
+    alpha = 0
+elif [targ_pos[tmax,1],targ_pos[tmax,0]] == [-0.14,0.14]:
+    alpha = 135
+elif [targ_pos[tmax,1],targ_pos[tmax,0]] == [-0.2,0.0]:
+    alpha = 180
+elif [targ_pos[tmax,1],targ_pos[tmax,0]] == [-0.14,-0.14]:
+    alpha = 225
+elif [targ_pos[tmax,1],targ_pos[tmax,0]] == [0.0,-0.2]:
+    alpha = 270
+elif [targ_pos[tmax,1],targ_pos[tmax,0]] == [0.14,-0.14]:
+    alpha = 45
+    
+from matplotlib import  transforms
+base = plt.gca().transData
+rot = transforms.Affine2D().rotate_deg(alpha)
 
 idx_flags = np.intersect1d(np.array(range(tmin,tmax)),idx_plot[idx_test_global[idx_thr]])
-axs.scatter(kin[tmin:tmax,0],kin[tmin:tmax,1],marker='.',c=-t)
-axs.scatter([0],[0],c='k',marker='o',s=100)
-axs.scatter([targ_pos[tmax,1]],[targ_pos[tmax,0]],c='r',marker='o',s=100)
-axs.scatter(kin[idx_flags,0],kin[idx_flags,1],c='r',marker='x',s=75)
-axs.annotate('Start', xy=(0, 0), xytext=(-0.1,0.005),
-            arrowprops=dict(facecolor='black', shrink=0.05),
-            bbox = dict(boxstyle="round", fc="0.8"))
-axs.annotate('Target', xy=(targ_pos[tmax,1], targ_pos[tmax,0]), 
-             xytext=(targ_pos[tmax,1]-0.1, targ_pos[tmax,0]+0.005),
-            arrowprops=dict(facecolor='orange', shrink=0.05),
-            bbox = dict(boxstyle="round", fc="0.8"))
+axs.scatter(kin[tmin:tmax,0],kin[tmin:tmax,1],marker='.',c=-t,transform= rot + base)
+# axs.scatter(kin[tmin:tmax,0],kin[tmin:tmax,1],marker='.',c=-t)
 
+axs.scatter([0],[0],c='k',marker='o',s=100)
+axs.scatter(0.2,0,c='r',marker='o',s=100)
+axs.scatter(kin[idx_flags,0],kin[idx_flags,1],c='r',marker='x',s=75,transform= rot + base)
+if name ==3:    
+    axs.annotate('Start', xy=(0, 0), xytext=(0.019,0.019),
+                arrowprops=dict(facecolor='black', shrink=0.05),
+                bbox = dict(boxstyle="round", fc="0.8"))
+    axs.annotate('Target', xy=(0.2, 0), 
+                  xytext=(0.2+0.019, 0+0.019),
+                arrowprops=dict(facecolor='orange', shrink=0.05),
+                bbox = dict(boxstyle="round", fc="0.8"))
+circle2 = plt.Circle((0.2, 0), 0.032, color='r', fill=False,zorder=0,linestyle='--')
+axs.add_patch(circle2)
 # axs.grid()
-axs.set_xlabel(r"$x$ (-)")
-axs.set_ylabel(r"$y$ (-)")
-ax = plt.gca()
-ax.set_aspect('equal', adjustable='box')
+axs.set_xticks([])
+axs.set_yticks([])
+# axs.set_xlabel(r"$x$ (-)")
+# axs.set_ylabel(r"$y$ (-)")
+# ax = plt.gca()
+# ax.set_aspect('equal', adjustable='box')
 fig.tight_layout()
-plt.savefig('visualization2.png',dpi=300)
+plt.savefig(str(name) + '_visualization2.png',dpi=300)
 
     
 
