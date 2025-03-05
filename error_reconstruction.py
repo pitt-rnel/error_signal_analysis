@@ -256,14 +256,14 @@ dist = 0.25
 fig,axs=plt.subplots()
 ticks = ['C2','P2', 'P3', 'P4']
 correct_plot = plt.boxplot([res_correct[0],res_correct[1],res_correct[2],res_correct[3]],
-                                positions=np.array(np.arange(4))-dist, 
-                                widths=0.2,showfliers=True,patch_artist=True)
+                                positions=np.array(np.arange(4))-dist, whis=(10,90), 
+                                widths=0.2,showfliers=False,patch_artist=True)
 pre_error_plot = plt.boxplot([res_pre_error[0],res_pre_error[1],res_pre_error[2],res_pre_error[3]],
-                                positions=np.array(np.arange(4)), 
-                                widths=0.2,showfliers=True,patch_artist=True)
+                                positions=np.array(np.arange(4)), whis=(10,90), 
+                                widths=0.2,showfliers=False,patch_artist=True)
 error_plot = plt.boxplot([res_error[0],res_error[1],res_error[2],res_error[3]],
-                                positions=np.array(np.arange(4))+dist, 
-                                widths=0.2,showfliers=True,patch_artist=True)
+                                positions=np.array(np.arange(4))+dist, whis=(10,90), 
+                                widths=0.2,showfliers=False,patch_artist=True)
 for patch in error_plot['boxes']:
     patch.set_facecolor("tab:red")
 for patch in pre_error_plot['boxes']:
@@ -275,21 +275,22 @@ axs.legend([correct_plot["boxes"][0],
             pre_error_plot["boxes"][0],
             error_plot["boxes"][0]], 
            ['Correct', 'Pre-error', 'Error'], 
-           loc='upper left')
+           loc='upper center', bbox_to_anchor=(0.5, 1.25),
+          ncol=3)
 plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Reconstruction r² (-)')
 
-stat_results(res_correct[0], res_pre_error[0], 0-dist,0,max(res_correct[0])*1.1,'greater')
-stat_results(res_correct[0], res_error[0], 0-dist,0+dist,max(res_correct[0])*1.2,'greater')
+stat_results(res_correct[0], res_pre_error[0], 0-dist,0,max(np.quantile(res_correct[0],0.9),np.quantile(res_pre_error[0],0.9))*1.1,'greater')
+stat_results(res_correct[0], res_error[0], 0-dist,0+dist,max(np.quantile(res_correct[0],0.9),np.quantile(res_pre_error[0],0.9))*1.1+0.1,'greater')
 
-stat_results(res_correct[1], res_pre_error[1], 1-dist,1,max(res_pre_error[1])*1.1,'greater')
-stat_results(res_correct[1], res_error[1], 1-dist,1+dist,max(res_pre_error[1])*1.2,'greater')
+stat_results(res_correct[1], res_pre_error[1], 1-dist,1,max(np.quantile(res_correct[1],0.9),np.quantile(res_pre_error[1],0.9))*1.1,'greater')
+stat_results(res_correct[1], res_error[1], 1-dist,1+dist,max(np.quantile(res_correct[1],0.9),np.quantile(res_pre_error[1],0.9))*1.1+0.1,'greater')
 
-stat_results(res_correct[2], res_pre_error[2], 2-dist,2,max(res_correct[2])*1.1,'greater')
-stat_results(res_correct[2], res_error[2], 2-dist,2+dist,max(res_correct[2])*1.2,'greater')
+stat_results(res_correct[2], res_pre_error[2], 2-dist,2,max(np.quantile(res_correct[2],0.9),np.quantile(res_pre_error[2],0.9))*1.1,'greater')
+stat_results(res_correct[2], res_error[2], 2-dist,2+dist,max(np.quantile(res_correct[2],0.9),np.quantile(res_pre_error[2],0.9))*1.1+0.1,'greater')
 
-stat_results(res_correct[3], res_pre_error[3], 3-dist,3,max(res_pre_error[3])*1.1,'greater')
-stat_results(res_correct[3], res_error[3], 3-dist,3+dist,max(res_pre_error[3])*1.2,'greater')
+stat_results(res_correct[3], res_pre_error[3], 3-dist,3,max(np.quantile(res_correct[3],0.9),np.quantile(res_pre_error[3],0.9))*1.1,'greater')
+stat_results(res_correct[3], res_error[3], 3-dist,3+dist,max(np.quantile(res_correct[3],0.9),np.quantile(res_pre_error[3],0.9))*1.1+0.1,'greater')
 
 plt.axvline(x=0.5,linestyle='--',c='k')
 plt.axvline(x=1.5,linestyle='--',c='k')
