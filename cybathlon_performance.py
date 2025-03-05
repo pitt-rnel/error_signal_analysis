@@ -114,81 +114,52 @@ for set_name in os.listdir('Data_Cybathlon/Heats_CRS08_score_no_mod'):
         if "GameEvents" in file_name:
             score_no_mod.append(score_computation('Data_Cybathlon/Heats_CRS08_score_no_mod/'+ set_name+'/'+file_name))
   
-# Automatize stat results #####################################################
-            
-def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2,y_max,axis,alt):
-    if len(no_mod_values) == len(mod_values):
-        res_stats = stats.ttest_rel(no_mod_values, mod_values,alternative=alt)
-    else:
-        res_stats = stats.ttest_ind(no_mod_values, mod_values,alternative=alt)
-    # y_max = max([np.mean(no_mod_values),np.mean(mod_values)])*1.1
-    if res_stats.pvalue < 0.001:
-        axs[axis].plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
-        axs[axis].annotate("***",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
-    elif res_stats.pvalue < 0.01:
-        axs[axis].plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
-        axs[axis].annotate("**",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
-    elif res_stats.pvalue < 0.05:
-        axs[axis].plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
-        axs[axis].annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
-            
-# Plot results ################################################################
+# Transform into dataframe ####################################################
 
 time_cup_mod = np.hstack(time_cup_mod)
 time_cup_no_mod = np.hstack(time_cup_no_mod)
 score_mod = np.hstack(score_mod)
 score_no_mod = np.hstack(score_no_mod)
 
-# matplotlib.rcParams.update({'font.size': 12})
+df = pd.DataFrame(columns=['Value', 'Metric', 'Participant', 'Condition'])
+for participant_idx, participant in enumerate(['P4']):
+    for value_idx, value in enumerate(time_cup_no_mod):
+        df.loc[len(df)] = {'Value':value, 'Metric':'Idle task completion (s)', 'Participant':participant, 'Condition':"OFF"}
+    for value_idx, value in enumerate(time_cup_mod):
+        df.loc[len(df)] = {'Value':value, 'Metric':'Idle task completion (s)', 'Participant':participant, 'Condition':"ON"}
+    for value_idx, value in enumerate(score_no_mod):
+        df.loc[len(df)] = {'Value':value, 'Metric':'Total score (-)', 'Participant':participant, 'Condition':"OFF"}
+    for value_idx, value in enumerate(score_mod):
+        df.loc[len(df)] = {'Value':value, 'Metric':'Total score (-)', 'Participant':participant, 'Condition':"ON"}
 
-fig, axs = plt.subplots(1, 2,figsize=(6, 3))
-ticks = ['P4']
-barWidth = 0.35
-dist = 0.25
+    
+# Plots #######################################################################
 
-no_mod_plot = axs[0].boxplot(time_cup_no_mod,
-                               positions=[0-dist], 
-                               widths=barWidth,showfliers=True,patch_artist=True)
-mod_plot = axs[0].boxplot(time_cup_mod,
-                               positions=[0+dist], 
-                               widths=barWidth,showfliers=True,patch_artist=True)
-for patch in no_mod_plot['boxes']:
-    patch.set_facecolor("tab:blue")
-for patch in mod_plot['boxes']:
-    patch.set_facecolor("tab:orange")
-# axs[0].legend([no_mod_plot["boxes"][0], 
-#             mod_plot["boxes"][0]], 
-#             ['Mod. OFF', 'Mod. ON'], 
-#             loc='upper left')
-axs[0].set_ylabel("Idle task completion (s)")
-stat_results(time_cup_no_mod, time_cup_mod, 0-dist,0+dist,max(time_cup_no_mod)*1.05,0,'greater')
-axs[0].spines[['right', 'top']].set_visible(False)
-axs[0].set_xticks(np.arange(0, len(ticks)), ticks)
-
-no_mod_plot = axs[1].boxplot(score_no_mod,
-                               positions=[0-dist], 
-                               widths=barWidth,showfliers=True,patch_artist=True)
-mod_plot = axs[1].boxplot(score_mod,
-                               positions=[0+dist], 
-                               widths=barWidth,showfliers=True,patch_artist=True)
-for patch in no_mod_plot['boxes']:
-    patch.set_facecolor("tab:blue")
-for patch in mod_plot['boxes']:
-    patch.set_facecolor("tab:orange")
-# axs[0].legend([no_mod_plot["boxes"][0], 
-#             mod_plot["boxes"][0]], 
-#             ['Mod. OFF', 'Mod. ON'], 
-#             loc='upper left')
-axs[1].set_ylabel("Total score (-)")
-stat_results(score_no_mod, score_mod, 0-dist,0+dist,max(score_no_mod)*1.05,1,'greater')
-axs[1].spines[['right', 'top']].set_visible(False)
-axs[1].set_xticks(np.arange(0, len(ticks)), ticks)
-
+import seaborn as sns
+fig=sns.catplot(
+    data=df, kind="swarm",
+    x="Condition", y="Value", hue="Condition", col="Metric",aspect=0.9,
+    sharey=False, s=10)
+fig.set_axis_labels("", "")
+fig.set_titles("{col_name}")
+met = ['Idle task completion (s)','Total score (-)']
+alt = ['greater','less']
+for i in range(2):
+    ax = fig.axes.flat[i]
+    v1 = df.loc[(df['Participant'] == 'P4') & (df['Metric'] == met[i]) & (df['Condition'] == 'OFF')]["Value"]
+    v2 = df.loc[(df['Participant'] == 'P4') & (df['Metric'] == met[i]) & (df['Condition'] == 'ON')]["Value"]
+    res_stats = stats.ttest_ind(v1, v2,alternative=alt[i])
+    if res_stats.pvalue < 0.001:
+        ax.plot([0,1],[140,140],c='k')
+        ax.annotate('***',xy=(0.5,140), ha='center')
+    elif res_stats.pvalue < 0.01:
+        ax.plot([0,1],[140,140],c='k')
+        ax.annotate('**',xy=(0.5,140), ha='center')
+    elif res_stats.pvalue < 0.05:
+        ax.plot([0,1],[140,140],c='k')
+        ax.annotate('*',xy=(0.5,140), ha='center')
 fig.tight_layout()
-
-plt.savefig('cybathlon_performance.png', dpi=300)
-
-
+plt.savefig('cybathlon_performance.png',dpi=300)
 
 
 
