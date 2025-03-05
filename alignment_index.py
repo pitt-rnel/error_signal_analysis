@@ -229,21 +229,36 @@ dist = 0.25
 fig,axs=plt.subplots()
 ticks = ['C2','P2', 'P3', 'P4']
 correct_vs_error_plot = plt.boxplot([correct_vs_error[0],correct_vs_error[1],correct_vs_error[2],correct_vs_error[3]],
-                                positions=np.array(np.arange(4))-dist, 
+                                positions=np.array(np.arange(4))-dist, whis=(10,90), 
                                 widths=0.2,showfliers=False,patch_artist=True)
 correct_vs_pre_error_plot = plt.boxplot([correct_vs_pre_error[0],correct_vs_pre_error[1],correct_vs_pre_error[2],correct_vs_pre_error[3]],
-                                positions=np.array(np.arange(4)), 
+                                positions=np.array(np.arange(4)), whis=(10,90), 
                                 widths=0.2,showfliers=False,patch_artist=True)
 pre_error_vs_error_plot = plt.boxplot([pre_error_vs_error[0],pre_error_vs_error[1],pre_error_vs_error[2],pre_error_vs_error[3]],
-                                positions=np.array(np.arange(4))+dist, 
+                                positions=np.array(np.arange(4))+dist, whis=(10,90), 
                                 widths=0.2,showfliers=False,patch_artist=True)
 
 for patch in correct_vs_error_plot['boxes']:
-    patch.set_facecolor("tab:green")
+    # change outline color
+    patch.set(color='red', linewidth=2)
+    # change fill color
+    patch.set(facecolor = 'green' )
+    # change hatch
+    patch.set(hatch = '/')
 for patch in correct_vs_pre_error_plot['boxes']:
-    patch.set_facecolor("tab:orange")
+    # change outline color
+    patch.set(color='orange', linewidth=2)
+    # change fill color
+    patch.set(facecolor = 'green' )
+    # change hatch
+    patch.set(hatch = '/')
 for patch in pre_error_vs_error_plot['boxes']:
-    patch.set_facecolor("tab:red")
+    # change outline color
+    patch.set(color='orange', linewidth=2)
+    # change fill color
+    patch.set(facecolor = 'red' )
+    # change hatch
+    patch.set(hatch = '/')
     
 axs.legend([correct_vs_error_plot["boxes"][0], 
             correct_vs_pre_error_plot["boxes"][0],
@@ -255,17 +270,17 @@ plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Alignment index (-)')
 # plt.grid()
 
-stat_results(correct_vs_error[0], pre_error_vs_error[0], 0-dist,0+dist, 1.05,'less')
-stat_results(correct_vs_pre_error[0], pre_error_vs_error[0], 0,0+dist, 1.02,'less')
+# stat_results(correct_vs_error[0], pre_error_vs_error[0], 0-dist,0+dist, 1.05,'less')
+# stat_results(correct_vs_pre_error[0], pre_error_vs_error[0], 0,0+dist, 1.02,'less')
 
-stat_results(correct_vs_error[1], pre_error_vs_error[1], 1-dist,1+dist, 1.04,'less')
-stat_results(correct_vs_pre_error[1], pre_error_vs_error[1], 1,1+dist, 1.02,'less')
+# stat_results(correct_vs_error[1], pre_error_vs_error[1], 1-dist,1+dist, 1.04,'less')
+# stat_results(correct_vs_pre_error[1], pre_error_vs_error[1], 1,1+dist, 1.02,'less')
 
-stat_results(correct_vs_error[2], pre_error_vs_error[2], 2-dist,2+dist, 1.05,'less')
-stat_results(correct_vs_pre_error[2], pre_error_vs_error[2], 2,2+dist, 1.02,'less')
+# stat_results(correct_vs_error[2], pre_error_vs_error[2], 2-dist,2+dist, 1.05,'less')
+# stat_results(correct_vs_pre_error[2], pre_error_vs_error[2], 2,2+dist, 1.02,'less')
 
-stat_results(correct_vs_error[3], pre_error_vs_error[3], 3-dist,3+dist, 1.05,'less')
-stat_results(correct_vs_pre_error[3], pre_error_vs_error[3], 3,3+dist, 1.01,'less')
+# stat_results(correct_vs_error[3], pre_error_vs_error[3], 3-dist,3+dist, 1.05,'less')
+# stat_results(correct_vs_pre_error[3], pre_error_vs_error[3], 3,3+dist, 1.01,'less')
 
 plt.axvline(x=0.5,linestyle='--',c='k')
 plt.axvline(x=1.5,linestyle='--',c='k')
