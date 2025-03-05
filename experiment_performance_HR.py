@@ -332,7 +332,7 @@ for index, row in df.iterrows():
 fig = sns.catplot(
     data=df_norm, kind="box",
     x="Participant", y="Value", col="Metric",
-    aspect=0.9, sharey=False, col_wrap=3,color="tab:orange",height=2.9
+    aspect=0.9, showfliers=False, sharey=True, col_wrap=3,color="tab:orange",height=2.9,width=0.5
 )
 
 fig.refline(y=1, color='red',linewidth=3)
@@ -350,11 +350,12 @@ for i in range(6):
     
     res_stats = stats.ttest_1samp(v, 1,alternative=alt[i])
     if res_stats.pvalue < 0.001:
-        ax.annotate('***',xy=(0,max(v)*1.01), ha='center')
+        ax.annotate('***',xy=(0,1.6), ha='center')
     elif res_stats.pvalue < 0.01:
-        ax.annotate('**',xy=(0,max(v)*1.01), ha='center')
+        ax.annotate('**',xy=(0,1.6), ha='center')
     elif res_stats.pvalue < 0.05:
-        ax.annotate('*',xy=(0,max(v)*1.01), ha='center')
+        ax.annotate('*',xy=(0,1.6), ha='center')
+fig.set(ylim=(0, 1.8))
 fig.tight_layout()
 plt.savefig('perf_HR.png',dpi=300)
 
