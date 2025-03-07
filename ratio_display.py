@@ -77,14 +77,16 @@ d = 10
 # Initialization ##############################################################
 
 ratios = {}
+set_duration = {}
 
 # Data reading ################################################################
 
 for idx_file_names, file_names in enumerate([file_names_BCI03,file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
     
     ratios[idx_file_names] = []
+    set_duration[idx_file_names] = []
     
-    for file_name_idx,file_name in enumerate((file_names)):
+    for file_name_idx,file_name in enumerate(tqdm(file_names)):
         
         if "BCI03" in  file_name:
             dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
@@ -127,8 +129,18 @@ for idx_file_names, file_names in enumerate([file_names_BCI03,file_names_CRS02b,
         
         # Results #############################################################
         
-        print(" & " + file_name[:-9] + " & " + str(len(distance)/50) + 's & ' + 
-              str(round(100*(len(np.where(types == -1)[0])/(len(np.where(types == -1)[0])+len(np.where(types == 2)[0]))),2)) +
-              '\\% \\\\')
+        ratios[idx_file_names].append(round(100*(len(np.where(types == -1)[0])/(len(np.where(types == -1)[0])+len(np.where(types == 2)[0]))),2))
+        set_duration[idx_file_names].append(len(np.where(types != 0)[0])/50)
+        
+        # print(" & " + file_name[:-9] + " & " + str(len(distance)/50) + 's & ' + 
+        #       str(round(100*(len(np.where(types == -1)[0])/(len(np.where(types == -1)[0])+len(np.where(types == 2)[0]))),2)) +
+        #       '\\% \\\\')
+        
+for i in range(4):
+    print(len(ratios[i]))
+    print(np.mean(set_duration[i]))
+    print(np.std(set_duration[i]))
+    print(np.mean(ratios[i]))
+    print(np.std(ratios[i]))
         
             
