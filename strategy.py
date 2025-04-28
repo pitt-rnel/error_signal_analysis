@@ -173,7 +173,7 @@ for ix in range(3):
     ax[1,ix].set_ylim(0.05,0.45)
 
 ax[1,0].set_ylabel("Error probability")
-ax[1,1].set_xlabel("Trial %")
+ax[1,1].set_xlabel("% of reach phase")
 ax[0,0].set_ylabel("Trials")
 
 fig.tight_layout()
