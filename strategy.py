@@ -165,12 +165,13 @@ for ix in range(3):
     
     ax[0,ix].set_xticks([0,999], labels=["Begin","End"])
     ax[1,ix].plot(np.arange(0,100,0.1),np.mean(matrix,axis=0))
+
     ax[1,ix].fill_between(np.arange(0,100,0.1),
-            np.mean(matrix,axis=0) + np.std(matrix,axis=0)/np.sqrt(matrix.shape[0]),
-            np.mean(matrix,axis=0) - np.std(matrix,axis=0)/np.sqrt(matrix.shape[0]),
+            np.mean(matrix,axis=0) + np.std(matrix,axis=0),
+            np.mean(matrix,axis=0) - np.std(matrix,axis=0),
             alpha = 0.5)
     ax[0,ix].title.set_text(["C2","P2","P4"][ix])
-    ax[1,ix].set_ylim(0.05,0.45)
+    ax[1,ix].set_ylim(-0.25,1)
 
 ax[1,0].set_ylabel("Error probability")
 ax[1,1].set_xlabel("% of reach phase")
