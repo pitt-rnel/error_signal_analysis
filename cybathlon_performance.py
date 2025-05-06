@@ -138,8 +138,8 @@ for participant_idx, participant in enumerate(['P4']):
 import seaborn as sns
 fig=sns.catplot(
     data=df, kind="swarm",
-    x="Condition", y="Value", hue="Condition", col="Metric",aspect=0.9,
-    sharey=False, s=10)
+    x="Condition", y="Value", hue="Condition", col="Metric",aspect=1.1,
+    sharey=False, s=100)
 fig.set_axis_labels("", "")
 fig.set_titles("{col_name}")
 met = ['Idle task completion (s)','Total score (-)']
@@ -150,14 +150,18 @@ for i in range(2):
     v2 = df.loc[(df['Participant'] == 'P4') & (df['Metric'] == met[i]) & (df['Condition'] == 'ON')]["Value"]
     res_stats = stats.ttest_ind(v1, v2,alternative=alt[i])
     if res_stats.pvalue < 0.001:
-        ax.plot([0,1],[140,140],c='k')
-        ax.annotate('***',xy=(0.5,140), ha='center')
+        ax.plot([0,1],[150,150],c='k')
+        ax.annotate('***',xy=(0.5,150), ha='center')
     elif res_stats.pvalue < 0.01:
-        ax.plot([0,1],[140,140],c='k')
-        ax.annotate('**',xy=(0.5,140), ha='center')
+        ax.plot([0,1],[150,150],c='k')
+        ax.annotate('**',xy=(0.5,150), ha='center')
     elif res_stats.pvalue < 0.05:
-        ax.plot([0,1],[140,140],c='k')
-        ax.annotate('*',xy=(0.5,140), ha='center')
+        ax.plot([0,1],[150,150],c='k')
+        ax.annotate('*',xy=(0.5,150), ha='center')
+ax0, ax1 = fig.axes[0]
+ax0.set_xlim(-0.5,1.5)
+ax0.set_ylim(20,170)
+ax1.set_ylim(6.5,10.9)
 fig.tight_layout()
 plt.savefig('cybathlon_performance.png',dpi=300)
 

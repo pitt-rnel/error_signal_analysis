@@ -355,7 +355,7 @@ for i in range(6):
         ax.annotate('**',xy=(0,1.6), ha='center')
     elif res_stats.pvalue < 0.05:
         ax.annotate('*',xy=(0,1.6), ha='center')
-fig.set(ylim=(0, 1.8))
+fig.set(ylim=(0, 2))
 fig.tight_layout()
 plt.savefig('perf_HR.png',dpi=300)
 
