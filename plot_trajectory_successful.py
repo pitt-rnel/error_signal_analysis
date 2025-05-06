@@ -104,9 +104,11 @@ for file_name_idx,file_name in enumerate(file_names):
             
     idx = np.where(phase==3)[0]
     if file_name_idx == 0:
-        axs[2].plot(kin[idx_reach_start[tt]:idx_center_end[tt+7],0],kin[idx_reach_start[tt]:idx_center_end[tt+7],1])
+        axs[2].plot(kin[idx_reach_start[tt]:idx_center_end[tt+7],0],kin[idx_reach_start[tt]:idx_center_end[tt+7],1],
+                    label = "Mod. OFF")
     elif file_name_idx == 1:
-        axs[3].plot(kin[idx_reach_start[tt]:idx_center_end[tt+7],0],kin[idx_reach_start[tt]:idx_center_end[tt+7],1],c='tab:orange')    
+        axs[3].plot(kin[idx_reach_start[tt]:idx_center_end[tt+7],0],kin[idx_reach_start[tt]:idx_center_end[tt+7],1],c='tab:orange',
+                    label = "Mod. ON")    
    
 axs[2].scatter(np.array([0,2,1.4,0,-1.4,-2,-1.4,0,1.4])*0.1,np.array([0,0,1.4,2,1.4,0,-1.4,-2,-1.4])*0.1,c="k")
 axs[3].scatter(np.array([0,2,1.4,0,-1.4,-2,-1.4,0,1.4])*0.1,np.array([0,0,1.4,2,1.4,0,-1.4,-2,-1.4])*0.1,c="k")
@@ -121,10 +123,12 @@ for ax in axs:
     ax.set_yticks([])
     ax.set_aspect('equal', adjustable='box')  
 
-axs[0].title.set_text('Modulation OFF')
-axs[1].title.set_text('Modulation ON')
-axs[2].title.set_text('Modulation OFF')
-axs[3].title.set_text('Modulation ON')
+plt.figtext(0.31, 0.79, 'Participant P2', ha='center', va='center')
+plt.figtext(0.72, 0.79, 'Participant P4', ha='center', va='center')
+
+lines_labels = [ax.get_legend_handles_labels() for ax in fig.axes]
+lines, labels = [sum(lol, []) for lol in zip(*lines_labels)]
+fig.legend(lines, labels, loc=(0.8,0.75))
 
 for ax in axs:
     for x,y in zip(np.array([0,2,1.4,0,-1.4,-2,-1.4,0,1.4])*0.1,np.array([0,0,1.4,2,1.4,0,-1.4,-2,-1.4])*0.1):
