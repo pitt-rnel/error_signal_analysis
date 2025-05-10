@@ -21,7 +21,7 @@ from tqdm import tqdm
 
 import matplotlib
 font = {
-        'size'   : 19}
+        'size'   : 13}
 matplotlib.rc('font', **font)
 
 # Parameters ##################################################################
@@ -441,25 +441,41 @@ for index, row in df.iterrows():
             df_norm.loc[len(df_norm)] = {'Participant':row['Participant'],
                                      'Metric':row['Metric'],
                                      'Value':row['Value']/mean}
-                
+            
 # Plot results ################################################################
 
-fig = sns.catplot(
-    data=df_norm, kind="box",
-    x="Participant", y="Value", col="Metric",
-    aspect=0.6, sharey=False,color="tab:orange", showfliers=False,
-    whis = (10,90)
-)
-
-fig.refline(y=1, color='red',linewidth=3)
-fig.set_axis_labels("", "")
-# fig.set_xticklabels(" ")
-fig.set_titles("{col_name}")
+fig, axes = plt.subplots(1, 6, figsize=(17.4, 4.8))
 met = ['Percent correct','Acquisition rate','Norm. path length','Angular error','Path deviation','Reported difficulty']
 alt = ['greater','greater','less','less','less','less']
 parts = ['C2', 'P2', 'P4']
+
+sns.boxplot(  y="Value", x= "Participant", data=df_norm[df_norm["Metric"] == 'Percent correct'],  orient='v' , ax=axes[0],
+            color="tab:orange", showfliers=False,whis = (10,90))
+sns.boxplot(  y="Value", x= "Participant", data=df_norm[df_norm["Metric"] == 'Acquisition rate'],  orient='v' , ax=axes[1],
+            color="tab:orange", showfliers=False,whis = (10,90))
+sns.boxplot(  y="Value", x= "Participant", data=df_norm[df_norm["Metric"] == 'Norm. path length'],  orient='v' , ax=axes[2],
+            color="tab:orange", showfliers=False,whis = (10,90))
+sns.boxplot(  y="Value", x= "Participant", data=df_norm[df_norm["Metric"] == 'Angular error'],  orient='v' , ax=axes[3],
+            color="tab:orange", showfliers=False,whis = (10,90))
+sns.boxplot(  y="Value", x= "Participant", data=df_norm[df_norm["Metric"] == 'Path deviation'],  orient='v' , ax=axes[4],
+            color="tab:orange", showfliers=False,whis = (10,90))
+sns.boxplot(  y="Value", x= "Participant", data=df_norm[df_norm["Metric"] == 'Reported difficulty'],  orient='v' , ax=axes[5],
+            color="tab:orange", showfliers=False,whis = (10,90))
+
 for i in range(6):
-    ax = fig.axes.flat[i]
+    axes[i].axhline(y=1, color='red',linewidth=3,linestyle='--')
+    axes[i].set_xlabel(" ")
+    n1 = df_norm[(df_norm["Participant"] == "C2") & (df_norm["Metric"] == met[i])].shape[0]
+    n2 = df_norm[(df_norm["Participant"] == "P2") & (df_norm["Metric"] == met[i])].shape[0]
+    n3 = df_norm[(df_norm["Participant"] == "P4") & (df_norm["Metric"] == met[i])].shape[0]
+    axes[i].set_xticks([0,1,2],labels=["C2\n (n=" + str(n1) + ")" ,
+                                       "P2\n (n=" + str(n2) + ")" ,
+                                       "P4\n (n=" + str(n3) + ")" ],rotation=30)
+    axes[i].set_ylabel(" ")
+    axes[i].title.set_text(met[i])
+    axes[i].spines[['right', 'top']].set_visible(False)
+
+    ax = axes[i]
     min_y = 10
     max_y = 0
     for part_idx,part in enumerate(parts):
