@@ -430,6 +430,8 @@ for participant_idx, participant in enumerate(['C2', 'P2', 'P4']):
         df.loc[len(df)] = {'Value':value, 'Metric':'Reported difficulty', 'Participant':participant, 'Condition':"ON",'Session':reported_difficulty_mod_session[participant_idx][value_idx]}
         
 # Normalized values ###########################################################
+# Each value in the "ON" condition is divided by the mean values in the "OFF"
+# condition for the same session
 
 df_norm = pd.DataFrame(columns=['Value', 'Metric', 'Participant'])
 for index, row in df.iterrows():
