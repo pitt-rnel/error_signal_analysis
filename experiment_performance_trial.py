@@ -16,6 +16,7 @@ import matplotlib.pyplot as plt
 import statsmodels.api as sm 
 from statsmodels.formula.api import ols
 import seaborn as sns  
+from tqdm import tqdm
 # %matplotlib qt
 
 import matplotlib
@@ -214,7 +215,7 @@ for idx_part, part in enumerate([file_names_BCI03,file_names_CRS02b,file_names_C
     for mod_idx, mod in enumerate([0,1]):
         file_names = part[mod]
 
-        for file_name_idx,file_name in enumerate(file_names):
+        for file_name_idx,file_name in enumerate(tqdm(file_names)):
             
             if "BCI03" in  file_name:
                 dir_path = pathlib.Path(os.getcwd(),"Data_online_Chicago",file_name)
