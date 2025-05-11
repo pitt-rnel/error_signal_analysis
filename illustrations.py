@@ -27,27 +27,31 @@ file_names = [
 tmin = round(64.65*50)
 tmax = round(67.54*50)
 name = 0
+title = " "
 
-# file_names = [
-#       'CRS02_2010_16_data.mat',
-#   ]
-# tmax = round(50*87.25)
-# tmin = round(50*83.3)
-# name = 1
+file_names = [
+      'CRS02_2010_16_data.mat',
+  ]
+tmax = round(50*87.25)
+tmin = round(50*83.3)
+name = 1
+title = "Target orbiting"
 
-# file_names = [
-#       'CRS02_2010_16_data.mat',
-#   ]
-# tmax = round(50*41.53)
-# tmin = round(50*36.65)
-# name = 2
+file_names = [
+      'CRS02_2010_16_data.mat',
+  ]
+tmax = round(50*41.53)
+tmin = round(50*36.65)
+name = 2
+title = "Target overshoot"
 
-# file_names = [
-#       'CRS08_28L_11_data.mat',
-#   ]
-# tmax = round(50*64.15)
-# tmin = round(50*62.49)
-# name = 3
+file_names = [
+      'CRS08_28L_11_data.mat',
+  ]
+tmax = round(50*64.15)
+tmin = round(50*62.49)
+name = 3
+title = "Correct control"
 
 # file_names = [
 #       'CRS08_28L_11_data.mat',
@@ -55,6 +59,7 @@ name = 0
 # tmax = round(50*245.5)
 # tmin = round(50*233)
 # name = 4
+# title = "Control bias"
 
 d = 10
 f = 0.05
@@ -202,6 +207,7 @@ if name == 0:
                 arrowprops=dict(facecolor='orange', shrink=0.05),
                 bbox = dict(boxstyle="round", fc="0.8"))
 
+plt.title(title)
 fig.tight_layout()
 plt.savefig(str(name) + '_example_traj1.png',dpi=300)
 

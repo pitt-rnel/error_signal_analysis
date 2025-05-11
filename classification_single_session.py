@@ -26,6 +26,7 @@ file_names = [
 tmin = round(64.65*50)
 tmax = round(67.54*50)
 name = 0
+title = " "
 
 file_names = [
       'CRS02_2010_16_data.mat',
@@ -33,6 +34,7 @@ file_names = [
 tmax = round(50*87.25)
 tmin = round(50*83.3)
 name = 1
+title = "Target orbiting"
 
 file_names = [
       'CRS02_2010_16_data.mat',
@@ -40,13 +42,15 @@ file_names = [
 tmax = round(50*41.53)
 tmin = round(50*36.65)
 name = 2
+title = "Target overshoot"
 
 file_names = [
       'CRS08_28L_11_data.mat',
   ]
 tmax = round(50*64.15)
-tmin = round(50*62.5)
+tmin = round(50*62.49)
 name = 3
+title = "Correct control"
 
 # file_names = [
 #       'CRS08_28L_11_data.mat',
@@ -54,6 +58,7 @@ name = 3
 # tmax = round(50*245.5)
 # tmin = round(50*233)
 # name = 4
+# title = "Control bias"
 
 # Delay between data and behavior
 d = 4
@@ -397,6 +402,7 @@ axs.set_yticks([])
 # axs.set_ylabel(r"$y$ (-)")
 # ax = plt.gca()
 # ax.set_aspect('equal', adjustable='box')
+plt.title(title)
 fig.tight_layout()
 plt.savefig(str(name) + '_visualization2.png',dpi=300)
 
