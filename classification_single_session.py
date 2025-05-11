@@ -377,8 +377,8 @@ idx_flags = np.intersect1d(np.array(range(tmin,tmax)),idx_plot[idx_test_global[i
 axs.scatter(kin[tmin:tmax,0],kin[tmin:tmax,1],marker='.',c=-t,transform= rot + base)
 # axs.scatter(kin[tmin:tmax,0],kin[tmin:tmax,1],marker='.',c=-t)
 
-axs.scatter([0],[0],c='k',marker='o',s=100)
-axs.scatter(0.2,0,c='r',marker='o',s=100)
+axs.scatter([0],[0],c='k',marker='s',s=200)
+axs.scatter(0.2,0,c='k',marker='o',s=100)
 axs.scatter(kin[idx_flags,0],kin[idx_flags,1],c='r',marker='x',s=75,transform= rot + base)
 if name ==3:    
     axs.annotate('Start', xy=(0, 0), xytext=(0.019,0.019),
@@ -388,7 +388,7 @@ if name ==3:
                   xytext=(0.2+0.019, 0+0.019),
                 arrowprops=dict(facecolor='orange', shrink=0.05),
                 bbox = dict(boxstyle="round", fc="0.8"))
-circle2 = plt.Circle((0.2, 0), 0.032, color='r', fill=False,zorder=0,linestyle='--')
+circle2 = plt.Circle((0.2, 0), 0.032, color='k', fill=False,zorder=0)
 axs.add_patch(circle2)
 # axs.grid()
 axs.set_xticks([])

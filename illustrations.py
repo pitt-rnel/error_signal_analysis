@@ -28,33 +28,33 @@ tmin = round(64.65*50)
 tmax = round(67.54*50)
 name = 0
 
-file_names = [
-      'CRS02_2010_16_data.mat',
-  ]
-tmax = round(50*87.25)
-tmin = round(50*83.3)
-name = 1
+# file_names = [
+#       'CRS02_2010_16_data.mat',
+#   ]
+# tmax = round(50*87.25)
+# tmin = round(50*83.3)
+# name = 1
 
-file_names = [
-      'CRS02_2010_16_data.mat',
-  ]
-tmax = round(50*41.53)
-tmin = round(50*36.65)
-name = 2
+# file_names = [
+#       'CRS02_2010_16_data.mat',
+#   ]
+# tmax = round(50*41.53)
+# tmin = round(50*36.65)
+# name = 2
 
-file_names = [
-      'CRS08_28L_11_data.mat',
-  ]
-tmax = round(50*64.15)
-tmin = round(50*62.49)
-name = 3
+# file_names = [
+#       'CRS08_28L_11_data.mat',
+#   ]
+# tmax = round(50*64.15)
+# tmin = round(50*62.49)
+# name = 3
 
-file_names = [
-      'CRS08_28L_11_data.mat',
-  ]
-tmax = round(50*245.5)
-tmin = round(50*233)
-name = 4
+# file_names = [
+#       'CRS08_28L_11_data.mat',
+#   ]
+# tmax = round(50*245.5)
+# tmin = round(50*233)
+# name = 4
 
 d = 10
 f = 0.05
@@ -147,7 +147,9 @@ if name == 0:
 
 # Single trajectory ###########################################################
 
-fig,axs=plt.subplots(figsize=(6.4,2.2))
+# fig,axs=plt.subplots(figsize=(6.4,2.2))
+fig,axs=plt.subplots()
+axs.set_aspect('equal', adjustable='box')
 
 if [targ_pos[tmax,1],targ_pos[tmax,0]] == [0.0,0.2]:
     alpha = -90
@@ -178,18 +180,18 @@ idx_flags_red = np.intersect1d(np.array(range(tmin,tmax)),np.array(idx_error,dty
 idx_flags_green = np.intersect1d(np.array(range(tmin,tmax)),np.array(idx_correct))
 idx_flags_yellow = np.intersect1d(np.array(range(tmin,tmax)),np.array(idx_pre_error))
 axs.scatter(kin[tmin:tmax,0],kin[tmin:tmax,1],marker='.',transform= rot + base)
-axs.scatter([targ_pos[tmin:tmax,1]],[targ_pos[tmin:tmax,0]],c='r',marker='o',s=100,transform= rot + base)
+axs.scatter([targ_pos[tmin:tmax,1]],[targ_pos[tmin:tmax,0]],c='k',marker='o',s=100,transform= rot + base)
 axs.scatter(kin[idx_flags_red,0],kin[idx_flags_red,1],c='r',transform= rot + base)
 axs.scatter(kin[idx_flags_yellow,0],kin[idx_flags_yellow,1],c='y',transform= rot + base)
 axs.scatter(kin[idx_flags_green,0],kin[idx_flags_green,1],c='g',transform= rot + base)
-axs.scatter([0],[0],c='k',marker='o',s=100)
+axs.scatter([0],[0],c='k',marker='s',s=200)
 
 
 axs.get_xaxis().set_ticks([])
 axs.get_yaxis().set_ticks([])
 
 
-circle2 = plt.Circle((0.2, 0), 0.032, color='r', fill=False,zorder=0,linestyle='--')
+circle2 = plt.Circle((0.2, 0), 0.032, color='k', fill=False,zorder=0)
 axs.add_patch(circle2)
 if name == 0:
     axs.annotate('Start', xy=(0, 0), xytext=(0, -0.05),
