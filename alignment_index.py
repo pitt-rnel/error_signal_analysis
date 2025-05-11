@@ -267,7 +267,7 @@ axs.legend([correct_vs_error_plot["boxes"][0],
            loc='lower left')
 
 plt.xticks(np.arange(0, len(ticks)), ticks)
-plt.ylabel('Alignment index (-)')
+plt.ylabel('Normalized alignment index (-)')
 # plt.grid()
 
 # stat_results(correct_vs_error[0], pre_error_vs_error[0], 0-dist,0+dist, 1.05,'less')
