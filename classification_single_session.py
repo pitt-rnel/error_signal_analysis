@@ -18,6 +18,10 @@ from sklearn.naive_bayes import GaussianNB
 import matplotlib.ticker as ticker
 # %matplotlib qt
 
+import matplotlib
+font = {'size'   : 17}
+matplotlib.rc('font', **font)
+
 # Parameters ##################################################################
 
 file_names = [ 
@@ -52,13 +56,13 @@ tmin = round(50*62.49)
 name = 3
 title = "Correct control"
 
-# file_names = [
-#       'CRS08_28L_11_data.mat',
-#   ]
-# tmax = round(50*245.5)
-# tmin = round(50*233)
-# name = 4
-# title = "Control bias"
+file_names = [
+      'CRS08_28L_11_data.mat',
+  ]
+tmax = round(50*245.5)
+tmin = round(50*233)
+name = 4
+title = "Control bias"
 
 # Delay between data and behavior
 d = 4

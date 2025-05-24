@@ -41,7 +41,7 @@ import matplotlib
 font = {
         'size'   : 12}
 matplotlib.rc('font', **font)
-fig, axs = plt.subplots(2,2,sharex=True,sharey=True, figsize=(6,7))
+fig, axs = plt.subplots(1,4,sharex=True,sharey=True, figsize=(12,3))
     
 colors = ['tab:blue','tab:orange','tab:green','tab:red','tab:purple','tab:brown','tab:pink','tab:grey']
 
