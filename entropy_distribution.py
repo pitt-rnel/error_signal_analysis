@@ -204,6 +204,28 @@ for i,ax in enumerate(axs.reshape(-1)):
         top=False,         # ticks along the top edge are off
         labelbottom=False) # labels along the bottom edge are off
     
+    res_stats = stats.ttest_1samp(ent_correct[i], ent_uniform,alternative="less")
+    if res_stats.pvalue < 0.001:
+        ax.annotate('***',xy=(0-dist,2.9), ha='center')
+    elif res_stats.pvalue < 0.01:
+        ax.annotate('**',xy=(0-dist,2.9), ha='center')
+    elif res_stats.pvalue < 0.05:
+        ax.annotate('*',xy=(0-dist,2.9), ha='center')
+    res_stats = stats.ttest_1samp(ent_pre_error[i], ent_uniform,alternative="less")
+    if res_stats.pvalue < 0.001:
+        ax.annotate('***',xy=(0,2.9), ha='center')
+    elif res_stats.pvalue < 0.01:
+        ax.annotate('**',xy=(0,2.9), ha='center')
+    elif res_stats.pvalue < 0.05:
+        ax.annotate('*',xy=(0,2.9), ha='center')
+    res_stats = stats.ttest_1samp(ent_error[i], ent_uniform,alternative="less")
+    if res_stats.pvalue < 0.001:
+        ax.annotate('***',xy=(0+dist,2.9), ha='center')
+    elif res_stats.pvalue < 0.01:
+        ax.annotate('**',xy=(0+dist,2.9), ha='center')
+    elif res_stats.pvalue < 0.05:
+        ax.annotate('*',xy=(0+dist,2.9), ha='center')
+    
 axs[0].legend([correct_plot["boxes"][0], 
             pre_error_plot["boxes"][0],
             error_plot["boxes"][0]], 
