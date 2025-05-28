@@ -289,6 +289,6 @@ plt.axhline(y=1,linestyle='--',c='r')
 axs.spines[['right', 'top']].set_visible(False)
 axs.set_xlim(-0.5, 3.5)
 plt.tight_layout()
-plt.savefig("alignment_index.png",dpi=300)
+plt.savefig("alignment_index.svg",dpi=300)
 
 

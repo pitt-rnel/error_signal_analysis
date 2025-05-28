@@ -167,7 +167,7 @@ axes[1].set_xlabel("Speed (m/s)")
 
 plt.yticks([], [])
 fig.tight_layout()
-plt.savefig('speeds.png', dpi=300)
+plt.savefig('speeds.svg', dpi=300)
 
 
 
