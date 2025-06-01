@@ -517,6 +517,12 @@ model = ols('Value ~ C(Condition) + C(Session) +C(Condition)*C(Session)',
 result = sm.stats.anova_lm(model, type=2) 
 print(result) 
 
+# Success rate w/o mod for C2 #################################################
+
+vals = df.loc[(df['Participant'] == 'C2') & (df['Condition'] == 'OFF') & (df['Metric'] == 'Percent correct')]["Value"]
+mean = vals.mean()
+std = vals.std()
+print(f"C2: {mean:.3f} +/- {std:.3f}")
 
 
 
