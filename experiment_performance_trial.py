@@ -180,6 +180,9 @@ angular_error_mod_session = {}
 variance_deviation_mod_session = {}
 reported_difficulty_mod_session = {}
 
+speed_mod = {}
+speed_no_mod = {}
+
 # Data reading ################################################################
 
 for idx_part, part in enumerate([file_names_BCI03,file_names_CRS02b,file_names_CRS08]):
@@ -211,6 +214,9 @@ for idx_part, part in enumerate([file_names_BCI03,file_names_CRS02b,file_names_C
     angular_error_mod_session[idx_part] = []
     variance_deviation_mod_session[idx_part] = []
     reported_difficulty_mod_session[idx_part] = []
+    
+    speed_mod[idx_part] = []
+    speed_no_mod[idx_part] = []
     
     for mod_idx, mod in enumerate([0,1]):
         file_names = part[mod]
@@ -382,6 +388,18 @@ for idx_part, part in enumerate([file_names_BCI03,file_names_CRS02b,file_names_C
                 elif mod == 1:                
                     variance_deviation_mod[idx_part].append(np.mean(distance))
                     variance_deviation_mod_session[idx_part].append(session_number)
+                    
+            # Speed ###########################################################
+            
+            idx = []
+            for i in range(len(phase[:-1])):
+                if phase[i] > 1:
+                    if (phase_name[phase[i]-1][0] == "Reach" or phase_name[phase[i]-1][0] == "Center"):
+                        idx.append(i)
+            if mod == 0:                
+                speed_no_mod[idx_part].append(np.mean(speed[idx]))
+            elif mod == 1:                
+                speed_mod[idx_part].append(np.mean(speed[idx]))
 
 # Reported difficulty #########################################################
 
@@ -520,6 +538,31 @@ mean = vals.mean()
 std = vals.std()
 print(f"C2: {mean:.3f} +/- {std:.3f}")
 
+# Speed #######################################################################
 
+matplotlib.rcParams.update({'font.size': 13})
+dist = 0.15
+fig,axs=plt.subplots()
 
-
+ticks = ['C2','P2', 'P4']
+plot1 = plt.boxplot([speed_no_mod[0],speed_no_mod[1],speed_no_mod[2]],
+                               positions=np.array(np.arange(3))-dist, 
+                               widths=0.25,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
+plot2 = plt.boxplot([speed_mod[0],speed_mod[1],speed_mod[2]],
+                               positions=np.array(np.arange(3))+dist,  
+                               widths=0.25,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
+for patch in plot1['boxes']:
+    patch.set_facecolor("tab:blue")
+for patch in plot2['boxes']:
+    patch.set_facecolor("tab:orange")
+plt.xticks(np.arange(0, len(ticks)), ticks)
+plt.ylabel('Detection delay (s)')
+# plt.grid()
+axs.legend([plot1["boxes"][0], plot2["boxes"][0]], ['Error only', 'Error + Pre-error'], loc='lower left')
+axs.spines[['right', 'top']].set_visible(False)
+axs.spines[['right', 'top']].set_visible(False)
+plt.axvline(x=0.5,linestyle='--',c='k')
+plt.axvline(x=1.5,linestyle='--',c='k')
+plt.axvline(x=2.5,linestyle='--',c='k')
+fig.tight_layout()
+plt.savefig('speed.svg', dpi=300)
