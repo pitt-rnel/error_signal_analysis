@@ -96,9 +96,9 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
         for file_name in tqdm(file_names):
         
             if "BCI03" in file_name:
-                dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
+                dir_path = pathlib.Path(os.getcwd(),"Data_Chicago",file_name)
             else:
-                dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+                dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
             mat = scipy.io.loadmat(dir_path.__str__())
             frm = mat["frm"]
             kin = mat["kin"]
@@ -210,7 +210,7 @@ font = {
         'size'   : 10}
 matplotlib.rc('font', **font)
 dist = 0.25
-fig,axs=plt.subplots(1,4,figsize=(10,2.5),sharey=True)
+fig,axs=plt.subplots(2,2,figsize=(5,5),sharey=True)
 ticks = ['C2','P2', 'P3', 'P4']
 values_correct_vs_error = np.zeros((4,len(M_values),2))
 values_correct_vs_pre_error = np.zeros((4,len(M_values),2))
@@ -227,21 +227,24 @@ for i in range(4):
         values_pre_error_vs_error[i,j,0] = np.mean(pre_error_vs_error[i,j])
         values_pre_error_vs_error[i,j,1] = np.std(pre_error_vs_error[i,j])
 
-for i in range(4):
-    axs[i].plot(M_values,values_correct_vs_error[i,:,0],label="Correct vs. Error",c='tab:green')
-    axs[i].plot(M_values,values_correct_vs_pre_error[i,:,0],label="Correct vs. Pre-error",c='tab:orange')
-    axs[i].plot(M_values,values_pre_error_vs_error[i,:,0],label="Pre-error vs. Error",c='tab:red')
-    axs[i].spines[['right', 'top']].set_visible(False)
-    axs[i].axhline(y=1,linestyle='--',c='r')
-    axs[i].set_xlabel('M (-)')
+for i, ax in enumerate(axs.reshape(-1)):
+    ax.plot(M_values,values_correct_vs_error[i,:,0],label="Correct vs. Error",c='tab:green')
+    ax.plot(M_values,values_correct_vs_pre_error[i,:,0],label="Correct vs. Pre-error",c='tab:orange')
+    ax.plot(M_values,values_pre_error_vs_error[i,:,0],label="Pre-error vs. Error",c='tab:red')
+    ax.spines[['right', 'top']].set_visible(False)
+    ax.axhline(y=1,linestyle='--',c='r')
     
-axs[0].set_title("C2")
-axs[1].set_title("P2")
-axs[2].set_title("P3")
-axs[3].set_title("P4")
+    
+axs[0,0].set_title("C2")
+axs[0,1].set_title("P2")
+axs[1,0].set_title("P3")
+axs[1,1].set_title("P4")
 
-axs[0].set_ylabel('Alignment index (-)')
+axs[0,0].set_ylabel('Alignment index (-)')
+axs[1,0].set_ylabel('Alignment index (-)')
+axs[1,0].set_xlabel('M (-)')
+axs[1,1].set_xlabel('M (-)')
 
-axs[0].legend()
+axs[0,0].legend()
 plt.tight_layout()
 plt.savefig("alignment_index_M.png",dpi=300)
