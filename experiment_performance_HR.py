@@ -127,6 +127,7 @@ for idx_part, part in enumerate([file_names_CRS02b]):
             dir_path = pathlib.Path(os.getcwd(),"Data_online",file_name)
             mat = scipy.io.loadmat(dir_path.__str__())
             kin = mat["kin"]
+            speed = np.sqrt(np.diff(kin,axis=0)[:,0]**2+np.diff(kin,axis=0)[:,1]**2)
             targ_pos = mat["targ_pos"]
             phase = mat["phase"][0]
             phase_name = mat["phase_name"][0]
@@ -214,6 +215,7 @@ for idx_part, part in enumerate([file_names_CRS02b]):
                 t_min = idx_start_trial[i]
                 t_max = idx_start_trial[i+1]
                 angular_error_temp = []
+                speed_temp = speed[t_min:t_max]
                 alpha = np.diff(kin[t_min:t_max,:],axis=0)
                 beta = -np.array([kin[t_min:t_max,0] - targ_pos[t_min:t_max,1],kin[t_min:t_max,1] - targ_pos[t_min:t_max,0]])[:,1:].T
                 for j in range(alpha.shape[0]):
@@ -224,7 +226,7 @@ for idx_part, part in enumerate([file_names_CRS02b]):
                             elif np.abs(((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))) > 1:
                                 angular_error_temp.append(0)
                             else:
-                                angular_error_temp.append(np.arccos((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))*180/np.pi)
+                                angular_error_temp.append((1/np.mean(speed))*speed_temp[j]*np.arccos((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))*180/np.pi)
                 if mod == 0:                
                     angular_error_no_mod[idx_part].append(np.mean(angular_error_temp))
                     angular_error_no_mod_session[idx_part].append(session_number)
@@ -234,6 +236,7 @@ for idx_part, part in enumerate([file_names_CRS02b]):
                     
             t_min = idx_start_trial[-1]
             t_max = len(phase)
+            speed_temp = speed[t_min:t_max]
             angular_error_temp = []
             alpha = np.diff(kin[t_min:t_max,:],axis=0)
             beta = -np.array([kin[t_min:t_max,0] - targ_pos[t_min:t_max,1],kin[t_min:t_max,1] - targ_pos[t_min:t_max,0]])[:,1:].T
@@ -245,7 +248,7 @@ for idx_part, part in enumerate([file_names_CRS02b]):
                         elif np.abs(((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))) > 1:
                             angular_error_temp.append(0)
                         else:
-                            angular_error_temp.append(np.arccos((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))*180/np.pi)
+                            angular_error_temp.append((1/np.mean(speed))*speed_temp[j]*np.arccos((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))*180/np.pi)
             if mod == 0:                
                 angular_error_no_mod[idx_part].append(np.mean(angular_error_temp))
                 angular_error_no_mod_session[idx_part].append(session_number)

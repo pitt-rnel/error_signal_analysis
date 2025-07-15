@@ -16,7 +16,7 @@ import matplotlib.ticker as ticker
 # %matplotlib qt
 
 import matplotlib
-font = {'size'   : 12}
+font = {'size'   : 19}
 matplotlib.rc('font', **font)
 
 # Parameters ##################################################################
@@ -53,13 +53,13 @@ tmin = round(50*62.49)
 name = 3
 title = "Correct control"
 
-# file_names = [
-#       'CRS08_28L_11_data.mat',
-#   ]
-# tmax = round(50*245.5)
-# tmin = round(50*233)
-# name = 4
-# title = "Control bias"
+file_names = [
+      'CRS08_28L_11_data.mat',
+  ]
+tmax = round(50*245.5)
+tmin = round(50*233)
+name = 4
+title = "Control bias"
 
 d = 10
 f = 0.05
@@ -152,8 +152,8 @@ if name == 0:
 
 # Single trajectory ###########################################################
 
-# fig,axs=plt.subplots(figsize=(6.4,2.2))
-fig,axs=plt.subplots()
+fig,axs=plt.subplots(figsize=(6,6))
+# fig,axs=plt.subplots()
 axs.set_aspect('equal', adjustable='box')
 
 if [targ_pos[tmax,1],targ_pos[tmax,0]] == [0.0,0.2]:
@@ -206,8 +206,10 @@ if name == 0:
                  xytext=(0.2, 0-0.03),
                 arrowprops=dict(facecolor='orange', shrink=0.05),
                 bbox = dict(boxstyle="round", fc="0.8"))
-
-plt.title(title)
+    
+axs.set_ylim([-0.18,0.26])
+axs.set_xlim([-0.1,0.31])
+plt.title(title,fontsize=20)
 fig.tight_layout()
 plt.savefig(str(name) + '_example_traj1.png',dpi=300)
 
