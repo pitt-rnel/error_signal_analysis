@@ -91,7 +91,7 @@ nu = 0.02
 # Histogram parameters
 bin_size = 20
 
-matplotlib.rcParams.update({'font.size': 13})
+matplotlib.rcParams.update({'font.size': 15})
 
 # Data reading ################################################################
 
@@ -116,9 +116,9 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
     for file_name_idx, file_name in enumerate(tqdm(file_names)):
     
         if "BCI03" in file_name:
-            dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
+            dir_path = pathlib.Path(os.getcwd(),"Data_Chicago",file_name)
         else:
-            dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+            dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
         mat = scipy.io.loadmat(dir_path.__str__())
         frm = mat["frm"]
         kin = mat["kin"]
@@ -286,31 +286,33 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
             axes[0,0].set_theta_zero_location("N")
             axes[0,0].set_theta_direction(-1)
             axes[0,0].set_yticks([], [])
-            axes[0,0].set_title('Correct control')
+            axes[0,0].set_title('Correct control',y=1.15)
             a , b=np.histogram(np.hstack(ang_error_temp), bins=np.arange(-180, 180+bin_size, bin_size), density = True)
             centers = np.deg2rad(np.ediff1d(b)//2 + b[:-1])
             axes[0,1].bar(centers, a, width=np.deg2rad(bin_size), bottom=0.0, color='tab:red', edgecolor='k')
             axes[0,1].set_theta_zero_location("N")
             axes[0,1].set_theta_direction(-1)
             axes[0,1].set_yticks([], [])
-            axes[0,1].set_title('Erroneous control')
+            axes[0,1].set_title('Erroneous control',y=1.15)
             a , b=np.histogram(np.hstack(ang_not_detected_temp), bins=np.arange(-180, 180+bin_size, bin_size), density = True)
             centers = np.deg2rad(np.ediff1d(b)//2 + b[:-1])
             axes[1,0].bar(centers, a, width=np.deg2rad(bin_size), bottom=0.0, color='tab:green', edgecolor='k')
             axes[1,0].set_theta_zero_location("N")
             axes[1,0].set_theta_direction(-1)
             axes[1,0].set_yticks([], [])
-            axes[1,0].set_title('No error detected')
+            # axes[1,0].set_xticks([], [])
+            axes[1,0].set_title('No error detected',y=1.15)
             a , b=np.histogram(np.hstack(ang_detected_temp), bins=np.arange(-180, 180+bin_size, bin_size), density = True)
             centers = np.deg2rad(np.ediff1d(b)//2 + b[:-1])
             axes[1,1].bar(centers, a, width=np.deg2rad(bin_size), bottom=0.0, color='tab:red', edgecolor='k')
             axes[1,1].set_theta_zero_location("N")
             axes[1,1].set_theta_direction(-1)
             axes[1,1].set_yticks([], [])
-            axes[1,1].set_title('Error detected')
+            axes[1,1].set_title('Error detected',y=1.15)
+            
             fig.suptitle("Cursor direction")
-            fig.tight_layout()
-            plt.savefig('direction_distribution.png', dpi=300)
+            plt.tight_layout()
+            plt.savefig('direction_distribution.svg', dpi=300)
   
         # Classification results ######################################################
         
@@ -375,8 +377,9 @@ axs.plot(x, regr.predict(x.reshape(-1, 1)), color='k', linewidth=3)
 plt.ylabel('Relative accuracy (-)')
 plt.xlabel('Entropy (nats)')
 plt.legend()
+axs.spines[['right', 'top']].set_visible(False)
 fig.tight_layout()
-plt.savefig('accuracy_vs_entropy.png', dpi=300)
+plt.savefig('accuracy_vs_entropy.svg', dpi=300)
 
 # Plot results ################################################################
 
@@ -406,7 +409,7 @@ plt.axvline(x=0.5,linestyle='--',c='k')
 plt.axvline(x=1.5,linestyle='--',c='k')
 plt.axvline(x=2.5,linestyle='--',c='k')
 fig.tight_layout()
-plt.savefig('classification_d' + str(d) + '.png', dpi=300)
+plt.savefig('classification_d' + str(d) + '.svg', dpi=300)
 
 fig,axs=plt.subplots()
 plot1 = plt.boxplot([np.hstack(ang_error_not_detected_all[0]),np.hstack(ang_error_not_detected_all[1]),np.hstack(ang_error_not_detected_all[2]),np.hstack(ang_error_not_detected_all[3])],
@@ -435,5 +438,5 @@ plt.axvline(x=2.5,linestyle='--',c='k')
 plt.axhline(y=90,linestyle='--',c='r',linewidth=2)
 plt.annotate("90°",(-0.6,92),c='r')
 fig.tight_layout()
-plt.savefig('angular_error_d' + str(d) + '.png', dpi=300)
+plt.savefig('angular_error_d' + str(d) + '.svg', dpi=300)
 

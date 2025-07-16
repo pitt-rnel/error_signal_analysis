@@ -40,13 +40,13 @@ tmin = round(50*83.3)
 name = 1
 title = "Target orbiting"
 
-file_names = [
-      'CRS02_2010_16_data.mat',
-  ]
-tmax = round(50*41.53)
-tmin = round(50*36.65)
-name = 2
-title = "Target overshoot"
+# file_names = [
+#       'CRS02_2010_16_data.mat',
+#   ]
+# tmax = round(50*41.53)
+# tmin = round(50*36.65)
+# name = 2
+# title = "Target overshoot"
 
 file_names = [
       'CRS08_28L_11_data.mat',
@@ -56,13 +56,13 @@ tmin = round(50*62.49)
 name = 3
 title = "Correct control"
 
-file_names = [
-      'CRS08_28L_11_data.mat',
-  ]
-tmax = round(50*245.5)
-tmin = round(50*233)
-name = 4
-title = "Control bias"
+# file_names = [
+#       'CRS08_28L_11_data.mat',
+#   ]
+# tmax = round(50*245.5)
+# tmin = round(50*233)
+# name = 4
+# title = "Control bias"
 
 # Delay between data and behavior
 d = 4
@@ -78,9 +78,9 @@ nu = 0.02
 
 file_name = file_names[0]
 if "BCI03" in file_name:
-    dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
+    dir_path = pathlib.Path(os.getcwd(),"Data_Chicago",file_name)
 else:
-    dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+    dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
 
 mat = scipy.io.loadmat(dir_path.__str__())
 frm = mat["frm"]
@@ -353,7 +353,7 @@ axs.xaxis.set_major_formatter(ticks_x)
 fig.tight_layout()
 axs.set_xlim([tmin, tmax])
 axs.set_ylim([-0.01, 0.4])
-plt.savefig(str(name) + '_visualization1.png',dpi=300)
+plt.savefig(str(name) + '_visualization1.svg',dpi=300)
 
 # Visualization plot 2 ########################################################
 

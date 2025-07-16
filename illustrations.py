@@ -37,29 +37,29 @@ tmin = round(50*83.3)
 name = 1
 title = "Target orbiting"
 
-file_names = [
-      'CRS02_2010_16_data.mat',
-  ]
-tmax = round(50*41.53)
-tmin = round(50*36.65)
-name = 2
-title = "Target overshoot"
+# file_names = [
+#       'CRS02_2010_16_data.mat',
+#   ]
+# tmax = round(50*41.53)
+# tmin = round(50*36.65)
+# name = 2
+# title = "Target overshoot"
 
-file_names = [
-      'CRS08_28L_11_data.mat',
-  ]
-tmax = round(50*64.15)
-tmin = round(50*62.49)
-name = 3
-title = "Correct control"
+# file_names = [
+#       'CRS08_28L_11_data.mat',
+#   ]
+# tmax = round(50*64.15)
+# tmin = round(50*62.49)
+# name = 3
+# title = "Correct control"
 
-file_names = [
-      'CRS08_28L_11_data.mat',
-  ]
-tmax = round(50*245.5)
-tmin = round(50*233)
-name = 4
-title = "Control bias"
+# file_names = [
+#       'CRS08_28L_11_data.mat',
+#   ]
+# tmax = round(50*245.5)
+# tmin = round(50*233)
+# name = 4
+# title = "Control bias"
 
 d = 10
 f = 0.05
@@ -68,7 +68,7 @@ alpha = 0.25
 # Data reading ############################################################
 
 file_name = file_names[0]
-dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
 mat = scipy.io.loadmat(dir_path.__str__())
 kin = mat["kin"]
 targ_pos = mat["targ_pos"]
@@ -152,6 +152,8 @@ if name == 0:
 
 # Single trajectory ###########################################################
 
+font = {'size'   : 15}
+matplotlib.rc('font', **font)
 fig,axs=plt.subplots(figsize=(6,6))
 # fig,axs=plt.subplots()
 axs.set_aspect('equal', adjustable='box')
@@ -211,5 +213,5 @@ axs.set_ylim([-0.18,0.26])
 axs.set_xlim([-0.1,0.31])
 plt.title(title,fontsize=20)
 fig.tight_layout()
-plt.savefig(str(name) + '_example_traj1.png',dpi=300)
+plt.savefig(str(name) + '_example_traj1.svg',dpi=300)
 
