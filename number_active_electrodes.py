@@ -191,18 +191,19 @@ axs.bar(x2,[np.mean(number_active_electrodes2[0]),
               np.std(number_active_electrodes2[3])/np.sqrt(len(number_active_electrodes2[3]))],
         label = "Lateral array", width = barWidth)
     
-axs.set_ylabel("Number of active electrodes [-]")
+axs.set_ylabel("Number of active electrodes (-)")
 axs.set_xticks([r + barWidth for r in range(len(ticks))],ticks)
 
-stat_results(number_active_electrodes1[0], number_active_electrodes2[0], 0.175,0.525, 85)
+stat_results(number_active_electrodes1[0], number_active_electrodes2[0], 0.175,0.525, 80)
 stat_results(number_active_electrodes1[1], number_active_electrodes2[1], 1.175,1.525, 80)
 stat_results(number_active_electrodes1[2], number_active_electrodes2[2], 2.175,2.525, 80)
 stat_results(number_active_electrodes1[3], number_active_electrodes2[3], 3.175,3.525, 80)
 
 axs.legend()
+axs.spines[['right', 'top']].set_visible(False)
 
 fig.tight_layout()
-plt.savefig('number_active_electrodes2.png', dpi=200)
+plt.savefig('number_active_electrodes2.svg', dpi=300)
 
 ###############################################################################
 
@@ -232,7 +233,7 @@ axs.bar(x2,[np.mean(mean_FR2[0]),
               np.std(mean_FR2[3])/np.sqrt(len(mean_FR2[3]))],
         label = "Lateral array", width = barWidth)
     
-axs.set_ylabel("Average firing rates [-]")
+axs.set_ylabel("Average firing rates (-)")
 axs.set_xticks([r + barWidth for r in range(len(ticks))],ticks)
 
 stat_results(mean_FR1[0], mean_FR2[0], 0.175,0.525, 25)
@@ -241,6 +242,7 @@ stat_results(mean_FR1[2], mean_FR2[2], 2.175,2.525, 80)
 stat_results(mean_FR1[3], mean_FR2[3], 3.175,3.525, 30)
 
 axs.legend()
+axs.spines[['right', 'top']].set_visible(False)
 
 fig.tight_layout()
-plt.savefig('mean_firing_rates.png', dpi=200)
+plt.savefig('mean_firing_rates.svg', dpi=300)

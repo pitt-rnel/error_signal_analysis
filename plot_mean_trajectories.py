@@ -39,7 +39,7 @@ file_names_BCI03 = [
 
 import matplotlib
 font = {
-        'size'   : 12}
+        'size'   : 15}
 matplotlib.rc('font', **font)
 fig, axs = plt.subplots(1,4,sharex=True,sharey=True, figsize=(12,3))
     
@@ -92,4 +92,4 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
     ax.set_title(["C2","P2","P3","P4"][file_names_idx])
 
 fig.tight_layout()
-plt.savefig("mean_trajectories.png",dpi=300)
+plt.savefig("mean_trajectories.svg",dpi=300)
