@@ -5,6 +5,8 @@ Created on Sun Jun  1 10:22:15 2025
 @author: camille
 """
 
+# Display of the overall success rate in the HR tasks
+
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
