@@ -105,9 +105,9 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
     for file_name in tqdm(file_names):    
 
         if "BCI03" in file_name:
-            dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
+            dir_path = pathlib.Path(os.getcwd(),"Data_Chicago",file_name)
         else:
-            dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+            dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
         mat = scipy.io.loadmat(dir_path.__str__())
         frm = mat["frm"]
         kin = mat["kin"]
@@ -241,7 +241,7 @@ font = {
         'size'   : 17}
 matplotlib.rc('font', **font)
 dist = 0.25
-fig,axs=plt.subplots()
+fig,axs=plt.subplots(figsize=(6.4,4.4))
 ticks = ['C2','P2', 'P3', 'P4']
 correct_plot = plt.boxplot([res_correct_pca[0],res_correct_pca[1],res_correct_pca[2],res_correct_pca[3]],
                                positions=np.array(np.arange(4))-dist, whis=(10,90),
@@ -290,7 +290,9 @@ axs.set_xlim(-0.5, 3.5)
 plt.tight_layout()
 plt.savefig("PCA.svg",dpi=300)
 
-fig,axs=plt.subplots()
+###############################################################################
+
+fig,axs=plt.subplots(figsize=(6.4,4.4))
 ticks = ['C2','P2', 'P3', 'P4']
 correct_plot = plt.boxplot([res_correct_pr[0],res_correct_pr[1],res_correct_pr[2],res_correct_pr[3]],
                                positions=np.array(np.arange(4))-dist, whis=(10,90),

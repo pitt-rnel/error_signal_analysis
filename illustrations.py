@@ -189,7 +189,7 @@ idx_flags_yellow = np.intersect1d(np.array(range(tmin,tmax)),np.array(idx_pre_er
 axs.scatter(kin[tmin:tmax,0],kin[tmin:tmax,1],marker='.',transform= rot + base)
 axs.scatter([targ_pos[tmin:tmax,1]],[targ_pos[tmin:tmax,0]],c='k',marker='o',s=100,transform= rot + base)
 axs.scatter(kin[idx_flags_red,0],kin[idx_flags_red,1],c='r',transform= rot + base)
-axs.scatter(kin[idx_flags_yellow,0],kin[idx_flags_yellow,1],c='y',transform= rot + base)
+axs.scatter(kin[idx_flags_yellow,0],kin[idx_flags_yellow,1],c='g',transform= rot + base)
 axs.scatter(kin[idx_flags_green,0],kin[idx_flags_green,1],c='g',transform= rot + base)
 axs.scatter([0],[0],c='k',marker='s',s=200)
 

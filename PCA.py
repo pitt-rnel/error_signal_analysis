@@ -29,9 +29,9 @@ d = 10
 
 file_name = file_names[0]
 if "BCI03" in file_name:
-    dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
+    dir_path = pathlib.Path(os.getcwd(),"Data_Chicago",file_name)
 else:
-    dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+    dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
 mat = scipy.io.loadmat(dir_path.__str__())
 frm = mat["frm"]
 kin = mat["kin"]
@@ -127,7 +127,7 @@ centers = np.deg2rad(np.ediff1d(b)//2 + b[:-1])
 axes[0].bar(centers, a, width=np.deg2rad(bin_size), bottom=0.0, color='tab:green', edgecolor='k')
 axes[0].set_theta_zero_location("N")
 axes[0].set_theta_direction(-1)
-axes[0].title.set_text('Correct')
+axes[0].set_title('Correct',y=1.2)
 plt.yticks([], [])
 
 a , b=np.histogram(angle[idx_pre_error-1], bins=np.arange(-180, 180+bin_size, bin_size), density = True)
@@ -135,7 +135,7 @@ centers = np.deg2rad(np.ediff1d(b)//2 + b[:-1])
 axes[1].bar(centers, a, width=np.deg2rad(bin_size), bottom=0.0, color='tab:orange', edgecolor='k')
 axes[1].set_theta_zero_location("N")
 axes[1].set_theta_direction(-1)
-axes[1].title.set_text('Pre-error')
+axes[1].set_title('Pre-error',y=1.2)
 plt.yticks([], [])
 
 a , b=np.histogram(angle[idx_error-1], bins=np.arange(-180, 180+bin_size, bin_size), density = True)
@@ -143,11 +143,11 @@ centers = np.deg2rad(np.ediff1d(b)//2 + b[:-1])
 axes[2].bar(centers, a, width=np.deg2rad(bin_size), bottom=0.0, color='tab:red', edgecolor='k')
 axes[2].set_theta_zero_location("N")
 axes[2].set_theta_direction(-1)
-axes[2].title.set_text('Error')
+axes[2].set_title('Error',y=1.2)
 plt.yticks([], [])
 
 fig.tight_layout()
-plt.savefig('angles.png', dpi=300)
+plt.savefig('angles.svg', dpi=300)
 
 ###############################################################################
 

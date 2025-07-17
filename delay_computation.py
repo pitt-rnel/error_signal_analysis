@@ -22,7 +22,7 @@ import matplotlib
 
 import matplotlib
 font = {'family' : 'normal',
-        'size'   : 12}
+        'size'   : 15}
 matplotlib.rc('font', **font)
 
 # Parameters ##################################################################
@@ -107,9 +107,9 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
     for file_name_idx, file_name in enumerate(tqdm(file_names)):
     
         if "BCI03" in file_name:
-            dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
+            dir_path = pathlib.Path(os.getcwd(),"Data_Chicago",file_name)
         else:
-            dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+            dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
         mat = scipy.io.loadmat(dir_path.__str__())
         frm = mat["frm"]
         kin = mat["kin"]
@@ -278,7 +278,6 @@ def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2,alt):
         
 # Plot results ################################################################
 
-matplotlib.rcParams.update({'font.size': 13})
 dist = 0.15
 fig,axs=plt.subplots()
 

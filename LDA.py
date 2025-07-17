@@ -30,7 +30,7 @@ D = 10
 # Data reading ################################################################
 
 file_name = file_names[0]
-dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
 mat = scipy.io.loadmat(dir_path.__str__())
 frm = mat["frm"]
 kin = mat["kin"]
@@ -106,11 +106,11 @@ for c, i, label in zip(["tab:green","tab:orange","tab:red"], [2, 1,-1], ["Correc
 axs.set_xlabel("LDA axis 1 (-)")
 axs.set_ylabel("LDA axis 2 (-)")
 # axs.grid()
-plt.legend()
+plt.legend(loc = 'lower right')
 axs.spines[['right', 'top']].set_visible(False)
 plt.yticks([], [])
 plt.xticks([], [])
 fig.tight_layout()
-plt.savefig('LDA.png', dpi=300)
+plt.savefig('LDA.svg', dpi=300)
 
 

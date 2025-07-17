@@ -108,9 +108,9 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
     for file_name in tqdm(file_names):
     
         if "BCI03" in file_name:
-            dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
+            dir_path = pathlib.Path(os.getcwd(),"Data_Chicago",file_name)
         else:
-            dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+            dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
 
         mat = scipy.io.loadmat(dir_path.__str__())
         frm = mat["frm"]
@@ -193,7 +193,7 @@ font = {
 matplotlib.rc('font', **font)
 
 dist = 0.25
-fig,axs=plt.subplots()
+fig,axs=plt.subplots(figsize=(6.4,4.4))
 ticks = ['C2','P2', 'P3', 'P4']
 correct_plot = plt.boxplot([MI_correct[0],MI_correct[1],MI_correct[2],MI_correct[3]],
                                 positions=np.array(np.arange(4))-dist, whis=(10,90), 
