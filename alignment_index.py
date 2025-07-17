@@ -93,9 +93,9 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
     for file_name in tqdm(file_names):
     
         if "BCI03" in file_name:
-            dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
+            dir_path = pathlib.Path(os.getcwd(),"Data_Chicago",file_name)
         else:
-            dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+            dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
         mat = scipy.io.loadmat(dir_path.__str__())
         frm = mat["frm"]
         kin = mat["kin"]
@@ -219,6 +219,15 @@ def stat_results(values1, values2, x_pos_1, x_pos_2,y_max,alt):
         axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
         axs.annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
         
+def stat_results2(values1, values2, x_pos,y_pos,alt):
+    res_stats = stats.ttest_1samp(values1, values2,alternative=alt)
+    if res_stats.pvalue < 0.001:
+        axs.annotate("***",xy = (x_pos ,y_pos), ha='center')
+    elif res_stats.pvalue < 0.01:
+        axs.annotate("**",xy = (x_pos ,y_pos), ha='center')
+    elif res_stats.pvalue < 0.05:
+        axs.annotate("*",xy = (x_pos ,y_pos), ha='center')
+        
 # Results #####################################################################
 
 import matplotlib
@@ -267,7 +276,7 @@ axs.legend([correct_vs_error_plot["boxes"][0],
            loc='lower left')
 
 plt.xticks(np.arange(0, len(ticks)), ticks)
-plt.ylabel('Normalized alignment index (-)')
+plt.ylabel('Norm. alignment index (-)')
 # plt.grid()
 
 # stat_results(correct_vs_error[0], pre_error_vs_error[0], 0-dist,0+dist, 1.05,'less')
@@ -282,12 +291,29 @@ plt.ylabel('Normalized alignment index (-)')
 # stat_results(correct_vs_error[3], pre_error_vs_error[3], 3-dist,3+dist, 1.05,'less')
 # stat_results(correct_vs_pre_error[3], pre_error_vs_error[3], 3,3+dist, 1.01,'less')
 
+stat_results2(correct_vs_error[0], 1, 0-dist, 1.01,'less')
+stat_results2(correct_vs_pre_error[0], 1, 0, 1.02,'less')
+stat_results2(pre_error_vs_error[0], 1, 0+dist, 1.01,'less')
+
+stat_results2(correct_vs_error[1], 1, 1-dist, 1.01,'less')
+stat_results2(correct_vs_pre_error[1], 1, 1, 1.02,'less')
+stat_results2(pre_error_vs_error[1], 1, 1+dist, 1.01,'less')
+
+stat_results2(correct_vs_error[2], 1, 2-dist, 1.01,'less')
+stat_results2(correct_vs_pre_error[2], 1, 2, 1.02,'less')
+stat_results2(pre_error_vs_error[2], 1, 2+dist, 1.01,'less')
+
+stat_results2(correct_vs_error[3], 1, 3-dist, 1.01,'less')
+stat_results2(correct_vs_pre_error[3], 1, 3, 1.02,'less')
+stat_results2(pre_error_vs_error[3], 1, 3+dist, 1.01,'less')
+
 plt.axvline(x=0.5,linestyle='--',c='k')
 plt.axvline(x=1.5,linestyle='--',c='k')
 plt.axvline(x=2.5,linestyle='--',c='k')
 plt.axhline(y=1,linestyle='--',c='r')
 axs.spines[['right', 'top']].set_visible(False)
 axs.set_xlim(-0.5, 3.5)
+axs.set_ylim(0.82, 1.02)
 plt.tight_layout()
 plt.savefig("alignment_index.svg",dpi=300)
 
