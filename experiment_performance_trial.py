@@ -69,7 +69,7 @@ file_names_BCI03_no_mod = [
      'BCI03_235_6_data.mat',
     'BCI03_235_7_data.mat',
     'BCI03_235_9_data.mat',
-    
+
     'BCI03_277_8_data.mat',
     'BCI03_277_10_data.mat',
     'BCI03_277_12_data.mat',
@@ -186,7 +186,7 @@ speed_no_mod = {}
 # Data reading ################################################################
 
 for idx_part, part in enumerate([file_names_BCI03,file_names_CRS02b,file_names_CRS08]):
-    
+
     percent_correct_no_mod[idx_part] = []
     acq_rate_no_mod[idx_part] = []
     path_efficiency_no_mod[idx_part] = []
@@ -264,33 +264,37 @@ for idx_part, part in enumerate([file_names_BCI03,file_names_CRS02b,file_names_C
             idx_center_end = []
             for i_,i in enumerate(phase_change_idx):
                 if phase_name[phase[i+1]-1][0] == 'Reach' and phase_name[phase[phase_change_idx[i_+1]+1]-1][0] == 'Presentation2':
-                    idx_reach_start.append(phase_change_idx[i_])
-                    idx_reach_end.append(phase_change_idx[i_+1])
+                    if phase_change_idx[i_+1] - phase_change_idx[i_] > 2:
+                        idx_reach_start.append(phase_change_idx[i_])
+                        idx_reach_end.append(phase_change_idx[i_+1])
             for i_,i in enumerate(phase_change_idx[:-1]):
                 if phase_name[phase[i+1]-1][0] == 'Center' and phase_name[phase[phase_change_idx[i_+1]+1]-1][0] == 'Presentation':
-                    idx_center_start.append(phase_change_idx[i_])
-                    idx_center_end.append(phase_change_idx[i_+1])
+                    if phase_change_idx[i_+1] - phase_change_idx[i_] > 2:
+                        idx_center_start.append(phase_change_idx[i_])
+                        idx_center_end.append(phase_change_idx[i_+1])
             i_ = i_ + 1
             i = phase_change_idx[-1]
             if phase_name[phase[i+1]-1][0] == 'Center' and (len(phase)-i<10*50):
                 idx_center_start.append(phase_change_idx[i_])
                 idx_center_end.append(len(phase)-1)
-                
-            # # Actually start of a (possibly unsuccessful) reach or center phase
-            # idx_start_trial = []
-            # for i_,i in enumerate(phase_change_idx):
-            #     if 'Presentation' in phase_name[phase[i+1]-1][0]:
-            #         idx_start_trial.append(phase_change_idx[i_])    
+                    
             idx_phase_start = []
             idx_phase_end = []
             for i_,i in enumerate(phase_change_idx):
                 if phase_name[phase[i+1]-1][0] == 'Reach':
-                    idx_phase_start.append(phase_change_idx[i_])
-                    idx_phase_end.append(phase_change_idx[i_+1])
+                    if phase_change_idx[i_+1] - phase_change_idx[i_] > 2:
+                        idx_phase_start.append(phase_change_idx[i_])
+                        idx_phase_end.append(phase_change_idx[i_+1])
             for i_,i in enumerate(phase_change_idx[:-1]):
                 if phase_name[phase[i+1]-1][0] == 'Center':
-                    idx_phase_start.append(phase_change_idx[i_])
-                    idx_phase_end.append(phase_change_idx[i_+1])
+                    if phase_change_idx[i_+1] - phase_change_idx[i_] > 2:
+                        idx_phase_start.append(phase_change_idx[i_])
+                        idx_phase_end.append(phase_change_idx[i_+1])
+            i_ = i_ + 1
+            i = phase_change_idx[-1]
+            if phase_name[phase[i+1]-1][0] == 'Center':
+                idx_phase_start.append(phase_change_idx[i_])
+                idx_phase_end.append(len(phase)-1)
             
             
             # Percent correct #####################################################
@@ -335,34 +339,32 @@ for idx_part, part in enumerate([file_names_BCI03,file_names_CRS02b,file_names_C
                         path_efficiency_mod_session[idx_part].append(session_number)    
                         
             # Angular error #######################################################
-            
+                       
             for i in range(len(idx_phase_start)):
                 
                 t_min = idx_phase_start[i]
                 t_max = idx_phase_end[i]
-
+                
                 angular_error_temp = []
                 speed_temp = speed[t_min:t_max]
                 alpha = np.diff(kin[t_min:t_max,:],axis=0)
                 beta = -np.array([kin[t_min:t_max,0] - targ_pos[t_min:t_max,1],kin[t_min:t_max,1] - targ_pos[t_min:t_max,0]])[:,1:].T
                 for j in range(alpha.shape[0]):
-                            if np.all(alpha[j] == [0., 0.]) or np.all(beta[j] == [-0., -0.]) or np.any(np.isnan(beta[j])):
-                                angular_error_temp.append(0)
-                            elif np.any(np.isnan(kin[j+1,:])):
-                                angular_error_temp.append(0)
-                            elif np.abs(((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))) > 1:
-                                angular_error_temp.append(0)
-                            else:
-                                angular_error_temp.append((1/np.mean(speed_temp))*speed_temp[j]*np.arccos((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))*180/np.pi)
-
+                                if np.all(alpha[j] == [0., 0.]) or np.all(beta[j] == [-0., -0.]) or np.any(np.isnan(beta[j])):
+                                    angular_error_temp.append(0)
+                                elif np.any(np.isnan(kin[j+1,:])):
+                                    angular_error_temp.append(0)
+                                elif np.abs(((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))) > 1:
+                                    angular_error_temp.append(0)
+                                else:
+                                    angular_error_temp.append(np.arccos((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))*180/np.pi)
+    
                 if mod == 0:                
-                    angular_error_no_mod[idx_part].append(np.mean(angular_error_temp))
-                    angular_error_no_mod_session[idx_part].append(session_number)
+                        angular_error_no_mod[idx_part].append(np.mean(angular_error_temp))
+                        angular_error_no_mod_session[idx_part].append(session_number)
                 elif mod == 1:                
-                    angular_error_mod[idx_part].append(np.mean(angular_error_temp))
-                    angular_error_mod_session[idx_part].append(session_number)
-                    
-          
+                        angular_error_mod[idx_part].append(np.mean(angular_error_temp))
+                        angular_error_mod_session[idx_part].append(session_number)
                     
             # Max deviation ###################################################
             
@@ -455,62 +457,164 @@ for index, row in df.iterrows():
             df_norm.loc[len(df_norm)] = {'Participant':row['Participant'],
                                      'Metric':row['Metric'],
                                      'Value':row['Value']/mean}
+
+# Session-wise averages #######################################################
+
+df2= pd.DataFrame(columns=['Value', 'Metric', 'Participant', 'Condition', 'Session'])
+parts = ['C2', 'P2', 'P4']
+mets = ['Percent correct','Acquisition rate','Norm. path length','Angular error','Path deviation','Reported difficulty']
+for part in parts:
+    for met in mets:
+        for cond in ["ON","OFF"]:
+            for ses in set(df.loc[(df['Participant'] == part)]['Session'].values.tolist()):
+                mean = (df.loc[(df['Participant'] == part) & (df['Metric'] == met) & (df['Condition'] == cond)& (df['Session'] == ses)])['Value'].mean()
+                df2.loc[len(df2)] = {'Participant':part,
+                                     'Metric':met,
+                                     'Condition':cond,
+                                     'Session':ses,
+                                     'Value':mean}
+        
+# Plot results ################################################################
+    
+dist = 0.25
+fig, axes = plt.subplots(1, 6, figsize=(17.4, 4.8))
+for part_idx, part in enumerate(parts):
+    data = df2[(df2["Metric"] == 'Percent correct')&(df2["Condition"] == 'ON')&(df2["Participant"] == part)]
+    sns.stripplot(  y="Value", x= [part_idx+dist]*len(data), data=data , ax=axes[0], jitter=0,native_scale=True,
+                color="tab:orange")
+    data = df2[(df2["Metric"] == 'Acquisition rate')&(df2["Condition"] == 'ON')&(df2["Participant"] == part)]
+    sns.stripplot(  y="Value", x= [part_idx+dist]*len(data), data=data , ax=axes[1],jitter=0,native_scale=True,
+                color="tab:orange")
+    data = df2[(df2["Metric"] == 'Norm. path length')&(df2["Condition"] == 'ON')&(df2["Participant"] == part)]
+    sns.stripplot(  y="Value", x= [part_idx+dist]*len(data), data=data , ax=axes[2],jitter=0,native_scale=True,
+                color="tab:orange")
+    data = df2[(df2["Metric"] == 'Angular error')&(df2["Condition"] == 'ON')&(df2["Participant"] == part)]
+    sns.stripplot(  y="Value", x= [part_idx+dist]*len(data), data=data , ax=axes[3],jitter=0,native_scale=True,
+                color="tab:orange")
+    data = df2[(df2["Metric"] == 'Path deviation')&(df2["Condition"] == 'ON')&(df2["Participant"] == part)]
+    sns.stripplot(  y="Value", x= [part_idx+dist]*len(data), data=data , ax=axes[4],jitter=0,native_scale=True,
+                color="tab:orange")
+    data = df2[(df2["Metric"] == 'Reported difficulty')&(df2["Condition"] == 'ON')&(df2["Participant"] == part)]
+    sns.stripplot(  y="Value", x= [part_idx+dist]*len(data), data=data , ax=axes[5],jitter=0,native_scale=True,
+                color="tab:orange")  
+    
+    data = df2[(df2["Metric"] == 'Percent correct')&(df2["Condition"] == 'OFF')&(df2["Participant"] == part)]
+    sns.stripplot(  y="Value", x= [part_idx-dist]*len(data), data=data , ax=axes[0], jitter=0,native_scale=True,
+                color="tab:blue")
+    data = df2[(df2["Metric"] == 'Acquisition rate')&(df2["Condition"] == 'OFF')&(df2["Participant"] == part)]
+    sns.stripplot(  y="Value", x= [part_idx-dist]*len(data), data=data , ax=axes[1],jitter=0,native_scale=True,
+                color="tab:blue")
+    data = df2[(df2["Metric"] == 'Norm. path length')&(df2["Condition"] == 'OFF')&(df2["Participant"] == part)]
+    sns.stripplot(  y="Value", x= [part_idx-dist]*len(data), data=data , ax=axes[2],jitter=0,native_scale=True,
+                color="tab:blue")
+    data = df2[(df2["Metric"] == 'Angular error')&(df2["Condition"] == 'OFF')&(df2["Participant"] == part)]
+    sns.stripplot(  y="Value", x= [part_idx-dist]*len(data), data=data , ax=axes[3],jitter=0,native_scale=True,
+                color="tab:blue")
+    data = df2[(df2["Metric"] == 'Path deviation')&(df2["Condition"] == 'OFF')&(df2["Participant"] == part)]
+    sns.stripplot(  y="Value", x= [part_idx-dist]*len(data), data=data , ax=axes[4],jitter=0,native_scale=True,
+                color="tab:blue")
+    data = df2[(df2["Metric"] == 'Reported difficulty')&(df2["Condition"] == 'OFF')&(df2["Participant"] == part)]
+    sns.stripplot(  y="Value", x= [part_idx-dist]*len(data), data=data , ax=axes[5],jitter=0,native_scale=True,
+                color="tab:blue") 
+
+for part_idx, part in enumerate(parts):
+    for met_idx,met in enumerate(mets): 
+        for ses in set(df2.loc[(df2['Participant'] == part)]['Session'].values.tolist()):
+            axes[met_idx].plot([part_idx-dist,part_idx+dist],
+                               [(df2.loc[(df2['Participant'] == part) & (df2['Metric'] == met) & (df2['Condition'] == 'OFF')& (df2['Session'] == ses)])['Value'].mean(),
+                                (df2.loc[(df2['Participant'] == part) & (df2['Metric'] == met) & (df2['Condition'] == 'ON')& (df2['Session'] == ses)])['Value'].mean()],
+                               c='k')
+      
+alt = ['greater','greater','less','less','less','less']
+mets_name = ['Percent correct (%)','Acquisition rate (-/s)','Norm. path length (-)',
+             'Angular error (°)','Path deviation (-)','Reported difficulty (-)']
+     
+for i in range(6):
+   
+    axes[i].set_ylabel(" ")
+    axes[i].title.set_text(mets_name[i])
+    axes[i].spines[['right', 'top']].set_visible(False)
+    axes[i].axvline(x = 1.5,linestyle='--',c='k')
+    axes[i].axvline(x = 0.5,linestyle='--',c='k')
+    axes[i].set_xticks([0,1,2],labels=parts)
+
+    ax = axes[i]
+    
+    for part_idx,part in enumerate(parts):
+
+        v_no_mod = (df.loc[(df['Participant'] == part) & (df['Metric'] == mets[i]) & (df['Condition'] == 'OFF')]).groupby('Session')['Value'].mean()
+        v_mod = (df.loc[(df['Participant'] == part) & (df['Metric'] == mets[i]) & (df['Condition'] == 'ON')]).groupby('Session')['Value'].mean()
+        y_max = np.nanmax(pd.concat((v_mod,v_no_mod)))*1.05
+       
+        res_stats = stats.ttest_rel(v_mod, v_no_mod,alternative=alt[i],nan_policy='omit')
+        if res_stats.pvalue < 0.001:
+            ax.plot([part_idx-dist,part_idx+dist],[y_max,y_max],c='k')
+            ax.annotate('***',xy=(part_idx,y_max), ha='center')
+        elif res_stats.pvalue < 0.01:
+            ax.plot([part_idx-dist,part_idx+dist],[y_max,y_max],c='k')
+            ax.annotate('**',xy=(part_idx,y_max), ha='center')
+        elif res_stats.pvalue < 0.05:
+            ax.plot([part_idx-dist,part_idx+dist],[y_max,y_max],c='k')
+            ax.annotate('*',xy=(part_idx,y_max), ha='center')
+
+fig.tight_layout()
+plt.savefig('perf.png',dpi=300)            
             
 # Plot results ################################################################
 
-fig, axes = plt.subplots(1, 6, figsize=(17.4, 4.8))
-met = ['Percent correct','Acquisition rate','Norm. path length','Angular error','Path deviation','Reported difficulty']
-alt = ['greater','greater','less','less','less','less']
-parts = ['C2', 'P2', 'P4']
+# fig, axes = plt.subplots(1, 6, figsize=(17.4, 4.8))
+# met = ['Percent correct','Acquisition rate','Norm. path length','Angular error','Path deviation','Reported difficulty']
+# alt = ['greater','greater','less','less','less','less']
+# parts = ['C2', 'P2', 'P4']
 
-sns.boxplot(  y="Value", x= "Participant", data=df_norm[df_norm["Metric"] == 'Percent correct'],  orient='v' , ax=axes[0],
-            color="tab:orange", showfliers=False,whis = (10,90))
-sns.boxplot(  y="Value", x= "Participant", data=df_norm[df_norm["Metric"] == 'Acquisition rate'],  orient='v' , ax=axes[1],
-            color="tab:orange", showfliers=False,whis = (10,90))
-sns.boxplot(  y="Value", x= "Participant", data=df_norm[df_norm["Metric"] == 'Norm. path length'],  orient='v' , ax=axes[2],
-            color="tab:orange", showfliers=False,whis = (10,90))
-sns.boxplot(  y="Value", x= "Participant", data=df_norm[df_norm["Metric"] == 'Angular error'],  orient='v' , ax=axes[3],
-            color="tab:orange", showfliers=False,whis = (10,90))
-sns.boxplot(  y="Value", x= "Participant", data=df_norm[df_norm["Metric"] == 'Path deviation'],  orient='v' , ax=axes[4],
-            color="tab:orange", showfliers=False,whis = (10,90))
-sns.boxplot(  y="Value", x= "Participant", data=df_norm[df_norm["Metric"] == 'Reported difficulty'],  orient='v' , ax=axes[5],
-            color="tab:orange", showfliers=False,whis = (10,90))
+# sns.boxplot(  y="Value", x= "Participant", data=df_norm[df_norm["Metric"] == 'Percent correct'],  orient='v' , ax=axes[0],
+#             color="tab:orange", showfliers=False,whis = (10,90))
+# sns.boxplot(  y="Value", x= "Participant", data=df_norm[df_norm["Metric"] == 'Acquisition rate'],  orient='v' , ax=axes[1],
+#             color="tab:orange", showfliers=False,whis = (10,90))
+# sns.boxplot(  y="Value", x= "Participant", data=df_norm[df_norm["Metric"] == 'Norm. path length'],  orient='v' , ax=axes[2],
+#             color="tab:orange", showfliers=False,whis = (10,90))
+# sns.boxplot(  y="Value", x= "Participant", data=df_norm[df_norm["Metric"] == 'Angular error'],  orient='v' , ax=axes[3],
+#             color="tab:orange", showfliers=False,whis = (10,90))
+# sns.boxplot(  y="Value", x= "Participant", data=df_norm[df_norm["Metric"] == 'Path deviation'],  orient='v' , ax=axes[4],
+#             color="tab:orange", showfliers=False,whis = (10,90))
+# sns.boxplot(  y="Value", x= "Participant", data=df_norm[df_norm["Metric"] == 'Reported difficulty'],  orient='v' , ax=axes[5],
+#             color="tab:orange", showfliers=False,whis = (10,90))
 
-for i in range(6):
-    axes[i].axhline(y=1, color='red',linewidth=3,linestyle='--')
-    axes[i].set_xlabel(" ")
-    n1 = df_norm[(df_norm["Participant"] == "C2") & (df_norm["Metric"] == met[i])].shape[0]
-    n2 = df_norm[(df_norm["Participant"] == "P2") & (df_norm["Metric"] == met[i])].shape[0]
-    n3 = df_norm[(df_norm["Participant"] == "P4") & (df_norm["Metric"] == met[i])].shape[0]
-    axes[i].set_xticks([0,1,2],labels=["C2\n (n=" + str(n1) + ")" ,
-                                       "P2\n (n=" + str(n2) + ")" ,
-                                       "P4\n (n=" + str(n3) + ")" ],rotation=30)
-    axes[i].set_ylabel(" ")
-    axes[i].title.set_text(met[i])
-    axes[i].spines[['right', 'top']].set_visible(False)
+# for i in range(6):
+#     axes[i].axhline(y=1, color='red',linewidth=3,linestyle='--')
+#     axes[i].set_xlabel(" ")
+#     n1 = df_norm[(df_norm["Participant"] == "C2") & (df_norm["Metric"] == met[i])].shape[0]
+#     n2 = df_norm[(df_norm["Participant"] == "P2") & (df_norm["Metric"] == met[i])].shape[0]
+#     n3 = df_norm[(df_norm["Participant"] == "P4") & (df_norm["Metric"] == met[i])].shape[0]
+#     axes[i].set_xticks([0,1,2],labels=["C2\n (n=" + str(n1) + ")" ,
+#                                        "P2\n (n=" + str(n2) + ")" ,
+#                                        "P4\n (n=" + str(n3) + ")" ],rotation=30)
+#     axes[i].set_ylabel(" ")
+#     axes[i].title.set_text(met[i])
+#     axes[i].spines[['right', 'top']].set_visible(False)
 
-    ax = axes[i]
-    min_y = 10
-    max_y = 0
-    for part_idx,part in enumerate(parts):
+#     ax = axes[i]
+#     min_y = 10
+#     max_y = 0
+#     for part_idx,part in enumerate(parts):
         
-        v = df_norm.loc[(df_norm['Participant'] == part) & (df_norm['Metric'] == met[i])]["Value"]
-        # if i > 0 and i<5:
-        #     ax.set_ylim(top=max(v)*1.1)
-        if max_y < np.quantile(v,0.9):
-            max_y = np.quantile(v,0.9)
-        if min_y > np.quantile(v,0.1):
-            min_y = np.quantile(v,0.1)
-        res_stats = stats.ttest_1samp(v, 1,alternative=alt[i])
-        if res_stats.pvalue < 0.001:
-            ax.annotate('***',xy=(part_idx,np.quantile(v,0.9)*1.0), ha='center')
-        elif res_stats.pvalue < 0.01:
-            ax.annotate('**',xy=(part_idx,np.quantile(v,0.9)*1.0), ha='center')
-        elif res_stats.pvalue < 0.05:
-            ax.annotate('*',xy=(part_idx,np.quantile(v,0.9)*1.0), ha='center')
-    ax.set(ylim=(min_y*0.95, max_y*1.1))
-fig.tight_layout()
-plt.savefig('perf.png',dpi=300)
+#         v = df_norm.loc[(df_norm['Participant'] == part) & (df_norm['Metric'] == met[i])]["Value"]
+#         # if i > 0 and i<5:
+#         #     ax.set_ylim(top=max(v)*1.1)
+#         if max_y < np.quantile(v,0.9):
+#             max_y = np.quantile(v,0.9)
+#         if min_y > np.quantile(v,0.1):
+#             min_y = np.quantile(v,0.1)
+#         res_stats = stats.ttest_1samp(v, 1,alternative=alt[i])
+#         if res_stats.pvalue < 0.001:
+#             ax.annotate('***',xy=(part_idx,np.quantile(v,0.9)*1.0), ha='center')
+#         elif res_stats.pvalue < 0.01:
+#             ax.annotate('**',xy=(part_idx,np.quantile(v,0.9)*1.0), ha='center')
+#         elif res_stats.pvalue < 0.05:
+#             ax.annotate('*',xy=(part_idx,np.quantile(v,0.9)*1.0), ha='center')
+#     ax.set(ylim=(min_y*0.95, max_y*1.1))
+# fig.tight_layout()
+# plt.savefig('perf.png',dpi=300)
 
 ###############################################################################
 # ANOVA
