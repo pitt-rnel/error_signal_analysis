@@ -83,7 +83,7 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
     ax.scatter(np.array([0,2,1.4,0,-1.4,-2,-1.4,0,1.4])*0.1,np.array([0,0,1.4,2,1.4,0,-1.4,-2,-1.4])*0.1,c="k",zorder=10)
 
     for x,y in zip(np.array([0,2,1.4,0,-1.4,-2,-1.4,0,1.4])*0.1,np.array([0,0,1.4,2,1.4,0,-1.4,-2,-1.4])*0.1):
-        circle2 = plt.Circle((x, y), [0.03,0.02,0.03,0.02][file_names_idx], color='k', fill=False,zorder=10)
+        circle2 = plt.Circle((x, y), [0.03,0.03,0.03,0.03][file_names_idx], color='k', fill=False,zorder=10)
         ax.add_patch(circle2)
     ax.set_aspect('equal', adjustable='box')
     ax.set_xticks([])
