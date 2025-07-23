@@ -20,25 +20,22 @@ from tqdm import tqdm
 
 # Parameters ##################################################################
 
-file_names_BCI03 = [
-    'BCI03_229_3_data.mat',
-    'BCI03_231_3_data.mat',
-    'BCI03_231_8_data.mat',
-    'BCI03_231_10_data.mat',
-    'BCI03_233_4_data.mat',
-    'BCI03_233_6_data.mat',
-    'BCI03_233_13_data.mat',
-    'BCI03_233_15_data.mat',
-    'BCI03_235_7_data.mat',
-    'BCI03_235_9_data.mat',
- ]
-
 file_names_CRS02b = [
     'CRS02_1849_5_data.mat', 
+    'CRS02_1849_13_data.mat',
+    'CRS02_1858_9_data.mat',
+    'CRS02_1865_3_data.mat',
+    'CRS02_1877_5_data.mat',
     'CRS02_1883_3_data.mat',
+    'CRS02_1883_6_data.mat',
     'CRS02_1906_5_data.mat',
+    'CRS02_1935_7_data.mat',
+    'CRS02_1959_5_data.mat',
+    'CRS02_1961_7_data.mat',
+    'CRS02_2007_10_data.mat',
     'CRS02_2028_3_data.mat',
     'CRS02_2030_8_data.mat',
+    'CRS02_2041_5_data.mat',
     'CRS02_2043_15_data.mat',
     'CRS02_2051_21_data.mat',
  ]
@@ -58,6 +55,25 @@ file_names_CRS08 = [
     'CRS08_47H_7_data.mat',
     'CRS08_51H_3_data.mat',
     'CRS08_53H_9_data.mat',
+ ]
+
+file_names_BCI03 = [
+    'BCI03_229_3_data.mat',
+    'BCI03_229_5_data.mat',
+    'BCI03_231_3_data.mat',
+    'BCI03_231_5_data.mat',
+    'BCI03_231_8_data.mat',
+    'BCI03_231_10_data.mat',
+    'BCI03_231_12_data.mat',
+    'BCI03_233_3_data.mat',
+    'BCI03_233_4_data.mat',
+    'BCI03_233_6_data.mat',
+    'BCI03_233_13_data.mat',
+    'BCI03_233_15_data.mat',
+    'BCI03_233_17_data.mat',
+    'BCI03_235_6_data.mat',
+    'BCI03_235_7_data.mat',
+    'BCI03_235_9_data.mat',
  ]
 
 # Delay between data and behavior
@@ -80,9 +96,9 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
     for file_name_idx, file_name in enumerate(tqdm(file_names)):
     
         if "BCI03" in file_name:
-            dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
+            dir_path = pathlib.Path(os.getcwd(),"Data_Chicago",file_name)
         else:
-            dir_path = pathlib.Path(os.getcwd(),"data",file_name)        
+            dir_path = pathlib.Path(os.getcwd(),"Data",file_name)        
         mat = scipy.io.loadmat(dir_path.__str__())
         frm = mat["frm"]
         kin = mat["kin"]
@@ -142,25 +158,29 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
     
         # CV Bayes ####################################################################
         
+        
+        
+        X = []
+        for i in range(round(len(types)/D)):
+            if np.all(types[(i*D):((i+1)*D)] == -1):
+                X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
+            elif np.all(types[(i*D):((i+1)*D)] == 2):
+                X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
+            
+        X = np.array(X)
+        
         sum_total = np.zeros(len(thr_values))
         sum_correct = np.zeros(len(thr_values))
         kf = KFold(n_splits=K,shuffle=True,random_state=10)
         
-        chance_level = max([(y == np.repeat(-1,len(y))).sum()/len(y),
-                            (y == np.repeat(2,len(y))).sum()/len(y)])
+        
         
         for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
-            X = []
+            
             
             ###########################################################
                 
-            for i in range(round(len(types)/D)):
-                if np.all(types[(i*D):((i+1)*D)] == -1):
-                    X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
-                elif np.all(types[(i*D):((i+1)*D)] == 2):
-                    X.append((frm_[(i*D-d):((i+1)*D-d),:]).reshape(D*frm_.shape[1]))
-                
-            X = np.array(X)
+            
             
             gnb = GaussianNB(priors=[len(np.where(y == -1)[0])/len(y),len(np.where(y == 2)[0])/len(y)])
             
@@ -186,11 +206,16 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
                             
         # Classification results ######################################################
         
+        chance_level = max([(y == np.repeat(-1,len(y))).sum()/len(y),
+                            (y == np.repeat(2,len(y))).sum()/len(y)])
+        
         for thr_idx,thr in enumerate(thr_values):
             accuracies[file_names_idx][thr_idx,file_name_idx] = (sum_correct[thr_idx]/sum_total[thr_idx])/chance_level
         
 # Results #####################################################################
 
+import matplotlib
+matplotlib.rcParams.update({'font.size': 15})
 # fig, axs = plt.subplots(1, 4,figsize=(10,3), sharey=True)
 fig, axs = plt.subplots(2, 2, sharey=True)
 
@@ -204,10 +229,12 @@ for i,ax in enumerate(axs.reshape(-1)):
             alpha = 0.5)
     ax.axhline(y=1,linestyle="--",c='k')
     ax.title.set_text(titles[i])
-    ax.set_xlabel(r"$\nu$")
-    ax.set_ylabel("Relative accuracy [-]")
+axs[1,0].set_xlabel(r"$\nu$")
+axs[1,1].set_xlabel(r"$\nu$")
+fig.text(-0.02, 0.5, 'Relative accuracy [-]', va='center', rotation='vertical')
+# ax.set_ylabel("Relative accuracy [-]")
 fig.tight_layout()
-plt.savefig("hyperparameters_optimization.png",dpi=200)
+plt.savefig("hyperparameters_optimization.svg",dpi=300)
 
 
   
