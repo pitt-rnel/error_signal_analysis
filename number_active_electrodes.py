@@ -18,6 +18,11 @@ from tqdm import tqdm
 from scipy import stats
 # %matplotlib qt
 
+import matplotlib
+font = {
+        'size'   : 15}
+matplotlib.rc('font', **font)
+
 # Parameters ##################################################################
 
 file_names_CRS02b = [
@@ -233,7 +238,7 @@ axs.bar(x2,[np.mean(mean_FR2[0]),
               np.std(mean_FR2[3])/np.sqrt(len(mean_FR2[3]))],
         label = "Lateral array", width = barWidth)
     
-axs.set_ylabel("Average firing rates (-)")
+axs.set_ylabel("Average firing rates (Hz)")
 axs.set_xticks([r + barWidth for r in range(len(ticks))],ticks)
 
 stat_results(mean_FR1[0], mean_FR2[0], 0.175,0.525, 25)

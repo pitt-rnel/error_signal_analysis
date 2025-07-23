@@ -179,5 +179,5 @@ ax[0,0].set_ylabel("Trials")
 
 fig.tight_layout()
 
-plt.savefig("strategy.png",dpi=300, bbox_inches='tight', pad_inches=0)
+plt.savefig("strategy.svg",dpi=300, bbox_inches='tight', pad_inches=0)
 

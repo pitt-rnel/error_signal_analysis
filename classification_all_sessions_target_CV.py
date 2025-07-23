@@ -85,6 +85,8 @@ D = 4
 # Threshold
 nu = 0.02
 
+matplotlib.rcParams.update({'font.size': 15})
+
 def target_idx_id(targ_pos):
     if np.all(targ_pos == [0.0,0.2]):
         return 0
@@ -124,9 +126,9 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
     for file_name_idx, file_name in enumerate(tqdm(file_names)):
     
         if "BCI03" in file_name:
-            dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
+            dir_path = pathlib.Path(os.getcwd(),"Data_Chicago",file_name)
         else:
-            dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+            dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
         mat = scipy.io.loadmat(dir_path.__str__())
         frm = mat["frm"]
         kin = mat["kin"]
@@ -315,7 +317,7 @@ plt.axvline(x=0.5,linestyle='--',c='k')
 plt.axvline(x=1.5,linestyle='--',c='k')
 plt.axvline(x=2.5,linestyle='--',c='k')
 fig.tight_layout()
-plt.savefig('classification_d' + str(d) + '_targetCV.png', dpi=300)
+plt.savefig('classification_d' + str(d) + '_targetCV.svg', dpi=300)
 
 fig,axs=plt.subplots()
 plot1 = plt.boxplot([np.hstack(ang_error_not_detected_all[0]),np.hstack(ang_error_not_detected_all[1]),np.hstack(ang_error_not_detected_all[2]),np.hstack(ang_error_not_detected_all[3])],
@@ -344,5 +346,5 @@ plt.axvline(x=2.5,linestyle='--',c='k')
 plt.axhline(y=90,linestyle='--',c='r',linewidth=2)
 plt.annotate("90°",(-0.6,92),c='r')
 fig.tight_layout()
-plt.savefig('angular_error_d' + str(d) + '_targetCV.png', dpi=300)
+plt.savefig('angular_error_d' + str(d) + '_targetCV.svg', dpi=300)
 

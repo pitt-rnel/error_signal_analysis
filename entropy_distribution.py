@@ -86,6 +86,8 @@ d = 4
 # Histogram parameters
 bin_size = 20
 
+matplotlib.rcParams.update({'font.size': 12})
+
 # Data reading ################################################################
 
 ent_correct = {}
@@ -101,9 +103,9 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
     for file_name_idx, file_name in enumerate(tqdm(file_names)):
     
         if "BCI03" in file_name:
-            dir_path = pathlib.Path(os.getcwd(),"data_Chicago",file_name)
+            dir_path = pathlib.Path(os.getcwd(),"Data_Chicago",file_name)
         else:
-            dir_path = pathlib.Path(os.getcwd(),"data",file_name)
+            dir_path = pathlib.Path(os.getcwd(),"Data",file_name)
         mat = scipy.io.loadmat(dir_path.__str__())
         kin = mat["kin"]
         targ_pos = mat["targ_pos"]
@@ -234,4 +236,4 @@ axs[0].legend([correct_plot["boxes"][0],
 
 axs[0].set_ylabel('Entropy (nats)')
 fig.tight_layout()
-plt.savefig("entropy_distribution.png",dpi=300)
+plt.savefig("entropy_distribution.svg",dpi=300)

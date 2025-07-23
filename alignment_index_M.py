@@ -207,7 +207,7 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
 
 import matplotlib
 font = {
-        'size'   : 10}
+        'size'   : 11}
 matplotlib.rc('font', **font)
 dist = 0.25
 fig,axs=plt.subplots(2,2,figsize=(5,5),sharey=True)
