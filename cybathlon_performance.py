@@ -11,8 +11,12 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import os
-import matplotlib
 from scipy import stats
+
+import matplotlib
+font = {
+        'size'   : 14}
+matplotlib.rc('font', **font)
 
 # Parameters ##################################################################
 
@@ -138,8 +142,8 @@ for participant_idx, participant in enumerate(['P4']):
 import seaborn as sns
 fig=sns.catplot(
     data=df, kind="swarm",
-    x="Condition", y="Value", hue="Condition", col="Metric",aspect=1.1,
-    sharey=False, s=100)
+    x="Condition", y="Value", hue="Condition", col="Metric",aspect=1.1, height=3,
+    sharey=False, s=60)
 fig.set_axis_labels("", "")
 fig.set_titles("{col_name}")
 met = ['Idle task completion (s)','Total score (-)']
@@ -163,7 +167,7 @@ ax0.set_xlim(-0.5,1.5)
 ax0.set_ylim(20,170)
 ax1.set_ylim(6.5,10.9)
 fig.tight_layout()
-plt.savefig('cybathlon_performance.png',dpi=300)
+plt.savefig('cybathlon_performance.svg',dpi=300)
 
 
 
