@@ -287,14 +287,15 @@ fig.tight_layout()
 
 # Histogram ###################################################################
 
-fig,axs=plt.subplots(2,1, sharey=True, figsize=(4,4))
+matplotlib.rcParams.update({'font.size': 15})
+fig,axs=plt.subplots(2,1, sharey=True,figsize=(4.8,4.8))
 axs[0].hist(c_global[y_test_global==1],density = True,label="Correct control epochs")
 axs[1].hist(c_global[y_test_global==0],density = True,color='tab:orange',label="Erroneous control epochs")
 axs[1].set_xlabel("Error probability [-]")
 axs[0].legend(loc='upper center')
 axs[1].legend(loc='upper center')
 fig.tight_layout()
-plt.savefig("histogram_prob_error_offline.png",dpi=200)
+plt.savefig("histogram_prob_error_offline.svg",dpi=300)
 
 # Classification results ######################################################
 
