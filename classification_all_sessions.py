@@ -81,7 +81,7 @@ file_names_BCI03 = [
  ]
 
 # Pre-error window length
-d = 4
+d = 0
 # Length of windows to be analyzed
 D = 4
 # K_fold
@@ -176,12 +176,12 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
         idx_correct = np.where(np.diff(abs_distance)<0)[0]
         idx_correct = [i for i in idx_correct if phase_name[phase[i]-1][0]=='Reach']
         
-        idx_pre_error = [i for i in idx_correct if bool(set(idx_error) & set(range(i,i+d+1)))]
-        idx_correct = [i for i in idx_correct if i not in idx_pre_error]
+        # idx_pre_error = [i for i in idx_correct if bool(set(idx_error) & set(range(i,i+d+1)))]
+        # idx_correct = [i for i in idx_correct if i not in idx_pre_error]
                 
         types = np.zeros(len(abs_distance))
         types[idx_error] = -1
-        types[idx_pre_error] = 1
+        # types[idx_pre_error] = 1
         types[idx_correct] = 2
         
         # Removal of silent electrodes ################################################
