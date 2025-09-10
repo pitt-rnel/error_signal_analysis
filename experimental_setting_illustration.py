@@ -148,7 +148,7 @@ base = plt.gca().transData
 rot = transforms.Affine2D().rotate_deg(alpha)
 
 font = {
-        'size'   : 12}
+        'size'   : 19}
 matplotlib.rc('font', **font)
 
 idx_flags_red = np.intersect1d(np.array(range(tmin,tmax)),np.array(idx_error,dtype=int))
@@ -177,7 +177,7 @@ if name == 0:
                 arrowprops=dict(facecolor='orange', shrink=0.05),
                 bbox = dict(boxstyle="round", fc="0.8"))
     
-axs.set_ylim([-0.1,0.08])
+axs.set_ylim([-0.08,0.05])
 axs.set_xlim([-0.01,0.3])
 plt.title(title,fontsize=20)
 fig.tight_layout()
