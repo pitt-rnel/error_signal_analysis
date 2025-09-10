@@ -21,7 +21,7 @@ from tqdm import tqdm
 
 import matplotlib
 font = {
-        'size'   : 13}
+        'size'   : 15}
 matplotlib.rc('font', **font)
 
 # Parameters ##################################################################
@@ -357,7 +357,7 @@ for idx_part, part in enumerate([file_names_BCI03,file_names_CRS02b,file_names_C
                                 elif np.abs(((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))) > 1:
                                     angular_error_temp.append(0)
                                 else:
-                                    angular_error_temp.append(np.arccos((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))*180/np.pi)
+                                    angular_error_temp.append((1/np.mean(speed_temp))*speed_temp[j]*np.arccos((np.dot(alpha[j,:],beta[j,:]))/(np.linalg.norm(alpha[j,:])*np.linalg.norm(beta[j,:])))*180/np.pi)
     
                 if mod == 0:                
                         angular_error_no_mod[idx_part].append(np.mean(angular_error_temp))
@@ -477,7 +477,7 @@ for part in parts:
 # Plot results ################################################################
     
 dist = 0.25
-fig, axes = plt.subplots(1, 6, figsize=(17.4, 4.8))
+fig, axes = plt.subplots(1, 6, figsize=(17.7, 4.0))
 for part_idx, part in enumerate(parts):
     data = df2[(df2["Metric"] == 'Percent correct')&(df2["Condition"] == 'ON')&(df2["Participant"] == part)]
     sns.stripplot(  y="Value", x= [part_idx+dist]*len(data), data=data , ax=axes[0], jitter=0,native_scale=True,
@@ -523,7 +523,7 @@ for part_idx, part in enumerate(parts):
             axes[met_idx].plot([part_idx-dist,part_idx+dist],
                                [(df2.loc[(df2['Participant'] == part) & (df2['Metric'] == met) & (df2['Condition'] == 'OFF')& (df2['Session'] == ses)])['Value'].mean(),
                                 (df2.loc[(df2['Participant'] == part) & (df2['Metric'] == met) & (df2['Condition'] == 'ON')& (df2['Session'] == ses)])['Value'].mean()],
-                               c='k')
+                               c='k',linestyle='dotted')
       
 alt = ['greater','greater','less','less','less','less']
 mets_name = ['Percent correct (%)','Acquisition rate (-/s)','Norm. path length (-)',
@@ -558,7 +558,7 @@ for i in range(6):
             ax.annotate('*',xy=(part_idx,y_max), ha='center')
 
 fig.tight_layout()
-plt.savefig('perf.png',dpi=300)            
+plt.savefig('perf.svg',dpi=300)            
             
 # Plot results ################################################################
 
@@ -644,9 +644,9 @@ print(f"C2: {mean:.3f} +/- {std:.3f}")
 
 # Speed #######################################################################
 
-matplotlib.rcParams.update({'font.size': 13})
-dist = 0.15
-fig,axs=plt.subplots()
+matplotlib.rcParams.update({'font.size': 17})
+dist = 0.2
+fig,axs=plt.subplots(figsize=(5,5))
 
 ticks = ['C2','P2', 'P4']
 plot1 = plt.boxplot([speed_no_mod[0],speed_no_mod[1],speed_no_mod[2]],
@@ -659,14 +659,30 @@ for patch in plot1['boxes']:
     patch.set_facecolor("tab:blue")
 for patch in plot2['boxes']:
     patch.set_facecolor("tab:orange")
+    
+for i in range(3):
+
+    y_max = np.max(speed_no_mod[i])*1.05
+   
+    res_stats = stats.ttest_ind(speed_no_mod[i], speed_mod[i],alternative='greater')
+    if res_stats.pvalue < 0.001:
+        axs.plot([i-dist,i+dist],[y_max,y_max],c='k')
+        axs.annotate('***',xy=(i,y_max), ha='center')
+    elif res_stats.pvalue < 0.01:
+        axs.plot([i-dist,i+dist],[y_max,y_max],c='k')
+        axs.annotate('**',xy=(i,y_max), ha='center')
+    elif res_stats.pvalue < 0.05:
+        axs.plot([i-dist,i+dist],[y_max,y_max],c='k')
+        axs.annotate('*',xy=(i,y_max), ha='center')    
+    
 plt.xticks(np.arange(0, len(ticks)), ticks)
-plt.ylabel('Detection delay (s)')
+plt.ylabel('Cursor speed (-)')
 # plt.grid()
-axs.legend([plot1["boxes"][0], plot2["boxes"][0]], ['Error only', 'Error + Pre-error'], loc='lower left')
+axs.legend([plot1["boxes"][0], plot2["boxes"][0]], ['Mod. OFF', 'Mod. ON'])
 axs.spines[['right', 'top']].set_visible(False)
-axs.spines[['right', 'top']].set_visible(False)
+axs.set_xlim(-0.5,2.5)
 plt.axvline(x=0.5,linestyle='--',c='k')
 plt.axvline(x=1.5,linestyle='--',c='k')
-plt.axvline(x=2.5,linestyle='--',c='k')
+# plt.axvline(x=2.5,linestyle='--',c='k')
 fig.tight_layout()
 plt.savefig('speed.svg', dpi=300)

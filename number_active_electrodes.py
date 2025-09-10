@@ -144,7 +144,7 @@ axs.set_xticks(x,ticks)
 # Automatize stat results #####################################################
             
 def stat_results(values1, values2, x_pos_1, x_pos_2, y_pos):
-    res_stats = stats.ttest_ind(values1, values2)
+    res_stats = stats.ttest_rel(values1, values2)
     y_max = y_pos
     if res_stats.pvalue < 0.001:
         axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
@@ -156,14 +156,14 @@ def stat_results(values1, values2, x_pos_1, x_pos_2, y_pos):
         axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
         axs.annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
     
-stat_results(number_active_electrodes[0], number_active_electrodes[1], 0,1, 120)
-stat_results(number_active_electrodes[0], number_active_electrodes[2], 0,2, 130)
-stat_results(number_active_electrodes[0], number_active_electrodes[3], 0,3, 170)
+# stat_results(number_active_electrodes[0], number_active_electrodes[1], 0,1, 120)
+# stat_results(number_active_electrodes[0], number_active_electrodes[2], 0,2, 130)
+# stat_results(number_active_electrodes[0], number_active_electrodes[3], 0,3, 170)
 
-stat_results(number_active_electrodes[1], number_active_electrodes[2], 1,2, 120)
-stat_results(number_active_electrodes[1], number_active_electrodes[3], 1,3, 180)
+# stat_results(number_active_electrodes[1], number_active_electrodes[2], 1,2, 120)
+# stat_results(number_active_electrodes[1], number_active_electrodes[3], 1,3, 180)
 
-stat_results(number_active_electrodes[2], number_active_electrodes[3], 2,3, 190)
+# stat_results(number_active_electrodes[2], number_active_electrodes[3], 2,3, 190)
 
 fig.tight_layout()
 plt.savefig('number_active_electrodes.png', dpi=200)

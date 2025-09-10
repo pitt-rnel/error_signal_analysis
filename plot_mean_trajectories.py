@@ -40,16 +40,13 @@ file_names_BCI03 = [
 import matplotlib
 font = {
         'size'   : 15}
-matplotlib.rc('font', **font)
-fig, axs = plt.subplots(1,4,sharex=True,sharey=True, figsize=(12,3))
-    
+matplotlib.rc('font', **font) 
 colors = ['tab:blue','tab:orange','tab:green','tab:red','tab:purple','tab:brown','tab:pink','tab:grey']
 
 # Data reading ################################################################
 
 for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
-    
-    ax = axs.reshape(-1)[file_names_idx]
+    fig, ax = plt.subplots(figsize=(2.7,2.7))
         
     for file_name in tqdm(file_names):
         
@@ -91,5 +88,5 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
     ax.spines[['right', 'top','left','bottom']].set_visible(False)
     ax.set_title(["C2","P2","P3","P4"][file_names_idx])
 
-fig.tight_layout()
-plt.savefig("mean_trajectories.svg",dpi=300)
+    fig.tight_layout()
+    plt.savefig(["C2","P2","P3","P4"][file_names_idx]+"_trajectories.svg",dpi=300)
