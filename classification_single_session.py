@@ -24,13 +24,13 @@ matplotlib.rc('font', **font)
 
 # Parameters ##################################################################
 
-file_names = [ 
-        'CRS02_2010_16_data.mat',
-              ]
-tmin = round(64.65*50)
-tmax = round(67.54*50)
-name = 0
-title = " "
+# file_names = [ 
+#         'CRS02_2010_16_data.mat',
+#               ]
+# tmin = round(64.65*50)
+# tmax = round(67.54*50)
+# name = 0
+# title = " "
 
 file_names = [
       'CRS02_2010_16_data.mat',
@@ -48,13 +48,13 @@ title = "Target orbiting"
 # name = 2
 # title = "Target overshoot"
 
-file_names = [
-      'CRS08_28L_11_data.mat',
-  ]
-tmax = round(50*64.15)
-tmin = round(50*62.49)
-name = 3
-title = "Correct control"
+# file_names = [
+#       'CRS08_28L_11_data.mat',
+#   ]
+# tmax = round(50*64.15)
+# tmin = round(50*62.5)
+# name = 3
+# title = "Correct control"
 
 # file_names = [
 #       'CRS08_28L_11_data.mat',
@@ -105,8 +105,8 @@ idx_error = [i for i in idx_error if phase_name[phase[i]-1][0]=='Reach']
 idx_correct = np.where(np.diff(abs_distance)<0)[0]
 idx_correct = [i for i in idx_correct if phase_name[phase[i]-1][0]=='Reach']
 
-# idx_pre_error = [i for i in idx_correct if bool(set(idx_error) & set(range(i,i+d+1)))]
-# idx_correct = [i for i in idx_correct if i not in idx_pre_error]
+idx_pre_error = [i for i in idx_correct if bool(set(idx_error) & set(range(i,i+d+1)))]
+idx_correct = [i for i in idx_correct if i not in idx_pre_error]
         
 types = np.zeros(len(abs_distance))
 types[idx_error] = -1
@@ -307,7 +307,8 @@ print('Chance level: ' + str(chance_level))
 
 # Visualization plot 1 ########################################################
 
-fig,axs=plt.subplots(figsize=(6.4,2.2))
+matplotlib.rcParams.update({'font.size': 22})
+fig,axs=plt.subplots(figsize=(6.4,3.2))
 axs.plot(abs_distance,linewidth=2,zorder=1)
 
 t = [i/50 for i in range(len(abs_distance))] 
@@ -335,14 +336,14 @@ for i in range(len(idx_switch_red)-1):
         axs.axvspan(idx_error[idx_switch_red[i]+1], idx_error[idx_switch_red[i+1]], color='red', alpha=alpha,zorder=0)
 axs.axvspan(idx_error[idx_switch_red[-1]+1], idx_error[-1], color='red', alpha=0.2)
 
-# idx_switch_yellow = [i for i in range(len(idx_pre_error)-1) if np.diff(idx_pre_error)[i] > 1]
-# idx_switch_yellow.insert(0,0)
-# for i in range(len(idx_switch_yellow)-1):
-#     if i == 0:
-#         axs.axvspan(idx_pre_error[idx_switch_yellow[i]+1], idx_pre_error[idx_switch_yellow[i+1]], color='yellow', alpha=alpha,label='Ground-truth error increase')
-#     else:
-#         axs.axvspan(idx_pre_error[idx_switch_yellow[i]+1], idx_pre_error[idx_switch_yellow[i+1]], color='yellow', alpha=alpha)
-# axs.axvspan(idx_pre_error[idx_switch_yellow[-1]+1], idx_pre_error[-1], color='yellow', alpha=0.2)
+idx_switch_yellow = [i for i in range(len(idx_pre_error)-1) if np.diff(idx_pre_error)[i] > 1]
+idx_switch_yellow.insert(0,0)
+for i in range(len(idx_switch_yellow)-1):
+    if i == 0:
+        axs.axvspan(idx_pre_error[idx_switch_yellow[i]+1], idx_pre_error[idx_switch_yellow[i+1]], color='yellow', alpha=alpha,label='Ground-truth error increase')
+    else:
+        axs.axvspan(idx_pre_error[idx_switch_yellow[i]+1], idx_pre_error[idx_switch_yellow[i+1]], color='yellow', alpha=alpha)
+axs.axvspan(idx_pre_error[idx_switch_yellow[-1]+1], idx_pre_error[-1], color='yellow', alpha=0.2)
     
 idx_thr = np.where(X_r_global ==0)[0]
 axs.scatter(idx_plot[idx_test_global[idx_thr]],abs_distance[idx_plot[idx_test_global[idx_thr]]],c='r',label='Error detected', marker='x',zorder=2)    
