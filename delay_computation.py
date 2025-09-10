@@ -20,7 +20,6 @@ from scipy import stats
 import matplotlib
 # %matplotlib qt
 
-import matplotlib
 font = {'family' : 'normal',
         'size'   : 15}
 matplotlib.rc('font', **font)
@@ -98,11 +97,17 @@ nu = 0.02
 
 delay_normal = {}
 delay_improved = {}
+accuracies_normal = {}
+accuracies_improved = {}
+chance_levels = {}
 
 for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
 
     delay_normal[file_names_idx] = []
     delay_improved[file_names_idx] = []
+    accuracies_normal[file_names_idx] = []
+    accuracies_improved[file_names_idx] = []
+    chance_levels[file_names_idx] = []
 
     for file_name_idx, file_name in enumerate(tqdm(file_names)):
     
@@ -133,12 +138,12 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
         idx_correct = np.where(np.diff(abs_distance)<0)[0]
         idx_correct = [i for i in idx_correct if phase_name[phase[i]-1][0]=='Reach']
         
-        idx_pre_error = [i for i in idx_correct if bool(set(idx_error) & set(range(i,i+d+1)))]
-        idx_correct = [i for i in idx_correct if i not in idx_pre_error]
+        # idx_pre_error = [i for i in idx_correct if bool(set(idx_error) & set(range(i,i+d+1)))]
+        # idx_correct = [i for i in idx_correct if i not in idx_pre_error]
                 
         types = np.zeros(len(abs_distance))
         types[idx_error] = -1
-        types[idx_pre_error] = 1
+        # types[idx_pre_error] = 1
         types[idx_correct] = 2
         
         idx_switch_red = [i for i in range(len(idx_error)-1) if np.diff(idx_error)[i] > 1]
@@ -191,12 +196,19 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
         X_improved = np.array(X_improved)
         X_normal = np.array(X_normal)
         
-        gnb = GaussianNB(priors=[len(np.where(y == -1)[0])/len(y),len(np.where(y == 2)[0])/len(y)])
         
-        # kf = KFold(n_splits=K,shuffle=True,random_state=2)
-        kf = KFold(n_splits=K)
+        
+        kf = KFold(n_splits=K,shuffle=True,random_state=20)
+        # kf = KFold(n_splits=K)
+        
+        sum_total_normal = 0
+        sum_correct_normal = 0
+        sum_total_improved = 0
+        sum_correct_improved = 0
         
         for i_, (idx_train, idx_test) in enumerate(kf.split(y)):
+            
+            gnb = GaussianNB(priors=[len(np.where(y == -1)[0])/len(y),len(np.where(y == 2)[0])/len(y)])
             
             # Normal ########################################################
             X_train = X_normal[idx_train]
@@ -214,6 +226,9 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
             y_test = y[idx_test]
             y_test[y_test==-1]=0
             y_test[y_test==2]=1
+            
+            sum_total_normal += len(y_test)
+            sum_correct_normal += len(np.where(X_r == y_test)[0])
             
             X_r_global_normal = np.hstack((X_r_global_normal,X_r)) 
             idx_test_global_normal = np.hstack((idx_test_global_normal,idx_test)) 
@@ -235,10 +250,17 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
             y_test[y_test==-1]=0
             y_test[y_test==2]=1
             
+            sum_total_improved += len(y_test)
+            sum_correct_improved += len(np.where(X_r == y_test)[0])
+            
             X_r_global_improved = np.hstack((X_r_global_improved,X_r)) 
             idx_test_global_improved = np.hstack((idx_test_global_improved,idx_test)) 
             
-            
+        accuracies_improved[file_names_idx].append(sum_correct_improved/sum_total_improved)
+        accuracies_normal[file_names_idx].append(sum_correct_normal/sum_total_normal)
+        chance_level = max([(y == np.repeat(-1,len(y))).sum()/len(y),
+                            (y == np.repeat(2,len(y))).sum()/len(y)])
+        chance_levels[file_names_idx].append(chance_level)    
             
         idx_thr_normal = np.where(X_r_global_normal ==0)[0]
         idx_thr_improved = np.where(X_r_global_improved ==0)[0]
@@ -256,8 +278,8 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
                                                  (idx_plot[idx_test_global_improved[idx_thr_improved]] <= idx_error[idx_switch_red[i+1]]))[0]
                 if len(correct_detection_idx) > 0:
                     delay.append(idx_plot[idx_test_global_improved[idx_thr_improved]][correct_detection_idx[0]]/50 - idx_error[idx_switch_red[i]+1]/50)
-        delay_improved[file_names_idx].append(np.mean(delay))            
-                
+        delay_improved[file_names_idx].append(np.mean(delay))  
+
 # Automatize stat results #####################################################
             
 def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2,alt):
@@ -307,3 +329,39 @@ plt.axvline(x=1.5,linestyle='--',c='k')
 plt.axvline(x=2.5,linestyle='--',c='k')
 fig.tight_layout()
 plt.savefig('detection_delay.svg', dpi=300)
+
+# Plot results ################################################################
+
+dist = 0.15
+fig,axs=plt.subplots()
+plot1 = plt.boxplot([chance_levels[0],chance_levels[1],chance_levels[2],chance_levels[3]],
+                               positions=np.array(np.arange(4))-dist, 
+                               widths=0.25,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
+plot2 = plt.boxplot([accuracies_normal[0],accuracies_normal[1],accuracies_normal[2],accuracies_normal[3]],
+                               positions=np.array(np.arange(4)),  
+                               widths=0.25,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
+plot3 = plt.boxplot([accuracies_improved[0],accuracies_improved[1],accuracies_improved[2],accuracies_improved[3]],
+                               positions=np.array(np.arange(4))+dist,  
+                               widths=0.25,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
+
+for patch in plot1['boxes']:
+    patch.set_facecolor("gainsboro")
+for patch in plot2['boxes']:
+    patch.set_facecolor("tab:blue")
+for patch in plot3['boxes']:
+    patch.set_facecolor("tab:orange")
+    
+plt.xticks(np.arange(0, len(ticks)), ticks)
+plt.ylabel('Classification accuracy (-)')
+axs.legend([plot1["boxes"][0], plot2["boxes"][0], plot3["boxes"][0]], ['Chance level', 'Error only', 'Error + Pre-error'], loc='lower right')
+axs.spines[['right', 'top']].set_visible(False)
+# stat_results(chance_levels[0], accuracies[0], 0-dist,0+dist, 'less')
+# stat_results(chance_levels[1], accuracies[1], 1-dist,1+dist, 'less')
+# stat_results(chance_levels[2], accuracies[2], 2-dist,2+dist, 'less')
+# stat_results(chance_levels[3], accuracies[3], 3-dist,3+dist, 'less')
+axs.spines[['right', 'top']].set_visible(False)
+plt.axvline(x=0.5,linestyle='--',c='k')
+plt.axvline(x=1.5,linestyle='--',c='k')
+plt.axvline(x=2.5,linestyle='--',c='k')
+fig.tight_layout()
+plt.savefig('classification.svg', dpi=300)
