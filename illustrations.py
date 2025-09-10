@@ -37,29 +37,29 @@ tmin = round(50*83.3)
 name = 1
 title = "Target orbiting"
 
-# file_names = [
-#       'CRS02_2010_16_data.mat',
-#   ]
-# tmax = round(50*41.53)
-# tmin = round(50*36.65)
-# name = 2
-# title = "Target overshoot"
+file_names = [
+      'CRS02_2010_16_data.mat',
+  ]
+tmax = round(50*41.53)
+tmin = round(50*36.65)
+name = 2
+title = "Target overshoot"
 
-# file_names = [
-#       'CRS08_28L_11_data.mat',
-#   ]
-# tmax = round(50*64.15)
-# tmin = round(50*62.49)
-# name = 3
-# title = "Correct control"
+file_names = [
+      'CRS08_28L_11_data.mat',
+  ]
+tmax = round(50*64.15)
+tmin = round(50*62.49)
+name = 3
+title = "Correct control"
 
-# file_names = [
-#       'CRS08_28L_11_data.mat',
-#   ]
-# tmax = round(50*245.5)
-# tmin = round(50*233)
-# name = 4
-# title = "Control bias"
+file_names = [
+      'CRS08_28L_11_data.mat',
+  ]
+tmax = round(50*245.5)
+tmin = round(50*233)
+name = 4
+title = "Control bias"
 
 d = 10
 f = 0.05
@@ -211,7 +211,7 @@ if name == 0:
     
 axs.set_ylim([-0.18,0.26])
 axs.set_xlim([-0.1,0.31])
-plt.title(title,fontsize=20)
+plt.title(title,fontsize=27)
 fig.tight_layout()
 plt.savefig(str(name) + '_example_traj1.svg',dpi=300)
 
