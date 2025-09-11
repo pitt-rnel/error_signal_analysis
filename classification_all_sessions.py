@@ -18,7 +18,7 @@ from sklearn.naive_bayes import GaussianNB
 from tqdm import tqdm
 from scipy import stats
 from sklearn import linear_model
-import pingouin as pg
+# import pingouin as pg
 import matplotlib
 # %matplotlib qt
 
@@ -355,6 +355,7 @@ def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2,alt):
         
 # Entropy vs accuracy plot ####################################################
 
+matplotlib.rcParams.update({'font.size': 18})
 ticks = ['C2','P2', 'P3', 'P4']
 fig,axs=plt.subplots()
 c = ['tab:blue','tab:orange','tab:green','tab:red']
@@ -368,15 +369,15 @@ regr = linear_model.LinearRegression()
 x = np.array(sum(ent.values(), []))
 y = np.array(sum(accuracies.values(), []))/np.array(sum(chance_levels.values(), []))
 regr.fit(x.reshape(-1, 1),y)
-mod1 = pg.linear_regression(x,y)
-if mod1.iloc[1,4] < 0.05:
-    c = 'blue'
-else:
-    c = 'red'
-axs.plot(x, regr.predict(x.reshape(-1, 1)), color='k', linewidth=3)
+# mod1 = pg.linear_regression(x,y)
+# if mod1.iloc[1,4] < 0.05:
+#     c = 'blue'
+# else:
+#     c = 'red'
+# axs.plot(x, regr.predict(x.reshape(-1, 1)), color='k', linewidth=3)
 plt.ylabel('Relative accuracy (-)')
 plt.xlabel('Entropy (nats)')
-plt.legend()
+plt.legend(loc='upper left')
 axs.spines[['right', 'top']].set_visible(False)
 fig.tight_layout()
 plt.savefig('accuracy_vs_entropy.svg', dpi=300)
