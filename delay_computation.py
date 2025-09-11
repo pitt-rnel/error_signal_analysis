@@ -300,8 +300,10 @@ def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2,alt):
         
 # Plot results ################################################################
 
+matplotlib.rcParams.update({'font.size': 18})
+
 dist = 0.15
-fig,axs=plt.subplots()
+fig,axs=plt.subplots(figsize=(6.4,4))
 
 ticks = ['C2','P2', 'P3', 'P4']
 plot1 = plt.boxplot([delay_normal[0],delay_normal[1],delay_normal[2],delay_normal[3]],
@@ -330,19 +332,37 @@ plt.axvline(x=2.5,linestyle='--',c='k')
 fig.tight_layout()
 plt.savefig('detection_delay.svg', dpi=300)
 
+# Automatize stat results #####################################################
+            
+def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2,alt,y_max):
+    if len(no_mod_values) == len(mod_values):
+        res_stats = stats.ttest_rel(no_mod_values, mod_values,alternative=alt)
+    else:
+        res_stats = stats.ttest_ind(no_mod_values, mod_values,alternative=alt)
+    # y_max = max([max(no_mod_values),max(mod_values)])*1.1
+    if res_stats.pvalue < 0.001:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("***",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.01:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("**",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.05:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+
 # Plot results ################################################################
 
-dist = 0.15
-fig,axs=plt.subplots()
+dist = 0.25
+fig,axs=plt.subplots(figsize=(6.4,4))
 plot1 = plt.boxplot([chance_levels[0],chance_levels[1],chance_levels[2],chance_levels[3]],
                                positions=np.array(np.arange(4))-dist, 
-                               widths=0.25,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
+                               widths=0.2,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
 plot2 = plt.boxplot([accuracies_normal[0],accuracies_normal[1],accuracies_normal[2],accuracies_normal[3]],
                                positions=np.array(np.arange(4)),  
-                               widths=0.25,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
+                               widths=0.2,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
 plot3 = plt.boxplot([accuracies_improved[0],accuracies_improved[1],accuracies_improved[2],accuracies_improved[3]],
                                positions=np.array(np.arange(4))+dist,  
-                               widths=0.25,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
+                               widths=0.2,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
 
 for patch in plot1['boxes']:
     patch.set_facecolor("gainsboro")
@@ -355,13 +375,26 @@ plt.xticks(np.arange(0, len(ticks)), ticks)
 plt.ylabel('Classification accuracy (-)')
 axs.legend([plot1["boxes"][0], plot2["boxes"][0], plot3["boxes"][0]], ['Chance level', 'Error only', 'Error + Pre-error'], loc='lower right')
 axs.spines[['right', 'top']].set_visible(False)
-# stat_results(chance_levels[0], accuracies[0], 0-dist,0+dist, 'less')
-# stat_results(chance_levels[1], accuracies[1], 1-dist,1+dist, 'less')
-# stat_results(chance_levels[2], accuracies[2], 2-dist,2+dist, 'less')
-# stat_results(chance_levels[3], accuracies[3], 3-dist,3+dist, 'less')
+
+stat_results(chance_levels[0], accuracies_normal[0], 0-dist,0, 'less', 0.67)
+stat_results(chance_levels[1], accuracies_normal[1], 1-dist,1, 'less', 0.77)
+stat_results(chance_levels[2], accuracies_normal[2], 2-dist,2, 'less', 0.81)
+stat_results(chance_levels[3], accuracies_normal[3], 3-dist,3, 'less', 0.87)
+
+stat_results(chance_levels[0], accuracies_improved[0], 0-dist,0+dist, 'less', 0.7)
+stat_results(chance_levels[1], accuracies_improved[1], 1-dist,1+dist, 'less', 0.8)
+stat_results(chance_levels[2], accuracies_improved[2], 2-dist,2+dist, 'less', 0.84)
+stat_results(chance_levels[3], accuracies_improved[3], 3-dist,3+dist, 'less', 0.9)
+
+stat_results(accuracies_normal[0], accuracies_improved[0], 0,0+dist, 'two-sided', 0.67)
+stat_results(accuracies_normal[1], accuracies_improved[1], 1,1+dist, 'two-sided', 0.77)
+stat_results(accuracies_normal[2], accuracies_improved[2], 2,2+dist, 'two-sided', 0.82)
+stat_results(accuracies_normal[3], accuracies_improved[3], 3,3+dist, 'two-sided', 0.87)
+
 axs.spines[['right', 'top']].set_visible(False)
 plt.axvline(x=0.5,linestyle='--',c='k')
 plt.axvline(x=1.5,linestyle='--',c='k')
 plt.axvline(x=2.5,linestyle='--',c='k')
+axs.set_xlim(-0.5, 3.5)
 fig.tight_layout()
 plt.savefig('classification.svg', dpi=300)
