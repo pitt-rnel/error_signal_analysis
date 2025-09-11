@@ -32,13 +32,13 @@ matplotlib.rc('font', **font)
 # name = 0
 # title = " "
 
-file_names = [
-      'CRS02_2010_16_data.mat',
-  ]
-tmax = round(50*87.25)
-tmin = round(50*83.3)
-name = 1
-title = "Target orbiting"
+# file_names = [
+#       'CRS02_2010_16_data.mat',
+#   ]
+# tmax = round(50*87.25)
+# tmin = round(50*83.3)
+# name = 1
+# title = "Target orbiting"
 
 # file_names = [
 #       'CRS02_2010_16_data.mat',
@@ -48,13 +48,13 @@ title = "Target orbiting"
 # name = 2
 # title = "Target overshoot"
 
-# file_names = [
-#       'CRS08_28L_11_data.mat',
-#   ]
-# tmax = round(50*64.15)
-# tmin = round(50*62.5)
-# name = 3
-# title = "Correct control"
+file_names = [
+      'CRS08_28L_11_data.mat',
+  ]
+tmax = round(50*64.15)
+tmin = round(50*62.5)
+name = 3
+title = "Correct control"
 
 # file_names = [
 #       'CRS08_28L_11_data.mat',
@@ -346,7 +346,7 @@ for i in range(len(idx_switch_yellow)-1):
 axs.axvspan(idx_pre_error[idx_switch_yellow[-1]+1], idx_pre_error[-1], color='yellow', alpha=0.2)
     
 idx_thr = np.where(X_r_global ==0)[0]
-axs.scatter(idx_plot[idx_test_global[idx_thr]],abs_distance[idx_plot[idx_test_global[idx_thr]]],c='r',label='Error detected', marker='x',zorder=2)    
+axs.scatter(idx_plot[idx_test_global[idx_thr]],abs_distance[idx_plot[idx_test_global[idx_thr]]],c='r',label='Error detected', marker='x',zorder=2,s=150)    
 
 axs.set_xlabel("Time (s)")
 axs.set_ylabel("Distance (-)")
