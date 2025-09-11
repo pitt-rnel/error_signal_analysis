@@ -289,6 +289,7 @@ def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2,alt):
         axs.annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
 
 # Plot results ################################################################
+matplotlib.rcParams.update({'font.size': 18})
 
 dist = 0.15
 ticks = ['C2','P2', 'P3', 'P4']

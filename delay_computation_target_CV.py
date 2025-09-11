@@ -374,7 +374,7 @@ def stat_results(no_mod_values, mod_values, x_pos_1, x_pos_2,alt,y_max):
 # Plot results ################################################################
 
 dist = 0.25
-fig,axs=plt.subplots(figsize=(6.4,4))
+fig,axs=plt.subplots()
 plot1 = plt.boxplot([chance_levels[0],chance_levels[1],chance_levels[2],chance_levels[3]],
                                positions=np.array(np.arange(4))-dist, 
                                widths=0.2,showfliers=False,patch_artist=True,meanline=True,whis=(0,100))
