@@ -19,7 +19,7 @@ import matplotlib.pyplot as plt
 # Parameters ##################################################################
 
 file_names = [
-       'CRS08_28L_11_data.mat',
+       'CRS08_35L_10_data.mat',
  ]
 
 # Delay between data and behavior
@@ -120,7 +120,9 @@ font = {
 matplotlib.rc('font', **font)
 
 bin_size = 20
-fig,axes = plt.subplots(1,3, sharex=True, sharey=True,figsize=(6,2.1),subplot_kw={'projection': 'polar'})
+fig,axes = plt.subplots(1,3, sharex=True,figsize=(6,2.1),subplot_kw={'projection': 'polar'})
+
+
 
 a , b=np.histogram(angle[idx_correct-1], bins=np.arange(-180, 180+bin_size, bin_size), density = True)
 centers = np.deg2rad(np.ediff1d(b)//2 + b[:-1])
@@ -151,13 +153,13 @@ plt.savefig('angles.svg', dpi=300)
 
 ###############################################################################
 
-fig,axes = plt.subplots(1,3, sharex=True, sharey=True,figsize=(6,2.1))
+fig,axes = plt.subplots(1,3, sharex=True,figsize=(6,2.1))
 
-axes[0].hist(speed[idx_correct-1],density=True, edgecolor='k', color='tab:green')
+axes[0].hist(speed[idx_correct-1],density=True,bins=np.arange(0, 0.25, 0.01), edgecolor='k', color='tab:green')
 axes[0].spines[['right', 'top']].set_visible(False)
-axes[1].hist(speed[idx_pre_error-1],density=True, edgecolor='k', color='tab:orange')
+axes[1].hist(speed[idx_pre_error-1],density=True,bins=np.arange(0, 0.25, 0.01), edgecolor='k', color='tab:orange')
 axes[1].spines[['right', 'top']].set_visible(False)
-axes[2].hist(speed[idx_error-1],density=True, edgecolor='k', color='tab:red')
+axes[2].hist(speed[idx_error-1],density=True,bins=np.arange(0, 0.25, 0.01), edgecolor='k', color='tab:red')
 axes[2].spines[['right', 'top']].set_visible(False)
 
 axes[1].set_xlabel("Speed (m/s)")

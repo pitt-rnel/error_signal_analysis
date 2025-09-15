@@ -14,12 +14,8 @@ import pathlib
 import os
 import scipy.io
 import matplotlib.pyplot as plt
-from sklearn.model_selection import KFold
-from sklearn.decomposition import FactorAnalysis
-from sklearn.naive_bayes import GaussianNB
 from tqdm import tqdm
 from scipy import stats
-from sklearn import linear_model
 import matplotlib
 # %matplotlib qt
 
@@ -139,10 +135,10 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
         types[idx_error] = -1
         types[idx_pre_error] = 1
         types[idx_correct] = 2
-        
+
         # Entropy computation #################################################
         
-        a , b=np.histogram(np.hstack(angle[idx_correct]), bins=np.arange(-180, 180+bin_size, bin_size),density = True)
+        a , b=np.histogram(np.hstack(angle[idx_correct]), bins=np.arange(-180, 180+bin_size, bin_size))
         a = a/np.sum(a)
         ent_ = 0
         for a_value in a:
@@ -150,7 +146,7 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
                 ent_ = ent_ - a_value*np.log(a_value)
         ent_correct[file_names_idx].append(ent_)
         
-        a , b=np.histogram(np.hstack(angle[idx_pre_error]), bins=np.arange(-180, 180+bin_size, bin_size),density = True)
+        a , b=np.histogram(np.hstack(angle[idx_pre_error]), bins=np.arange(-180, 180+bin_size, bin_size))
         a = a/np.sum(a)
         ent_ = 0
         for a_value in a:
@@ -158,14 +154,14 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
                 ent_ = ent_ - a_value*np.log(a_value)
         ent_pre_error[file_names_idx].append(ent_)
         
-        a , b=np.histogram(np.hstack(angle[idx_error]), bins=np.arange(-180, 180+bin_size, bin_size),density = True)
+        a , b=np.histogram(np.hstack(angle[idx_error]), bins=np.arange(-180, 180+bin_size, bin_size))
         a = a/np.sum(a)
         ent_ = 0
         for a_value in a:
             if a_value > 0:
                 ent_ = ent_ - a_value*np.log(a_value)
         ent_error[file_names_idx].append(ent_)
-        
+
 # Results #####################################################################
 
 ent_uniform = 0
