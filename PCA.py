@@ -90,9 +90,9 @@ speed = speed[idx]
 angle = angle[idx]  
                 
 # Control for the number of observations ##################################
-        
-# min_idx = min([len(idx_error),len(idx_correct),len(idx_pre_error)])
-        
+     
+# import random   
+# min_idx = min([len(idx_error),len(idx_correct),len(idx_pre_error)]) 
 # idx_error = idx_error[random.sample(range(len(idx_error)),min_idx)]
 # idx_correct = idx_correct[random.sample(range(len(idx_correct)),min_idx)]
 # idx_pre_error = idx_pre_error[random.sample(range(len(idx_pre_error)),min_idx)]
@@ -130,7 +130,7 @@ axes[0].bar(centers, a, width=np.deg2rad(bin_size), bottom=0.0, color='tab:green
 axes[0].set_theta_zero_location("N")
 axes[0].set_theta_direction(-1)
 axes[0].set_title('Correct',y=1.2)
-plt.yticks([], [])
+axes[0].set_yticks([])
 
 a , b=np.histogram(angle[idx_pre_error-1], bins=np.arange(-180, 180+bin_size, bin_size), density = True)
 centers = np.deg2rad(np.ediff1d(b)//2 + b[:-1])
@@ -138,7 +138,7 @@ axes[1].bar(centers, a, width=np.deg2rad(bin_size), bottom=0.0, color='tab:orang
 axes[1].set_theta_zero_location("N")
 axes[1].set_theta_direction(-1)
 axes[1].set_title('Pre-error',y=1.2)
-plt.yticks([], [])
+axes[1].set_yticks([])
 
 a , b=np.histogram(angle[idx_error-1], bins=np.arange(-180, 180+bin_size, bin_size), density = True)
 centers = np.deg2rad(np.ediff1d(b)//2 + b[:-1])
@@ -146,7 +146,7 @@ axes[2].bar(centers, a, width=np.deg2rad(bin_size), bottom=0.0, color='tab:red',
 axes[2].set_theta_zero_location("N")
 axes[2].set_theta_direction(-1)
 axes[2].set_title('Error',y=1.2)
-plt.yticks([], [])
+axes[2].set_yticks([])
 
 fig.tight_layout()
 plt.savefig('angles.svg', dpi=300)
@@ -162,12 +162,14 @@ axes[1].spines[['right', 'top']].set_visible(False)
 axes[2].hist(speed[idx_error-1],density=True,bins=np.arange(0, 0.25, 0.01), edgecolor='k', color='tab:red')
 axes[2].spines[['right', 'top']].set_visible(False)
 
-axes[1].set_xlabel("Speed (m/s)")
+axes[1].set_xlabel("Speed (a.u.)")
 # axes[0].set_xlim(-0.0, 0.3)
 # axes[1].set_xlim(-0.0, 0.3)
 # axes[2].set_xlim(-0.0, 0.3)
 
-plt.yticks([], [])
+axes[0].set_yticks([])
+axes[1].set_yticks([])
+axes[2].set_yticks([])
 fig.tight_layout()
 plt.savefig('speeds.svg', dpi=300)
 
