@@ -154,6 +154,7 @@ plt.savefig('angles.svg', dpi=300)
 ###############################################################################
 
 fig,axes = plt.subplots(1,3, sharex=True,figsize=(6,2.1))
+matplotlib.rcParams.update({'font.size': 20})
 
 axes[0].hist(speed[idx_correct-1],density=True,bins=np.arange(0, 0.25, 0.01), edgecolor='k', color='tab:green')
 axes[0].spines[['right', 'top']].set_visible(False)
