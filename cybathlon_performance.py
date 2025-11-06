@@ -15,7 +15,7 @@ from scipy import stats
 
 import matplotlib
 font = {
-        'size'   : 14}
+        'size'   : 16}
 matplotlib.rc('font', **font)
 
 # Parameters ##################################################################
@@ -164,7 +164,7 @@ for i in range(2):
         ax.annotate('*',xy=(0.5,150), ha='center')
 ax0, ax1 = fig.axes[0]
 ax0.set_xlim(-0.5,1.5)
-ax0.set_ylim(20,170)
+ax0.set_ylim(0,170)
 ax1.set_ylim(6.5,10.9)
 fig.tight_layout()
 plt.savefig('cybathlon_performance.svg',dpi=300)
