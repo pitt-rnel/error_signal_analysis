@@ -83,12 +83,18 @@ d = 10
 correct_vs_error = {}
 correct_vs_pre_error = {}
 pre_error_vs_error = {}
+correct_vs_error_chance = {}
+correct_vs_pre_error_chance = {}
+pre_error_vs_error_chance = {}
 
 for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
     
     correct_vs_error[file_names_idx] = []
     correct_vs_pre_error[file_names_idx] = []
     pre_error_vs_error[file_names_idx] = []
+    correct_vs_error_chance[file_names_idx] = []
+    correct_vs_pre_error_chance[file_names_idx] = []
+    pre_error_vs_error_chance[file_names_idx] = []
     
     for file_name in tqdm(file_names):
     
@@ -156,7 +162,17 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
         V = transformer.components_
         C = np.cov(frm[idx_error,:].T)
         U, S, Vh = np.linalg.svd(C, full_matrices=False)
-        correct_vs_error[file_names_idx].append((np.matrix.trace(np.matmul(V,np.matmul(C,V.T)))/sum(S[:M]))/c)
+        ###
+        transformer = PCA(n_components=M)
+        transformer.fit(frm[idx_error,:])
+        V_ = transformer.components_
+        C_ = np.cov(frm[idx_correct,:].T)
+        U_, S_, Vh_ = np.linalg.svd(C_, full_matrices=False)
+        ###
+        val = (np.matrix.trace(np.matmul(V,np.matmul(C,V.T)))/sum(S[:M]) + 
+        np.matrix.trace(np.matmul(V_,np.matmul(C_,V_.T)))/sum(S_[:M]))/2
+        correct_vs_error[file_names_idx].append(val)
+        correct_vs_error_chance[file_names_idx].append(c)
         
         n = max([len(np.where(np.diff(idx_correct)>1)[0]),
                  len(np.where(np.diff(idx_pre_error)>1)[0])
@@ -178,7 +194,17 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
         V = transformer.components_
         C = np.cov(frm[idx_pre_error,:].T)
         U, S, Vh = np.linalg.svd(C, full_matrices=False)
-        correct_vs_pre_error[file_names_idx].append((np.matrix.trace(np.matmul(V,np.matmul(C,V.T)))/sum(S[:M]))/c)
+        ###
+        transformer = PCA(n_components=M)
+        transformer.fit(frm[idx_pre_error,:])
+        V_ = transformer.components_
+        C_ = np.cov(frm[idx_correct,:].T)
+        U_, S_, Vh_ = np.linalg.svd(C_, full_matrices=False)
+        ###
+        val = (np.matrix.trace(np.matmul(V,np.matmul(C,V.T)))/sum(S[:M]) + 
+        np.matrix.trace(np.matmul(V_,np.matmul(C_,V_.T)))/sum(S_[:M]))/2
+        correct_vs_pre_error[file_names_idx].append(val)
+        correct_vs_pre_error_chance[file_names_idx].append(c)
         
         n = max([len(np.where(np.diff(idx_pre_error)>1)[0]),
                  len(np.where(np.diff(idx_error)>1)[0])
@@ -200,7 +226,17 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
         V = transformer.components_
         C = np.cov(frm[idx_pre_error,:].T)
         U, S, Vh = np.linalg.svd(C, full_matrices=False)
-        pre_error_vs_error[file_names_idx].append((np.matrix.trace(np.matmul(V,np.matmul(C,V.T)))/sum(S[:M]))/c)
+        ###
+        transformer = PCA(n_components=M)
+        transformer.fit(frm[idx_error,:])
+        V_ = transformer.components_
+        C_ = np.cov(frm[idx_pre_error,:].T)
+        U_, S_, Vh_ = np.linalg.svd(C_, full_matrices=False)
+        ###
+        val = (np.matrix.trace(np.matmul(V,np.matmul(C,V.T)))/sum(S[:M]) + 
+        np.matrix.trace(np.matmul(V_,np.matmul(C_,V_.T)))/sum(S_[:M]))/2
+        pre_error_vs_error[file_names_idx].append(val)
+        pre_error_vs_error_chance[file_names_idx].append(c)
         
 # Automatize stat results #####################################################
             
@@ -210,14 +246,14 @@ def stat_results(values1, values2, x_pos_1, x_pos_2,y_max,alt):
     else:
         res_stats = stats.ttest_ind(values1, values2,alternative=alt)
     if res_stats.pvalue < 0.001:
-        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
-        axs.annotate("***",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+        ax.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        ax.annotate("***",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
     elif res_stats.pvalue < 0.01:
-        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
-        axs.annotate("**",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+        ax.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        ax.annotate("**",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
     elif res_stats.pvalue < 0.05:
-        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
-        axs.annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+        ax.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        ax.annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
         
 def stat_results2(values1, values2, x_pos,y_pos,alt):
     res_stats = stats.ttest_1samp(values1, values2,alternative=alt)
@@ -227,6 +263,7 @@ def stat_results2(values1, values2, x_pos,y_pos,alt):
         axs.annotate("**",xy = (x_pos ,y_pos), ha='center')
     elif res_stats.pvalue < 0.05:
         axs.annotate("*",xy = (x_pos ,y_pos), ha='center')
+
         
 # Results #####################################################################
 
@@ -317,4 +354,120 @@ axs.set_ylim(0.82, 1.02)
 plt.tight_layout()
 plt.savefig("alignment_index.svg",dpi=300)
 
+# Showing the non-normalized values ###########################################
+
+dist = 0.15
+font = {
+        'size'   : 15}
+matplotlib.rc('font', **font)
+ticks = ['Correct vs. \n Error', 'Correct vs. \n Pre-error', 'Error vs. \n Pre-error']
+fig,axs=plt.subplots(2,2,sharex=True,sharey=True)
+titles = ['C2','P2', 'P3', 'P4']
+
+for ax_idx, ax in enumerate(axs.reshape(-1)): 
+    # results_plot = ax.boxplot([correct_vs_error[ax_idx],correct_vs_pre_error[ax_idx],pre_error_vs_error[ax_idx]],
+    #                                 positions=np.array(np.arange(3))-dist, whis=(10,90), 
+    #                                 widths=0.2,showfliers=False,patch_artist=True)
+    # chance_plot = ax.boxplot([correct_vs_error_chance[ax_idx],correct_vs_pre_error_chance[ax_idx],pre_error_vs_error_chance[ax_idx]],
+    #                                 positions=np.array(np.arange(3))+dist, whis=(10,90), 
+    #                                 widths=0.2,showfliers=False,patch_artist=True)
+    
+    correct_vs_error_plot = ax.boxplot([correct_vs_error[ax_idx]],
+                                    positions=np.array(np.arange(1))-dist, whis=(10,90), 
+                                    widths=0.2,showfliers=False,patch_artist=True)
+    correct_vs_pre_error_plot = ax.boxplot([correct_vs_pre_error[ax_idx]],
+                                    positions=np.array(np.arange(1,2))-dist, whis=(10,90), 
+                                    widths=0.2,showfliers=False,patch_artist=True)
+    pre_error_vs_error_plot = ax.boxplot([pre_error_vs_error[ax_idx]],
+                                    positions=np.array(np.arange(2,3))-dist, whis=(10,90), 
+                                    widths=0.2,showfliers=False,patch_artist=True)
+    
+    correct_vs_error_plot_chance = ax.boxplot([correct_vs_error_chance[ax_idx]],
+                                    positions=np.array(np.arange(1))+dist, whis=(10,90), 
+                                    widths=0.2,showfliers=False,patch_artist=True)
+    correct_vs_pre_error_plot_chance = ax.boxplot([correct_vs_pre_error_chance[ax_idx]],
+                                    positions=np.array(np.arange(1,2))+dist, whis=(10,90), 
+                                    widths=0.2,showfliers=False,patch_artist=True)
+    pre_error_vs_error_plot_chance = ax.boxplot([pre_error_vs_error_chance[ax_idx]],
+                                    positions=np.array(np.arange(2,3))+dist, whis=(10,90), 
+                                    widths=0.2,showfliers=False,patch_artist=True)
+    
+    for patch in correct_vs_error_plot['boxes']:
+        patch.set(color='red', linewidth=2)
+        patch.set(facecolor = 'green' )
+        patch.set(hatch = '/')
+    for patch in correct_vs_pre_error_plot['boxes']:
+        patch.set(color='orange', linewidth=2)
+        patch.set(facecolor = 'green' )
+        patch.set(hatch = '/')
+    for patch in pre_error_vs_error_plot['boxes']:
+        patch.set(color='orange', linewidth=2)
+        patch.set(facecolor = 'red' )
+        patch.set(hatch = '/')
+        
+    for patch in correct_vs_error_plot_chance['boxes']:
+        patch.set(color='red', linewidth=2)
+        patch.set(facecolor = 'green' )
+        patch.set(hatch = '/')
+    for patch in correct_vs_pre_error_plot_chance['boxes']:
+        patch.set(color='orange', linewidth=2)
+        patch.set(facecolor = 'green' )
+        patch.set(hatch = '/')
+    for patch in pre_error_vs_error_plot_chance['boxes']:
+        patch.set(color='orange', linewidth=2)
+        patch.set(facecolor = 'red' )
+        patch.set(hatch = '/')
+        
+    
+    if ax_idx == 0:    
+        ax.legend([correct_vs_error_plot["boxes"][0], 
+                    correct_vs_pre_error_plot["boxes"][0],
+                    pre_error_vs_error_plot["boxes"][0]], 
+                   ['Correct vs. Error', 'Correct vs. Pre-error', 'Error vs. Pre-error'], 
+                   loc='lower left')
+    
+    for patch in correct_vs_error_plot_chance['boxes']:
+        patch.set(alpha = 0.5)
+    for patch in correct_vs_pre_error_plot_chance['boxes']:
+        patch.set(alpha = 0.5)
+    for patch in pre_error_vs_error_plot_chance['boxes']:
+        patch.set(alpha = 0.5)
+
+
+    if ax_idx == 0:
+        y_max = 1.01
+    elif ax_idx == 1:
+        y_max = 1.01
+    else:
+        y_max = 1
+
+    stat_results(correct_vs_error[ax_idx], correct_vs_error_chance[ax_idx], 0-dist,0+dist, y_max,'less')
+    stat_results(correct_vs_pre_error[ax_idx], correct_vs_pre_error_chance[ax_idx], 1-dist,1+dist, y_max,'less')
+    stat_results(pre_error_vs_error[ax_idx], pre_error_vs_error_chance[ax_idx], 2-dist,2+dist, y_max,'less')
+    
+    if ax_idx != 0:
+        ax.annotate(titles[ax_idx],(-0.5,0.6))
+    ax.spines[['right', 'top']].set_visible(False)
+
+# axs[0,0].set_title("C2")
+# axs[0,1].set_title("P2")
+# axs[1,0].set_title("P3")
+# axs[1,1].set_title("P4")
+
+axs[0,0].get_yaxis().set_ticks([])
+axs[0,1].get_yaxis().set_ticks([])
+axs[1,0].get_yaxis().set_ticks([])
+axs[1,1].get_yaxis().set_ticks([])
+axs[0,0].get_xaxis().set_ticks([])
+axs[0,1].get_xaxis().set_ticks([])
+axs[1,0].get_xaxis().set_ticks([])
+axs[1,1].get_xaxis().set_ticks([])
+
+fig.supylabel('Alignment index (-)')
+
+# axs[1,0].set_xticks(np.arange(0, len(ticks)), ticks, rotation=45)
+# axs[1,1].set_xticks(np.arange(0, len(ticks)), ticks, rotation=45)
+
+plt.tight_layout()
+plt.savefig("alignment_index2.svg",dpi=300)
 
