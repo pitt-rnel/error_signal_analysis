@@ -77,7 +77,7 @@ file_names_BCI03 = [
 
 # Size of pre-error window
 d = 10
-M_values = range(5,50,5)
+M_values = range(2,30,3)
 
 # Data reading ################################################################
 
@@ -157,7 +157,16 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
             V = transformer.components_
             C = np.cov(frm[idx_error,:].T)
             U, S, Vh = np.linalg.svd(C, full_matrices=False)
-            correct_vs_error[file_names_idx,M_idx].append((np.matrix.trace(np.matmul(V,np.matmul(C,V.T)))/sum(S[:M]))/c)
+            ###
+            transformer = PCA(n_components=M)
+            transformer.fit(frm[idx_error,:])
+            V_ = transformer.components_
+            C_ = np.cov(frm[idx_correct,:].T)
+            U_, S_, Vh_ = np.linalg.svd(C_, full_matrices=False)
+            ###
+            val = (np.matrix.trace(np.matmul(V,np.matmul(C,V.T)))/sum(S[:M]) + 
+            np.matrix.trace(np.matmul(V_,np.matmul(C_,V_.T)))/sum(S_[:M]))/2
+            correct_vs_error[file_names_idx,M_idx].append(val/c)
             
             n = max([len(np.where(np.diff(idx_correct)>1)[0]),
                      len(np.where(np.diff(idx_pre_error)>1)[0])
@@ -179,7 +188,16 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
             V = transformer.components_
             C = np.cov(frm[idx_pre_error,:].T)
             U, S, Vh = np.linalg.svd(C, full_matrices=False)
-            correct_vs_pre_error[file_names_idx,M_idx].append((np.matrix.trace(np.matmul(V,np.matmul(C,V.T)))/sum(S[:M]))/c)
+            ###
+            transformer = PCA(n_components=M)
+            transformer.fit(frm[idx_pre_error,:])
+            V_ = transformer.components_
+            C_ = np.cov(frm[idx_correct,:].T)
+            U_, S_, Vh_ = np.linalg.svd(C_, full_matrices=False)
+            ###
+            val = (np.matrix.trace(np.matmul(V,np.matmul(C,V.T)))/sum(S[:M]) + 
+            np.matrix.trace(np.matmul(V_,np.matmul(C_,V_.T)))/sum(S_[:M]))/2
+            correct_vs_pre_error[file_names_idx,M_idx].append(val/c)
             
             n = max([len(np.where(np.diff(idx_pre_error)>1)[0]),
                      len(np.where(np.diff(idx_error)>1)[0])
@@ -201,7 +219,16 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
             V = transformer.components_
             C = np.cov(frm[idx_pre_error,:].T)
             U, S, Vh = np.linalg.svd(C, full_matrices=False)
-            pre_error_vs_error[file_names_idx,M_idx].append((np.matrix.trace(np.matmul(V,np.matmul(C,V.T)))/sum(S[:M]))/c)
+            ###
+            transformer = PCA(n_components=M)
+            transformer.fit(frm[idx_pre_error,:])
+            V_ = transformer.components_
+            C_ = np.cov(frm[idx_error,:].T)
+            U_, S_, Vh_ = np.linalg.svd(C_, full_matrices=False)
+            ###
+            val = (np.matrix.trace(np.matmul(V,np.matmul(C,V.T)))/sum(S[:M]) + 
+            np.matrix.trace(np.matmul(V_,np.matmul(C_,V_.T)))/sum(S_[:M]))/2
+            pre_error_vs_error[file_names_idx,M_idx].append(val/c)
         
 # Results #####################################################################
 
