@@ -228,9 +228,9 @@ for file_names_idx,file_names in enumerate([file_names_BCI03,file_names_CRS02b,f
         U, S, Vh = np.linalg.svd(C, full_matrices=False)
         ###
         transformer = PCA(n_components=M)
-        transformer.fit(frm[idx_error,:])
+        transformer.fit(frm[idx_pre_error,:])
         V_ = transformer.components_
-        C_ = np.cov(frm[idx_pre_error,:].T)
+        C_ = np.cov(frm[idx_error,:].T)
         U_, S_, Vh_ = np.linalg.svd(C_, full_matrices=False)
         ###
         val = (np.matrix.trace(np.matmul(V,np.matmul(C,V.T)))/sum(S[:M]) + 
@@ -446,7 +446,7 @@ for ax_idx, ax in enumerate(axs.reshape(-1)):
     stat_results(pre_error_vs_error[ax_idx], pre_error_vs_error_chance[ax_idx], 2-dist,2+dist, y_max,'less')
     
     if ax_idx != 0:
-        ax.annotate(titles[ax_idx],(-0.5,0.6))
+        ax.annotate(titles[ax_idx],(-0.5,0.62))
     ax.spines[['right', 'top']].set_visible(False)
 
 # axs[0,0].set_title("C2")
