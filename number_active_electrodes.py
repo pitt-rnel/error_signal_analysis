@@ -89,6 +89,7 @@ number_active_electrodes2 = {}
 number_total_electrodes = {}
 mean_FR1 = {}
 mean_FR2 = {}
+number_silent_electrodes = {}
 
 for file_names_idx, file_names in enumerate([file_names_BCI03,file_names_CRS02b,file_names_CRS07,file_names_CRS08]):
     number_active_electrodes[file_names_idx] = []
@@ -97,6 +98,8 @@ for file_names_idx, file_names in enumerate([file_names_BCI03,file_names_CRS02b,
     number_active_electrodes2[file_names_idx] = []
     mean_FR1[file_names_idx] = []
     mean_FR2[file_names_idx] = []
+    number_silent_electrodes[file_names_idx] = []
+
     
     for file_name_idx, file_name in enumerate(tqdm(file_names)):
     
@@ -122,6 +125,46 @@ for file_names_idx, file_names in enumerate([file_names_BCI03,file_names_CRS02b,
         
         mean_FR1[file_names_idx].append(50*np.mean(frm[:,:int(frm.shape[1]/2)]))
         mean_FR2[file_names_idx].append(50*np.mean(frm[:,int(frm.shape[1]/2):]))
+        
+        number_silent_electrodes[file_names_idx].append(len(idx_to_be_removed[0]))
+        
+# Results #####################################################################
+
+def stat_results(values1, values2, x_pos_1, x_pos_2, y_pos):
+    res_stats = stats.ttest_ind(values1, values2, alternative='greater')
+    y_max = y_pos
+    if res_stats.pvalue < 0.001:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("***",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.01:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("**",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+    elif res_stats.pvalue < 0.05:
+        axs.plot([x_pos_1,x_pos_2],[y_max,y_max],c='k')
+        axs.annotate("*",xy = (x_pos_1 + (x_pos_2-x_pos_1)/2,y_max), ha='center')
+
+fig, axs = plt.subplots()
+ticks = ['C2', 'P2', 'P3', 'P4']
+x = np.arange(len(ticks)) 
+
+axs.bar(x,[np.mean(number_silent_electrodes[0]),
+           np.mean(number_silent_electrodes[1]),
+           np.mean(number_silent_electrodes[2]),
+           np.mean(number_silent_electrodes[3])],
+        yerr=[np.std(number_silent_electrodes[0])/np.sqrt(len(number_silent_electrodes[0])),
+              np.std(number_silent_electrodes[1])/np.sqrt(len(number_silent_electrodes[1])),
+              np.std(number_silent_electrodes[2])/np.sqrt(len(number_silent_electrodes[2])),
+              np.std(number_silent_electrodes[3])/np.sqrt(len(number_silent_electrodes[3]))])
+
+stat_results(number_silent_electrodes[0], number_silent_electrodes[1], 0,1, 130)
+stat_results(number_silent_electrodes[0], number_silent_electrodes[2], 0,2, 140)
+stat_results(number_silent_electrodes[0], number_silent_electrodes[3], 0,3, 150)
+
+axs.set_ylabel("Number of silent electrodes (-)")
+axs.set_xticks(x,ticks)
+axs.spines[['right', 'top']].set_visible(False)
+fig.tight_layout()
+plt.savefig('number_silent_electrodes.svg', dpi=300)
         
 # Results #####################################################################
 
