@@ -164,7 +164,7 @@ axs.set_ylabel("Number of silent electrodes (-)")
 axs.set_xticks(x,ticks)
 axs.spines[['right', 'top']].set_visible(False)
 fig.tight_layout()
-plt.savefig('number_silent_electrodes.svg', dpi=300)
+plt.savefig('number_silent_electrodes.png', dpi=300)
         
 # Results #####################################################################
 
